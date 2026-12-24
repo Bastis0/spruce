@@ -1,0 +1,27 @@
+<local:FrozenScreenOverlayWindow x:Class="Spruce.App.Capture.CaptureOverlayWindow"
+        xmlns:local="clr-namespace:Spruce.App.Capture"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Spruce Aufnahme"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        AllowsTransparency="False"
+        Background="Black"
+        WindowStartupLocation="Manual"
+        Cursor="Cross"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        PreviewKeyDown="OnPreviewKeyDown"
+        MouseLeftButtonDown="OnMouseLeftButtonDown"
+        MouseLeftButtonUp="OnMouseLeftButtonUp">
+    <Grid Background="Transparent">
+        <Image x:Name="Surface"
+               Stretch="Fill"
+               HorizontalAlignment="Left"
+               VerticalAlignment="Top"
+               IsHitTestVisible="False"
+               RenderOptions.BitmapScalingMode="NearestNeighbor" />
+    </Grid>
+</local:FrozenScreenOverlayWindow>

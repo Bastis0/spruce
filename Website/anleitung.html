@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anleitung — Spruce</title>
+<meta name="description" content="Vollständige Anleitung zu Spruce: Aufnehmen, Annotieren, Werkzeuge, Tastenkombinationen, Sammlung, Einstellungen und Dateiablage.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="icon.png" type="image/png">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+
+<header class="kopfleiste">
+  <div class="huelle">
+    <a class="marke" href="index.html"><img src="icon.png" alt="">Spruce</a>
+    <nav class="kopf-nav">
+      <a href="index.html">Übersicht</a>
+      <a href="anleitung.html" aria-current="page">Anleitung</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="huelle">
+
+  <h1 style="margin-top:56px">Anleitung</h1>
+  <p class="unterzeile" style="color:var(--text-leise); font-size:1.1rem; max-width:62ch">
+    Alles, was Spruce kann — vom ersten Start bis zum Dateiformat.
+  </p>
+
+  <nav class="inhalt">
+    <h2>Inhalt</h2>
+    <ol>
+      <li><a href="#start">Erster Start</a></li>
+      <li><a href="#aufnehmen">Aufnehmen</a></li>
+      <li><a href="#druck-taste">Wenn die Druck-Taste belegt ist</a></li>
+      <li><a href="#editor">Der Editor</a></li>
+      <li><a href="#werkzeuge">Die Werkzeuge</a></li>
+      <li><a href="#zeichenhilfen">Zeichenhilfen</a></li>
+      <li><a href="#schritte">Nummerierte Schritte</a></li>
+      <li><a href="#bild">Zuschnitt, Effekte, Pipette</a></li>
+      <li><a href="#tasten">Tastenkombinationen im Editor</a></li>
+      <li><a href="#sammlung">Die Sammlung</a></li>
+      <li><a href="#einstellungen">Einstellungen</a></li>
+      <li><a href="#dateien">Wo die Dateien liegen</a></li>
+      <li><a href="#probleme">Wenn etwas nicht geht</a></li>
+      <li><a href="#info">Version und Lizenz</a></li>
+    </ol>
+  </nav>
+
+  <!-- ------------------------------------------------------------------ -->
+  <section id="start">
+    <h2>1. Erster Start</h2>
+    <ol>
+      <li><code>Spruce.exe</code> irgendwohin kopieren — einen Ordner, den Desktop, einen USB-Stick — und doppelklicken.</li>
+      <li>
+        Es erscheint <strong>kein Fenster</strong>. Spruce wohnt als grünes Kamera-Symbol im Infobereich neben
+        der Uhr; unter Windows 11 oft erst hinter dem Pfeil „^“. <strong>Rechtsklick</strong> öffnet das Menü,
+        <strong>Linksklick</strong> die Sammlung (ein zweiter Linksklick schließt sie wieder).
+      </li>
+      <li>
+        Beim ersten Start legt Spruce den Ordner <code>SpruceData\</code> <strong>neben der EXE</strong> an.
+        Dort liegen ab jetzt alle Bilder und Einstellungen.
+      </li>
+    </ol>
+
+    <div class="hinweis">
+      <p>
+        <strong>Umziehen?</strong> Nehmen Sie <code>Spruce.exe</code> und <code>SpruceData\</code> zusammen mit —
+        dann ist alles dabei: Bilder, Einstellungen, Tastenbelegung. Außerhalb dieses Ordners entsteht nur ein
+        Zwischenspeicher für Programmbibliotheken unter <code>%TEMP%\.net\Spruce\</code> (Programmcode, keine Daten).
+      </p>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------------ -->
+  <section id="aufnehmen">
+    <h2>2. Aufnehmen</h2>
+
+    <div class="tabellenrahmen">
+      <table>
+        <thead><tr><th>Taste</th><th>Wirkung</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><kbd>Druck</kbd></td>
+            <td>Bereich aufnehmen → speichern → in die Zwischenablage. <strong>Kein Fenster.</strong> Danach einfach <kbd>Strg</kbd>+<kbd>V</kbd> im Zieldokument.</td>
+          </tr>
+          <tr>
+            <td><kbd>Strg</kbd>+<kbd>Druck</kbd></td>
+            <td>Dasselbe, <strong>danach öffnet sich der Editor</strong>. „Übernehmen“ (<kbd>Strg</kbd>+<kbd>Eingabe</kbd>) speichert, kopiert und schließt.</td>
+          </tr>
+          <tr><td><kbd>Alt</kbd>+<kbd>Druck</kbd></td><td>Das aktive Fenster aufnehmen.</td></tr>
+          <tr><td><kbd>Umschalt</kbd>+<kbd>Druck</kbd></td><td>Den ganzen Bildschirm — den Monitor unter dem Zeiger.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Während der Aufnahme</h3>
+    <div class="tabellenrahmen">
+      <table>
+        <tbody>
+          <tr><td><strong>Zeigen</strong></td><td>Das Fenster unter dem Zeiger wird grün umrandet — auch Teilbereiche darin, etwa eine einzelne Schaltfläche.</td></tr>
+          <tr><td><strong>Mausrad hoch</strong></td><td>Weitet die Umrandung auf das übergeordnete Fenster und schließlich den ganzen Monitor.</td></tr>
+          <tr><td><strong>Mausrad runter</strong></td><td>Verengt sie wieder auf den kleineren Bereich.</td></tr>
+          <tr><td><strong>Klick</strong></td><td>Nimmt das Umrandete auf.</td></tr>
+          <tr><td><strong>Ziehen</strong></td><td>Wählt stattdessen einen eigenen, frei gezogenen Bereich.</td></tr>
+          <tr><td><kbd>Leertaste</kbd></td><td>Wechselt zwischen „Fenster erkennen“ und „frei ziehen“.</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Bricht ab.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>
+      Nach einer Aufnahme ohne Editor bestätigt ein kleiner Hinweis über dem Infobereich kurz „Aufnahme kopiert“.
+      Er ist nie aktivierend, lautlos und verschwindet von selbst.
+    </p>
+
+    <p>
+      Drei weitere Befehle sind ab Werk <em>unbelegt</em> und lassen sich in den Einstellungen auf eine Taste legen:
+      <strong>Letzten Bereich erneut</strong> aufnehmen (ideal für Bildserien aus demselben Fensterausschnitt),
+      <strong>verzögerte Aufnahme</strong> (für Menüs, die beim Klick zuklappen) und <strong>Farbe aufnehmen</strong>
+      (greift einen Farbwert vom Bildschirm ab). Auch „Sammlung öffnen“ kann eine Taste bekommen.
+    </p>
+  </section>
+
+  <!-- ------------------------------------------------------------------ -->
+  <section id="druck-taste">
+    <h2>3. Wenn die Druck-Taste belegt ist</h2>
+    <p>
+      Windows 11 reserviert die Druck-Taste ab Werk für das Snipping Tool. Hält ein anderes Programm die Taste,
+      <strong>weicht Spruce still aus</strong> — ohne Meldung:
+    </p>
+    <div class="tabellenrahmen">
+      <table>
+        <thead><tr><th>Eigentlich</th><th>Ersatz</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>Druck</kbd></td><td><kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>S</kbd></td></tr>
+          <tr><td><kbd>Strg</kbd>+<kbd>Druck</kbd></td><td><kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>D</kbd></td></tr>
+          <tr><td><kbd>Alt</kbd>+<kbd>Druck</kbd> und <kbd>Umschalt</kbd>+<kbd>Druck</kbd></td><td>kein Ersatz — bleiben dann unbelegt</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      <strong>Welche Kombination gerade wirklich gilt</strong>, steht in den Einstellungen unter „Aufnahme“
+      direkt neben dem jeweiligen Feld. Auf der Seite „System“ lässt sich außerdem
+      <em>„Druck-Taste für Spruce übernehmen“</em> ankreuzen; das legt den Windows-Schalter um und braucht
+      unter Umständen eine Ab- und Anmeldung.
+    </p>
+    <figure>
+      <img src="screenshots/einstellungen-aufnahme.png" alt="Einstellungen, Seite Aufnahme: Liste aller Tastenkombinationen. Neben einem Feld steht in Orange der Hinweis, dass die Taste von einem anderen Programm belegt ist und stattdessen Strg+Umschalt+S gilt.">
+      <figcaption>Konflikte stehen in Orange direkt neben dem Feld.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ------------------------------------------------------------------ -->
+  <section id="editor">
+    <h2>4. Der Editor</h2>
+    <p>
+      Der Editor öffnet sich nach <kbd>Strg</kbd>+<kbd>Druck</kbd> oder per Doppelklick auf ein Bild in der Sammlung.
+      Er hat drei Leisten:
+    </p>
+    <figure>
+      <img src="screenshots/editor.png" alt="Der Editor: oben die Werkzeugleiste mit Auswahl, Pfeil, Linie, Rechteck, Ellipse, Freihand, Polygon, Schritt, Text, Sprechblase, Hervorhebung, Unkenntlich, Störer und Lupe; darunter Zuschnitt, Bildeffekte, Pipette, Raster und das Bild-Menü. In der Mitte das annotierte Bild, unten die Eigenschaftenleiste des Pfeils.">
+      <figcaption>Oben Werkzeuge, in der Mitte das Bild, unten die Eigenschaften des gewählten Objekts.</figcaption>
+    </figure>
+    <ul>
+      <li><strong>Oben:</strong> die Werkzeuge, Rückgängig/Wiederholen, „Kopieren“, „Speichern“ und rechts „✓ Übernehmen“.</li>
+      <li><strong>Zweite Reihe:</strong> Zuschnitt, Bildeffekte, Pipette, Raster und das Menü „Bild“.</li>
+      <li><strong>Unten:</strong> die Eigenschaften des gerade gewählten Werkzeugs oder Objekts — Farbe, Strichstärke, Strichart, Pfeilenden, Deckkraft, Schatten. Was Sie hier einstellen, merkt sich Spruce als Vorgabe für das nächste Objekt derselben Art.</li>
+      <li><strong>Statusleiste:</strong> Bildgröße in Pixeln, Zoomstufe und, falls zutreffend, der Hinweis „nicht gespeichert“.</li>
+    </ul>
+
+    <div class="hinweis">
+      <p>
+        <strong>„Übernehmen“ (<kbd>Strg</kbd>+<kbd>Eingabe</kbd>)</strong> ist der normale Abschluss: speichert das Bild,
+        legt es in die Zwischenablage und schließt den Editor. <strong>„Speichern“ (<kbd>Strg</kbd>+<kbd>S</kbd>)</strong>
+        speichert und lässt das Fenster offen. <strong><kbd>F12</kbd></strong> öffnet „Speichern unter“ für einen Export
+        an eine beliebige Stelle.
+      </p>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------------ -->
+  <section id="werkzeuge">
+    <h2>5. Die Werkzeuge</h2>
+    <p>Jedes Werkzeug hat einen Buchstaben. Einfach drücken — kein <kbd>Strg</kbd> davor.</p>
+    <div class="tabellenrahmen">
+      <table>
+        <thead><tr><th>Taste</th><th>Werkzeug</th><th>Wofür</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>V</kbd></td><td>Auswahl</td><td>Objekte anklicken, verschieben, an den Griffen größer ziehen, drehen.</td></tr>
+          <tr><td><kbd>A</kbd></td><td>Pfeil</td><td>Der Klassiker: „hier klicken“. Enden, Stärke und Krümmung unten einstellbar.</td></tr>
+          <tr><td><kbd>L</kbd></td><td>Linie</td><td>Gerade Linie ohne Spitze.</td></tr>
+          <tr><td><kbd>R</kbd></td><td>Rechteck</td><td>Rahmt einen Bereich ein.</td></tr>
+          <tr><td><kbd>E</kbd></td><td>Ellipse</td><td>Runde Hervorhebung.</td></tr>
+          <tr><td><kbd>F</kbd></td><td>Freihand</td><td>Mit gedrückter Maustaste zeichnen.</td></tr>
+          <tr><td><kbd>P</kbd></td><td>Polygon</td><td>Klick für Klick ein Vieleck; Doppelklick oder <kbd>Eingabe</kbd> schließt es, <kbd>Esc</kbd> bricht ab.</td></tr>
+          <tr><td><kbd>N</kbd></td><td>Schritt</td><td>Nummerierter Kreis — siehe <a href="#schritte">Abschnitt 7</a>.</td></tr>
+          <tr><td><kbd>T</kbd></td><td>Text</td><td>Text direkt im Bild, wahlweise mit Rahmen und Hintergrund.</td></tr>
+          <tr><td><kbd>B</kbd></td><td>Sprechblase</td><td>Text mit Zeiger auf die erklärte Stelle.</td></tr>
+          <tr><td><kbd>H</kbd></td><td>Hervorhebung</td><td>Textmarker. Beginnt bewusst <strong>gelb</strong> — grün über Text wäre unlesbar.</td></tr>
+          <tr><td><kbd>U</kbd></td><td>Unkenntlich</td><td>Verwischt Namen, Nummern und Adressen.</td></tr>
+          <tr><td><kbd>S</kbd></td><td>Störer</td><td>Deckt eine Stelle vollständig und blickdicht ab.</td></tr>
+          <tr><td><kbd>M</kbd></td><td>Lupe</td><td>Vergrößert einen Bildausschnitt im Bild selbst.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure>
+      <img src="screenshots/editor-text.png" alt="Der Editor beim Schreiben eines Textfelds im Bild; die Eigenschaftenleiste unten zeigt Schrift, Größe und Rahmen.">
+      <figcaption>Text wird direkt im Bild geschrieben — nicht in einem Dialogfenster.</figcaption>
+    </figure>
+
+    <div class="hinweis">
+      <p>
+        <strong>Unkenntlich oder Störer?</strong> „Unkenntlich“ verwischt und lässt erkennen, <em>dass</em> dort etwas
+        stand. „Störer“ deckt vollständig ab. Beides wird beim Speichern fest ins flache PNG gerechnet — aber das
+        unberührte Original bleibt daneben liegen. Geben Sie also immer das exportierte PNG weiter, nie den Datenordner.
+      </p>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------------ -->
+  <section id="zeichenhilfen">
+    <h2>6. Zeichenhilfen</h2>
+    <div class="tabellenrahmen">
+      <table>
+        <tbody>
+          <tr><td><kbd>Umschalt</kbd> beim Ziehen</td><td>Rastet Pfeil, Linie und Polygonkante auf 15°-Schritte ein.</td></tr>
+          <tr><td><kbd>Strg</kbd> beim Ziehen</td><td>Legt die Linie exakt waagerecht oder senkrecht — je nachdem, wohin Sie ziehen.</td></tr>
+          <tr><td><kbd>Strg</kbd>+<kbd>R</kbd></td><td>Blendet ein Raster ein oder aus. Der kleine Pfeil neben dem Knopf „Raster“ öffnet Abstand und Einrasten.</td></tr>
+          <tr><td><kbd>Alt</kbd> beim Ziehen</td><td>Setzt das Einrasten am Raster kurz aus.</td></tr>
+          <tr><td>Pfeiltasten</td><td>Verschieben das gewählte Objekt pixelweise, mit <kbd>Strg</kbd> in größeren Schritten.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figure>
+      <img src="screenshots/editor-raster.png" alt="Der Editor mit eingeblendetem Raster hinter dem Bild; ein neu gezogener Pfeil liegt exakt waagerecht auf einer Rasterlinie.">
+      <figcaption>Das Raster ist eine Hilfe im Fenster — im gespeicherten Bild erscheint es nie.</figcaption>
+    </figure>
+    <p>Freihand und Hervorhebung rasten bewusst nicht ein: dort wäre es im Weg.</p>
+  </section>
+
+  <!-- ------------------------------------------------------------------ -->
+  <section id="schritte">
+    <h2>7. Nummerierte Schritte</h2>
+    <p>
+      Das Werkzeug <kbd>N</kbd> setzt nummerierte Kreise. Die Nummer wird <strong>nie gespeichert</strong>, sondern
+      aus der Reihenfolge abgeleitet. Das hat eine angenehme Folge: Löschen Sie Schritt 2, werden aus 3, 4 und 5
+      von selbst 2, 3 und 4. Sie müssen nie nachnummerieren.
+    </p>
+    <div class="tabellenrahmen">
+      <table>
+        <tbody>
+          <tr><td><kbd>Strg</kbd>+<kbd>Alt</kbd>+<kbd>↑</kbd></td><td>Den gewählten Schritt nach vorn in der Reihenfolge.</td></tr>
+          <tr><td><kbd>Strg</kbd>+<kbd>Alt</kbd>+<kbd>↓</kbd></td><td>Den gewählten Schritt nach hinten.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figure>
+      <img src="screenshots/editor-schritte.png" alt="Der Editor mit mehreren nummerierten Schritt-Kreisen auf dem Bild.">
+      <figcaption>Schritte rücken beim Löschen automatisch nach.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ------------------------------------------------------------------ -->
+  <section id="bild">
+    <h2>8. Zuschnitt, Effekte, Pipette</h2>
+
+    <h3>Zuschnitt</h3>
+    <p>
+      Der Knopf mit dem Zuschnitt-Symbol legt einen Rahmen über das Bild, den Sie an den Griffen enger ziehen.
+      Bestätigen mit <kbd>Eingabe</kbd>, abbrechen mit <kbd>Esc</kbd>. Der Zuschnitt ist rückgängig zu machen —
+      das Original bleibt vollständig erhalten.
+    </p>
+
+    <h3>Bildeffekte</h3>
+    <p>Öffnet die Leiste rechts. Alles ist sofort in der kleinen Vorschau zu sehen und mit „Zurücksetzen“ wieder los:</p>
+    <div class="tabellenrahmen">
+      <table>
+        <tbody>
+          <tr><td><strong>Rahmen</strong></td><td>Keiner, einfach oder mit Schatten, in frei wählbarer Farbe und Breite.</td></tr>
+          <tr><td><strong>Schlagschatten</strong></td><td>Lässt das Bild auf der Dokumentseite schweben.</td></tr>
+          <tr><td><strong>Zerschlissene Kanten</strong></td><td>Ausgefranster Rand — zeigt, dass der Ausschnitt weitergeht.</td></tr>
+          <tr><td><strong>Spiegelung</strong></td><td>Verlaufende Spiegelung unter dem Bild.</td></tr>
+          <tr><td><strong>Ecken</strong></td><td>Rundet die Ecken ab.</td></tr>
+          <tr><td><strong>Rand</strong></td><td>Fügt rundum Luft hinzu, in Pixeln.</td></tr>
+          <tr><td><strong>Wasserzeichen</strong></td><td>Text über dem Bild, mit Farbe, Deckkraft und Schriftgröße — etwa „Entwurf“.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figure>
+      <img src="screenshots/editor-bildeffekte.png" alt="Der Editor mit geöffneter Bildeffekte-Leiste rechts: Vorschau, Rahmen mit Schatten, Rahmenbreite, Schlagschatten, zerschlissene Kanten, Spiegelung, Ecken, Rand und Wasserzeichen mit Deckkraft und Schriftgröße.">
+      <figcaption>Die Bildeffekte mit Vorschau — jederzeit zurücknehmbar.</figcaption>
+    </figure>
+
+    <h3>Pipette</h3>
+    <p>
+      Nimmt eine Farbe aus dem Bild auf und setzt sie als aktuelle Zeichenfarbe. Praktisch, wenn Ihre Markierungen
+      die Farben der dargestellten Anwendung aufgreifen sollen.
+    </p>
+  </section>
+
+  <!-- ------------------------------------------------------------------ -->
+  <section id="tasten">
+    <h2>9. Tastenkombinationen im Editor</h2>
+    <div class="tabellenrahmen">
+      <table>
+        <thead><tr><th>Taste</th><th>Wirkung</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>Strg</kbd>+<kbd>Eingabe</kbd></td><td>Übernehmen: speichern, kopieren, schließen</td></tr>
+          <tr><td><kbd>Strg</kbd>+<kbd>S</kbd></td><td>Speichern, Fenster bleibt offen</td></tr>
+          <tr><td><kbd>F12</kbd></td><td>Speichern unter …</td></tr>
+          <tr><td><kbd>Strg</kbd>+<kbd>C</kbd></td><td>Bild in die Zwischenablage</td></tr>
+          <tr><td><kbd>Strg</kbd>+<kbd>Z</kbd></td><td>Rückgängig</td></tr>
+          <tr><td><kbd>Strg</kbd>+<kbd>Y</kbd> / <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>Z</kbd></td><td>Wiederholen</td></tr>
+          <tr><td><kbd>Strg</kbd>+<kbd>D</kbd></td><td>Gewähltes Objekt duplizieren</td></tr>
+          <tr><td><kbd>Strg</kbd>+<kbd>A</kbd></td><td>Alle Objekte wählen</td></tr>
+          <tr><td><kbd>Entf</kbd></td><td>Gewähltes Objekt löschen</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Auswahl aufheben / laufende Aktion abbrechen</td></tr>
+          <tr><td><kbd>Strg</kbd>+<kbd>Bild↑</kbd></td><td>Eine Ebene nach vorn</td></tr>
+          <tr><td><kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>Bild↑</kbd></td><td>Ganz nach vorn</td></tr>
+          <tr><td><kbd>Strg</kbd>+<kbd>Bild↓</kbd></td><td>Eine Ebene nach hinten</td></tr>
+          <tr><td><kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>Bild↓</kbd></td><td>Ganz nach hinten</td></tr>
+          <tr><td><kbd>Strg</kbd>+<kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd></td><td>Schritt-Nummer vor / zurück</td></tr>
+          <tr><td><kbd>Strg</kbd>+<kbd>R</kbd></td><td>Raster ein / aus</td></tr>
+          <tr><td><kbd>Strg</kbd>+<kbd>0</kbd></td><td>Ins Fenster einpassen</td></tr>
+          <tr><td><kbd>Strg</kbd>+<kbd>1</kbd></td><td>Tatsächliche Größe (100 %)</td></tr>
+          <tr><td><kbd>Strg</kbd>+<kbd>+</kbd> / <kbd>Strg</kbd>+<kbd>−</kbd></td><td>Vergrößern / verkleinern</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Die eckigen Klammern <kbd>Strg</kbd>+<kbd>[</kbd> und <kbd>Strg</kbd>+<kbd>]</kbd> tun dasselbe wie
+      <kbd>Bild↓</kbd> und <kbd>Bild↑</kbd> — auf deutschen Tastaturen sind sie allerdings unbequem.
+    </p>
+  </section>
+
+  <!-- ------------------------------------------------------------------ -->
+  <section id="sammlung">
+    <h2>10. Die Sammlung</h2>
+    <p>
+      Ein <strong>Linksklick</strong> auf das Symbol im Infobereich öffnet die Sammlung gleich dort in der Ecke;
+      ein zweiter Linksklick schließt sie. Sie zeigt alle Aufnahmen als Raster, nach Tagen gruppiert
+      („Heute“, „Gestern“, …), mit Suchfeld und einem Schieber für die Vorschaugröße.
+    </p>
+    <figure>
+      <img src="screenshots/arbeitsbereich.png" alt="Die Sammlung: Knöpfe für Neue Aufnahme, Bearbeiten, Kopieren, Duplizieren, Umbenennen, Löschen und Im Explorer zeigen, ein Suchfeld, darunter ein Raster aus Vorschaubildern gruppiert nach Heute und Gestern, unten die Anzahl der Aufnahmen und die Größenwahl.">
+      <figcaption>Ein kleines grünes Stift-Symbol markiert bearbeitete Aufnahmen.</figcaption>
+    </figure>
+    <div class="tabellenrahmen">
+      <table>
+        <tbody>
+          <tr><td><strong>Doppelklick</strong></td><td>Öffnet das Bild im Editor — auch Wochen später, mit allen Objekten.</td></tr>
+          <tr><td><kbd>Strg</kbd>+<kbd>C</kbd></td><td>Kopiert das gewählte Bild in die Zwischenablage.</td></tr>
+          <tr><td><strong>Ziehen</strong></td><td>Zieht das Bild direkt nach Word oder in ein anderes Programm.</td></tr>
+          <tr><td><kbd>Strg</kbd>+<kbd>D</kbd></td><td>Duplizieren — legt eine eigenständige Kopie daneben, etwa für eine zweite Variante.</td></tr>
+          <tr><td><strong>Umbenennen</strong></td><td>Gibt der Aufnahme einen sprechenden Namen statt Datum und Uhrzeit.</td></tr>
+          <tr><td><strong>Im Explorer zeigen</strong></td><td>Öffnet den Ordner mit der Datei.</td></tr>
+          <tr><td><strong>Löschen</strong></td><td>Verschiebt in den Windows-Papierkorb. Auf Laufwerken ohne Papierkorb endgültig — dann fragt Spruce vorher.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------------ -->
+  <section id="einstellungen">
+    <h2>11. Einstellungen</h2>
+    <p>Rechtsklick auf das Symbol im Infobereich → „Einstellungen …“. Vier Seiten:</p>
+
+    <h3>Aufnahme</h3>
+    <p>
+      Alle Tastenkombinationen. Feld anklicken, gewünschte Kombination drücken — das gilt sofort.
+      <kbd>Esc</kbd> bricht ab, <kbd>Entf</kbd> löscht die Belegung. Ist eine Kombination schon vergeben oder von
+      einem anderen Programm gehalten, steht das in Orange direkt daneben. Dazu: „Mauszeiger mitaufnehmen“
+      und die Dauer der verzögerten Aufnahme.
+    </p>
+
+    <h3>Arbeitsbereiche</h3>
+    <p>
+      Mehrere Sammlungen nebeneinander — etwa eine je Projekt oder Kunde. Jede hat ihren eigenen Ordner unter
+      <code>SpruceData\Workspaces\</code>.
+    </p>
+
+    <h3>Darstellung</h3>
+    <p>Hell oder dunkel, Vorgabefarbe neuer Annotationen, Vorgabe-Strichstärke, Größe der Vorschaubilder.</p>
+
+    <h3>System</h3>
+    <p>
+      Hier liegen die beiden einzigen Schalter, die etwas außerhalb des Spruce-Ordners anfassen — und beide nur,
+      wenn Sie sie selbst ankreuzen:
+    </p>
+    <div class="tabellenrahmen">
+      <table>
+        <tbody>
+          <tr><td><strong>Mit Windows starten</strong></td><td>Legt einen Autostart-Eintrag an.</td></tr>
+          <tr><td><strong>Druck-Taste für Spruce übernehmen</strong></td><td>Nimmt die Taste dem Snipping Tool weg. Windows braucht danach unter Umständen eine Ab- und Anmeldung.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figure>
+      <img src="screenshots/einstellungen-system.png" alt="Die Einstellungen von Spruce, Seite System.">
+      <figcaption>Seite „System“ — sonst schreibt Spruce nichts in die Registry.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ------------------------------------------------------------------ -->
+  <section id="dateien">
+    <h2>12. Wo die Dateien liegen</h2>
+    <p>Alles unter <code>SpruceData\</code> neben der EXE:</p>
+    <div class="tabellenrahmen">
+      <table>
+        <tbody>
+          <tr><td><code>Workspaces\Standard\</code></td><td>Ein PNG je Aufnahme — das fertige, flache Bild. Das geben Sie weiter.</td></tr>
+          <tr><td><code>Workspaces\Standard\.spruce\</code></td><td>Versteckt: das unberührte Original (<code>.src.png</code>) und die Annotationen als JSON.</td></tr>
+          <tr><td><code>spruce.log</code></td><td>Das Fehlerprotokoll. Hier steht, wenn etwas schiefging.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Der Dateiname ist zugleich die Kennung einer Aufnahme: lokale Zeit im Format
+      <code>2026-11-13_14h22_31</code>, bei Namensgleichheit mit angehängtem <code>_2</code>, <code>_3</code> …
+    </p>
+    <div class="hinweis">
+      <p>
+        <strong>Warum zwei Dateien?</strong> Weil Spruce Annotationen nie ins Pixelbild einbrennt. Das Original
+        bleibt unberührt, Pfeile und Nummern liegen als Objekte daneben. Nur so lässt sich ein Bild Monate später
+        noch ändern, statt es neu aufnehmen zu müssen.
+      </p>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------------ -->
+  <section id="probleme">
+    <h2>13. Wenn etwas nicht geht</h2>
+
+    <h3>Kein Symbol im Infobereich</h3>
+    <p>
+      Schauen Sie zuerst hinter dem Pfeil „^“ nach — Windows versteckt neue Symbole dort.
+      Ist es auch dort nicht, steht die Ursache in <code>SpruceData\spruce.log</code> neben der EXE
+      (mit dem Editor öffnen, die letzten Zeilen lesen).
+    </p>
+
+    <h3>Es gibt gar keinen Ordner SpruceData</h3>
+    <p>
+      Dann darf Spruce an dieser Stelle nicht schreiben — typisch unter <code>C:\Programme\</code> oder in einem
+      Netzlaufwerk ohne Rechte. Kopieren Sie die EXE in einen Ordner mit Schreibrechten: Desktop, Dokumente,
+      USB-Stick.
+    </p>
+
+    <h3>Die Taste tut nichts</h3>
+    <p>
+      Sehr wahrscheinlich hält ein anderes Programm sie. Schauen Sie in den Einstellungen unter „Aufnahme“
+      nach, welche Kombination gerade wirklich gilt — siehe <a href="#druck-taste">Abschnitt 3</a>.
+    </p>
+
+    <h3>Ein zweiter Start öffnet kein zweites Spruce</h3>
+    <p>
+      Das ist Absicht: Er öffnet die Sammlung der bereits laufenden Kopie.
+    </p>
+  </section>
+
+  <!-- ------------------------------------------------------------------ -->
+  <section id="info">
+    <h2>14. Version und Lizenz</h2>
+    <p>
+      Rechtsklick auf das Symbol im Infobereich → „Info“ zeigt Programmname, Version, Autor, Lizenz und die Adresse des
+      Quellcodes. <kbd>Esc</kbd> schließt das Fenster.
+    </p>
+    <figure>
+      <img style="width:460px; max-width:100%" src="screenshots/info.png" alt="Das Info-Fenster von Spruce mit Symbol, Programmname, Version 1.3.0, Autor Bastian Mertinkat und der Lizenz GPL-3.0.">
+      <figcaption>Das Info-Fenster.</figcaption>
+    </figure>
+    <p>
+      Spruce ist ab Version 1.3.0 Open Source unter der GNU General Public License, Version 3. Sie dürfen es nutzen, auch
+      beruflich, verändern und unter denselben Bedingungen weitergeben, solange der Ursprung genannt bleibt. Der Quellcode
+      liegt auf <a href="https://github.com/Bastis0/spruce">GitHub</a>, der Lizenztext als <code>LICENSE.txt</code> neben dem Programm.
+    </p>
+  </section>
+
+</div>
+</main>
+
+<footer>
+  <div class="huelle">
+    <span>Spruce — portables Screenshot-Werkzeug für Windows. © 2026 Bastian Mertinkat, GPL-3.0.</span>
+    <span><a href="index.html">Zurück zur Übersicht</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,91 @@
+SPRUCE – Portables Screenshot-Werkzeug für Windows
+© 2026 Bastian Mertinkat (mertinkat.de)
+
+Dieses Programm ist freie Software: Sie können es unter den Bedingungen
+der GNU General Public License, Version 3, wie von der Free Software
+Foundation veröffentlicht, weitergeben und/oder verändern.
+
+Die Veröffentlichung dieses Programms erfolgt in der Hoffnung, dass es
+Ihnen von Nutzen sein wird, aber OHNE IRGENDEINE GARANTIE, sogar ohne
+die implizite Garantie der MARKTREIFE oder der VERWENDBARKEIT FÜR EINEN
+BESTIMMTEN ZWECK. Details finden Sie in der GNU General Public License.
+
+Der vollständige Lizenztext steht in LICENSE.txt und unter
+https://www.gnu.org/licenses/gpl-3.0.html
+
+SPDX-License-Identifier: GPL-3.0-only
+
+
+Zusätzliche Bedingung: Namensnennung (Abschnitt 7 b der GPL, Version 3)
+-----------------------------------------------------------------------
+
+Wer Spruce oder ein darauf beruhendes Werk weitergibt, verändert oder
+unverändert, muss diesen Urheberhinweis erhalten, und zwar in dieser
+Datei (oder einer gleichwertigen, beiliegenden Datei) und, falls das Werk
+„Angemessene Rechtliche Hinweise“ anzeigt, auch dort:
+
+    Beruht auf Spruce von Bastian Mertinkat (mertinkat.de)
+
+Additional term under section 7(b) of the GNU GPL, version 3: The author
+attribution "Based on Spruce by Bastian Mertinkat (mertinkat.de)" must be
+preserved in this file (or an equivalent accompanying file) and in the
+Appropriate Legal Notices displayed by works containing this material.
+
+
+Zusätzliche Erlaubnis: .NET-Laufzeit (Abschnitt 7 der GPL, Version 3)
+---------------------------------------------------------------------
+
+Additional permission under GNU GPL version 3 section 7
+
+If you modify this Program, or any covered work, by linking or combining
+it with the Microsoft .NET runtime, including the Windows Desktop runtime
+(or a modified version of those libraries), containing parts covered by
+the terms of the .NET Library License or the Windows SDK License, the
+licensors of this Program grant you additional permission to convey the
+resulting work. This applies equally to unmodified copies of this Program
+combined with those libraries. The Corresponding Source for a non-source
+form of such a combination need not include the source code of those
+libraries.
+
+Auf Deutsch, nur zur Erläuterung (maßgeblich ist der englische Text):
+Spruce darf, verändert oder unverändert, zusammen mit der .NET-Laufzeit
+von Microsoft weitergegeben werden, auch wenn Teile davon nicht unter
+einer GPL-verträglichen Lizenz stehen. Deren Quellcode muss nicht
+mitgeliefert werden. Für den Code von Spruce selbst gilt die GPL
+unverändert.
+
+
+Drittanbieter-Komponenten
+-------------------------
+
+Das fertige Programm (Spruce.exe) bündelt Laufzeit und Bibliotheken
+Dritter. Diese behalten ihre eigenen Lizenzen; das Copyright der
+jeweiligen Urheber bleibt unangetastet. Versionen dieses Builds:
+
+- Microsoft .NET 10.0.16 mit Windows Desktop (WPF, Windows Forms)
+  – überwiegend MIT License; enthält seinerseits Komponenten Dritter.
+  Einzelne Microsoft-Dateien stehen unter eigenen Bedingungen:
+  - .NET Library License: die in die EXE eingebettete .NET-Laufzeit
+    (coreclr), PresentationNative_cor3.dll, vcruntime140_cor3.dll,
+    wpfgfx_cor3.dll
+    https://dotnet.microsoft.com/dotnet_library_license.htm
+  - Windows SDK License: D3DCompiler_47_cor3.dll
+    https://learn.microsoft.com/legal/windows-sdk/license
+  Übersicht von Microsoft:
+  https://github.com/dotnet/core/blob/main/license-information-windows.md
+  https://github.com/dotnet/runtime, https://github.com/dotnet/wpf,
+  https://github.com/dotnet/winforms
+- SkiaSharp 4.156.0 und SkiaSharp.NativeAssets.Win32 4.156.0
+  (libSkiaSharp.dll) – MIT License, https://github.com/mono/SkiaSharp
+  libSkiaSharp.dll enthält u. a.:
+  - Skia (Google) – BSD 3-Clause License
+  - libjpeg-turbo 3.1.4.1 – IJG License, BSD 3-Clause License,
+    zlib License
+  - zlib 1.3.2.1 – zlib License
+  - libpng – libpng License
+  - libwebp – BSD 3-Clause License
+  - Expat – MIT License
+  - Wuffs (GIF-Dekodierung) – Apache License 2.0
+
+Die Lizenztexte und Copyright-Hinweise dieser Komponenten stehen in
+THIRD-PARTY-NOTICES.txt.

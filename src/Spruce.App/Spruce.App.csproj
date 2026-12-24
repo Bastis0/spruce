@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Spruce.Core\Spruce.Core.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\spruce.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <!-- Identity: the published file is Spruce.exe. RootNamespace stays Spruce.App. -->
+  <PropertyGroup>
+    <AssemblyName>Spruce</AssemblyName>
+    <RootNamespace>Spruce.App</RootNamespace>
+    <Product>Spruce</Product>
+    <Version>1.3.0</Version>
+    <Authors>Bastian Mertinkat</Authors>
+    <Copyright>© 2026 Bastian Mertinkat (mertinkat.de)</Copyright>
+    <Description>Screenshot-Werkzeug für Anleitungen</Description>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+
+  <!-- Portable release: one self-contained EXE. Native SkiaSharp/WPF libraries are unpacked to %TEMP%\.net\Spruce on first start (spec section 3). -->
+  <PropertyGroup>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+  </PropertyGroup>
+
+  <!-- No debug symbols in Release; DEBUG-only command-line switches are compiled out by #if DEBUG. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Spruce.App.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\spruce.ico" />
+  </ItemGroup>
+
+  <!-- License texts ship next to Spruce.exe, not inside the single file; build/publish.ps1 puts them into the ZIP. -->
+  <ItemGroup>
+    <None Include="..\..\LICENSE.txt" Link="LICENSE.txt" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <None Include="..\..\NOTICE.txt" Link="NOTICE.txt" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <None Include="..\..\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+
+</Project>

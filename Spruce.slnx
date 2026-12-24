@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Spruce.App/Spruce.App.csproj" />
+    <Project Path="src/Spruce.Core/Spruce.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Spruce.App.Tests/Spruce.App.Tests.csproj" />
+    <Project Path="tests/Spruce.Core.Tests/Spruce.Core.Tests.csproj" />
+  </Folder>
+</Solution>

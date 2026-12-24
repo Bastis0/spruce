@@ -1,0 +1,197 @@
+/* Spruce – Website. Akzentfarbe Tannengrün #1F5C3A (wie in der Anwendung, Theme/Colors.xaml). */
+
+:root {
+  --gruen: #1F5C3A;
+  --gruen-hell: #2E7D52;
+  --gruen-dunkel: #15422A;
+  --gelb: #F9AB00;
+
+  --hintergrund: #ffffff;
+  --hintergrund-weich: #f4f6f4;
+  --flaeche: #ffffff;
+  --text: #1a1d1b;
+  --text-leise: #5a635d;
+  --rand: #dfe4e0;
+  --schatten: 0 1px 2px rgba(0, 0, 0, .05), 0 8px 24px rgba(0, 0, 0, .06);
+  --radius: 12px;
+  --breite: 1080px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --gruen: #4CA87A;
+    --gruen-hell: #68c296;
+    --gruen-dunkel: #2E7D52;
+    --hintergrund: #141715;
+    --hintergrund-weich: #1b1f1d;
+    --flaeche: #1e2320;
+    --text: #e9ece9;
+    --text-leise: #9aa49e;
+    --rand: #2e3633;
+    --schatten: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .35);
+  }
+}
+
+:root[data-theme="dark"] {
+  --gruen: #4CA87A;
+  --gruen-hell: #68c296;
+  --gruen-dunkel: #2E7D52;
+  --hintergrund: #141715;
+  --hintergrund-weich: #1b1f1d;
+  --flaeche: #1e2320;
+  --text: #e9ece9;
+  --text-leise: #9aa49e;
+  --rand: #2e3633;
+  --schatten: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .35);
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+
+body {
+  margin: 0;
+  background: var(--hintergrund);
+  color: var(--text);
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+.huelle { width: 100%; max-width: var(--breite); margin: 0 auto; padding: 0 16px; }
+
+a { color: var(--gruen); }
+a:hover { color: var(--gruen-hell); }
+
+h1, h2, h3 { line-height: 1.25; letter-spacing: -.015em; }
+h1 { font-size: clamp(2rem, 5vw, 3.1rem); margin: 0 0 .4em; }
+h2 { font-size: clamp(1.45rem, 3.2vw, 2rem); margin: 2.6em 0 .6em; }
+h3 { font-size: 1.15rem; margin: 2em 0 .4em; }
+
+p { margin: 0 0 1em; }
+
+/* ---------- Kopfleiste ---------- */
+
+.kopfleiste {
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--hintergrund) 88%, transparent);
+  backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: 1px solid var(--rand);
+}
+.kopfleiste .huelle { display: flex; align-items: center; gap: 16px; height: 60px; }
+.marke { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 1.1rem; color: var(--text); text-decoration: none; }
+.marke img { width: 28px; height: 28px; border-radius: 7px; display: block; }
+.kopf-nav { margin-left: auto; display: flex; gap: 20px; flex-wrap: wrap; }
+.kopf-nav a { color: var(--text-leise); text-decoration: none; font-size: .95rem; font-weight: 500; }
+.kopf-nav a:hover, .kopf-nav a[aria-current="page"] { color: var(--gruen); }
+
+/* ---------- Kopfbereich ---------- */
+
+.held { padding: 72px 0 24px; text-align: center; }
+.held img.held-symbol { width: 88px; height: 88px; border-radius: 22px; box-shadow: var(--schatten); }
+.held .unterzeile { font-size: clamp(1.05rem, 2.2vw, 1.3rem); color: var(--text-leise); max-width: 46ch; margin: 0 auto 1.6em; }
+
+.merkmale-klein { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 0 0 2em; padding: 0; list-style: none; }
+.merkmale-klein li {
+  font-size: .85rem; font-weight: 500; color: var(--gruen);
+  border: 1px solid color-mix(in srgb, var(--gruen) 35%, transparent);
+  background: color-mix(in srgb, var(--gruen) 8%, transparent);
+  border-radius: 999px; padding: 4px 13px;
+}
+
+.knopfreihe { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.knopf {
+  display: inline-block; text-decoration: none; font-weight: 600; font-size: .97rem;
+  padding: 11px 22px; border-radius: 9px; border: 1px solid transparent; transition: .15s;
+}
+.knopf-voll { background: var(--gruen); color: #fff; }
+.knopf-voll:hover { background: var(--gruen-hell); color: #fff; }
+.knopf-leer { border-color: var(--rand); color: var(--text); background: var(--flaeche); }
+.knopf-leer:hover { border-color: var(--gruen); color: var(--gruen); }
+
+/* ---------- Bilder ---------- */
+
+figure { margin: 0 0 1.5em; }
+figure img, .bildrahmen img {
+  width: 100%; height: auto; display: block;
+  border: 1px solid var(--rand); border-radius: var(--radius);
+  box-shadow: var(--schatten); background: var(--flaeche);
+}
+figcaption { font-size: .88rem; color: var(--text-leise); margin-top: .7em; text-align: center; }
+
+.schaufenster { margin: 40px 0 0; }
+
+.bilderpaar { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px; }
+
+/* ---------- Karten ---------- */
+
+.karten { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin: 1.5em 0; }
+.karte {
+  background: var(--flaeche); border: 1px solid var(--rand);
+  border-radius: var(--radius); padding: 20px 22px;
+}
+.karte h3 { margin: 0 0 .35em; font-size: 1.03rem; color: var(--gruen); }
+.karte p { margin: 0; font-size: .95rem; color: var(--text-leise); }
+
+/* ---------- Tabellen ---------- */
+
+.tabellenrahmen { overflow-x: auto; margin: 1.2em 0 1.8em; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--rand); vertical-align: top; }
+th { font-weight: 600; color: var(--text-leise); font-size: .82rem; text-transform: uppercase; letter-spacing: .05em; }
+tbody tr:last-child td { border-bottom: none; }
+td:first-child { white-space: nowrap; }
+
+kbd {
+  font-family: "Segoe UI", system-ui, sans-serif; font-size: .82rem; font-weight: 600;
+  background: var(--hintergrund-weich); border: 1px solid var(--rand);
+  border-bottom-width: 2px; border-radius: 6px; padding: 2px 7px; white-space: nowrap;
+  color: var(--text);
+}
+
+code {
+  font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em;
+  background: var(--hintergrund-weich); border: 1px solid var(--rand);
+  border-radius: 5px; padding: 1px 6px;
+}
+
+/* ---------- Hinweiskasten ---------- */
+
+.hinweis {
+  border-left: 3px solid var(--gruen);
+  background: color-mix(in srgb, var(--gruen) 6%, transparent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 16px 20px; margin: 1.5em 0;
+}
+.hinweis p:last-child { margin-bottom: 0; }
+.hinweis strong { color: var(--gruen); }
+
+/* ---------- Inhaltsverzeichnis ---------- */
+
+.inhalt {
+  background: var(--hintergrund-weich); border: 1px solid var(--rand);
+  border-radius: var(--radius); padding: 20px 24px; margin: 2em 0 3em;
+}
+.inhalt h2 { margin: 0 0 .5em; font-size: 1rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-leise); }
+.inhalt ol { margin: 0; padding-left: 1.3em; columns: 2; column-gap: 32px; }
+.inhalt li { margin: .25em 0; break-inside: avoid; }
+.inhalt a { text-decoration: none; }
+.inhalt a:hover { text-decoration: underline; }
+
+@media (max-width: 620px) { .inhalt ol { columns: 1; } }
+
+/* ---------- Abschnitte ---------- */
+
+section { scroll-margin-top: 80px; }
+.band { background: var(--hintergrund-weich); border-block: 1px solid var(--rand); padding: 8px 0 56px; margin: 72px 0 0; }
+
+/* ---------- Fußzeile ---------- */
+
+footer {
+  border-top: 1px solid var(--rand); margin-top: 80px; padding: 32px 0 48px;
+  color: var(--text-leise); font-size: .9rem;
+}
+footer .huelle { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+
+main { padding-bottom: 20px; }

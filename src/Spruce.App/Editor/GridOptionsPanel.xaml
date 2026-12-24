@@ -1,0 +1,36 @@
+<UserControl x:Class="Spruce.App.Editor.GridOptionsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
+    <!-- Content of the grid drop-down (DataContext: GridOptions). Shared by the toolbar popup and the debug render. -->
+    <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Padding="14,12" Width="270">
+        <StackPanel>
+            <CheckBox Content="Raster anzeigen" IsChecked="{Binding Visible}" Focusable="False" />
+            <CheckBox Content="Am Raster einrasten" IsChecked="{Binding Snap}" Focusable="False" Margin="0,8,0,0" />
+            <TextBlock Text="Alt gedrückt halten setzt kurz aus" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" Margin="22,2,0,0" />
+
+            <Grid Margin="0,14,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="78" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="52" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="Abstand" VerticalAlignment="Center" />
+                <Slider Grid.Column="1" Minimum="5" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Spacing}"
+                        Focusable="False" VerticalAlignment="Center" AutomationProperties.Name="Abstand" />
+                <TextBlock Grid.Column="2" Text="{Binding Spacing, StringFormat={}{0} px}" TextAlignment="Right" VerticalAlignment="Center" />
+            </Grid>
+            <Grid Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="78" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="52" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="Sichtbarkeit" VerticalAlignment="Center" />
+                <Slider Grid.Column="1" Minimum="10" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding OpacityPercent}"
+                        Focusable="False" VerticalAlignment="Center" AutomationProperties.Name="Sichtbarkeit" />
+                <TextBlock Grid.Column="2" Text="{Binding OpacityPercent, StringFormat={}{0} %}" TextAlignment="Right" VerticalAlignment="Center" />
+            </Grid>
+        </StackPanel>
+    </Border>
+</UserControl>

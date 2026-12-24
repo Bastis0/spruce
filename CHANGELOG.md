@@ -1,0 +1,108 @@
+# Änderungen
+
+Alle nennenswerten Änderungen an Spruce. Die Versionen folgen dem Stil von
+[Semantic Versioning](https://semver.org/lang/de/): neue Funktionen erhöhen die mittlere Stelle, reine Korrekturen
+die letzte. Die Version der EXE steht in `src/Spruce.App/Spruce.App.csproj` (`<Version>`) und erscheint in den
+Einstellungen unter „System".
+
+> Die Versionen bis 1.2.2 entstanden vor der Veröffentlichung auf GitHub; für sie gibt es hier keine Tags und keine
+> Historie. Tags beginnen mit der ersten hier veröffentlichten Version.
+
+## 1.3.0 – 2026-12-25
+
+Erste Version unter der GPL-3.0.
+
+### Neu
+- **Info-Fenster:** Rechtsklick auf das Symbol → „Info“ zeigt Programmname, Version, Autor, Lizenz und die Adresse des
+  Quellcodes.
+- Die Dateieigenschaften von `Spruce.exe` nennen jetzt Autor und Copyright.
+
+### Lizenz
+- Spruce ist jetzt **Open Source** unter der **GNU General Public License, Version 3** (`LICENSE.txt`), mit
+  Namensnennung des Ursprungs nach Abschnitt 7 b (`NOTICE.txt`). Das löst die Lizenz „Frei für private Nutzung“ ab.
+- Zusatzerlaubnis nach Abschnitt 7 der GPL für die Weitergabe zusammen mit der .NET-Laufzeit (`NOTICE.txt`).
+- Die Liste der gebündelten Komponenten steht jetzt in `NOTICE.txt`; das Download-ZIP enthält diese Datei zusätzlich.
+- `THIRD-PARTY-NOTICES.txt` enthält jetzt auch den Lizenzhinweis zu Wuffs.
+
+### Dokumentation
+- `KI-Anleitung.md` als Einstieg für neue Mitwirkende, Mensch oder KI.
+
+## 1.2.2 – 2026-12-03
+
+### Behoben
+- Im Explorer gelöschte oder umbenannte Bilder ließen Original und Annotationen für immer im versteckten Ordner `.spruce`
+  liegen. Beim Öffnen und Wechseln des Arbeitsbereichs wandern sie jetzt in den Papierkorb (Eintrag in `spruce.log`).
+- Eine neue Aufnahme konnte die liegengebliebenen Annotationen eines gleichnamigen, im Explorer gelöschten Bildes
+  übernehmen; ein Name gilt jetzt als belegt, sobald irgendeine Datei der Aufnahme existiert.
+
+## 1.2.1 – 2026-12-02
+
+### Lizenz und Auslieferung
+- Spruce steht unter der Lizenz **„Frei für private Nutzung“** (`LICENSE.txt`).
+- Das Download-Paket ist jetzt ein ZIP mit `Spruce.exe`, `LICENSE.txt` und `THIRD-PARTY-NOTICES.txt` (die
+  Lizenztexte der gebündelten .NET-Laufzeit und von SkiaSharp samt der darin enthaltenen Bibliotheken).
+  `build/publish.ps1` erzeugt es als `dist/Spruce_v.<Version>.zip`.
+- Am Programm selbst hat sich nichts geändert.
+
+### Dokumentation
+- Produktseite unter `Website/`: Kurzbeschreibung, Anleitung in 13 Kapiteln, Screenshots; statisch, ohne
+  JavaScript und ohne Abhängigkeiten aus dem Netz.
+- Diese Datei; Versionsnummer in der csproj nachgezogen.
+
+## 1.2.0 – 2026-11-20
+
+### Neu
+- **Duplizieren in der Sammlung (Strg+D):** eigenständige Kopie mit Bild, Original und Annotationen als `…_2`
+  direkt neben dem Original; auch über Kontextmenü und Werkzeugleiste. Halbe Kopien werden bei Fehlern entfernt.
+- **Zeichenhilfen im Editor:**
+  - Strg beim Ziehen von Pfeil, Linie und Polygon-Kante legt die Linie exakt waagerecht oder senkrecht
+    (gewinnt vor Umschalt = 15-Grad-Schritte).
+  - Raster über dem Bild (Strg+R, Knopf „Raster" mit Klappfeld), in Bildpixeln, nie Teil des Bildes.
+  - „Am Raster einrasten" (Vorgabe aus) für Zeichenwerkzeuge und Polygon-Ecken; Alt setzt es aus.
+
+### Behoben
+- Raster: Ansicht wird beim Schließen des Editors gelöst, Linien liegen auch bei 125 %/150 % auf ganzen
+  Gerätepixeln, Freihand und Hervorhebung rasten nie ein, kein Trenner am Zeilenanfang der Leiste.
+
+## 1.1.0 – 2026-11-16
+
+### Neu
+- Ein Linksklick aufs Symbol im Infobereich öffnet die Sammlung **in der Ecke beim Infobereich** (folgt der Lage
+  der Taskleiste, Größe wie zuletzt); ein zweiter Klick schließt sie wieder.
+- Der Editor **merkt sich die zuletzt benutzten Einstellungen jedes Werkzeugs dauerhaft** (Farbe, Ecken, Füllung,
+  Strichart, Schatten, Pfeilenden, Schrift, Schrittgröße …) in `SpruceData/tool-defaults.json`.
+
+### Behoben
+- Werkzeuge ließen sich nicht per Mausklick wählen.
+- `build/publish.ps1` löschte beim Neubau den ganzen `publish`-Ordner samt `SpruceData` daneben.
+
+## 1.0.0 – 2026-11-13
+
+Erste vollständige Fassung.
+
+### Aufnahme
+- Zwei Abläufe auf eigenen Hotkeys: Bereich aufnehmen, speichern und in die Zwischenablage legen (`Druck`), oder
+  danach den Editor öffnen (`Strg+Druck`); dazu aktives Fenster (`Alt+Druck`) und ganzer Bildschirm
+  (`Umschalt+Druck`). Ist `Druck` von Windows belegt, weicht Spruce still auf `Strg+Umschalt+S`/`D` aus.
+- Überlagerung mit eingefrorenem Bildschirm, Lupe und Fenstererkennung; mehrere Monitore.
+- Zwischenablage mit PNG, DIBV5, DIB und Dateiverweis (zum Einfügen in Word).
+
+### Editor
+- Werkzeuge: Pfeil, Linie, Rechteck, Ellipse, Freihand, Polygon (P), Text (auch mit Rahmen), Sprechblase,
+  nummerierte Schritte (Reihenfolge änderbar), Hervorhebung, Unkenntlich machen, Störer, Lupe.
+- Auswahl, Rückgängig/Wiederholen, Ebenen-Befehle, Eigenschaftenleiste, Pipette.
+- Zuschnitt (verschiebt die Annotationen mit), bildweite Effekte, „Speichern unter" (F12).
+- Zoom in Gerätepixeln, Kindfenster mit Mausrad.
+
+### Sammlung und Ablage
+- Arbeitsbereiche mit Vorschaubildern, Raster mit Größenregler.
+- Annotationen bleiben als Objekte im JSON (Format v1), das Original bleibt unberührt; PNG-Export mit 96 dpi.
+- Alles portabel unter `SpruceData/` neben der EXE; Löschen über den Papierkorb, atomares Schreiben,
+  Umbenennen und Löschen.
+
+### Anwendung
+- Symbol im Infobereich, Einzelinstanz (ein zweiter Start öffnet die Sammlung), eigener stiller Hinweis
+  statt Tray-Ballon, Protokoll mit Rotation.
+- Einstellungsfenster (Aufnahme, Arbeitsbereiche, Darstellung, System), Hotkeys, Autostart.
+- Anwendungssymbol (Kamera in Tannengrün), portable Einzeldatei-EXE über `build/publish.ps1`.
+- Projekthandbuch: `ARCHITECTURE.md`, `CLAUDE.md`, `README.md`, `docs/ERWEITERN.md`.

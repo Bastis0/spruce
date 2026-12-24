@@ -1,0 +1,314 @@
+<Window x:Class="Spruce.App.Workspace.WorkspaceWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ws="clr-namespace:Spruce.App.Workspace"
+        xmlns:settings="clr-namespace:Spruce.Core.Settings;assembly=Spruce.Core"
+        Icon="/Assets/spruce.ico" Title="Spruce — Arbeitsbereich" Width="960" Height="640" MinWidth="860" MinHeight="320"
+        WindowStartupLocation="Manual" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <ws:PresetActiveConverter x:Key="PresetActive" />
+        <ws:InvertedBoolToVisibilityConverter x:Key="InvertedBoolToVisibility" />
+        <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
+        <Style x:Key="ToolButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Padding" Value="7,3" />
+            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="Margin" Value="0,0,5,0" />
+        </Style>
+
+        <!-- Small text button for the size presets; the active one is accent coloured. -->
+        <Style x:Key="PresetButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Padding" Value="6,2" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="Transparent" Padding="{TemplateBinding Padding}" CornerRadius="3">
+                            <ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource AccentLightBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <DataTrigger Value="True">
+                    <DataTrigger.Binding>
+                        <MultiBinding Converter="{StaticResource PresetActive}">
+                            <Binding Path="ActivePreset" />
+                            <Binding Path="Tag" RelativeSource="{RelativeSource Self}" />
+                        </MultiBinding>
+                    </DataTrigger.Binding>
+                    <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+                    <Setter Property="FontWeight" Value="SemiBold" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="IconText" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="TileItem" TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+            <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
+            <Setter Property="Margin" Value="2" />
+            <Setter Property="ToolTip" Value="{Binding ToolTipText}" />
+            <Setter Property="ToolTipService.InitialShowDelay" Value="600" />
+            <EventSetter Event="ToolTipOpening" Handler="Tile_ToolTipOpening" />
+        </Style>
+
+        <ContextMenu x:Key="TileMenu">
+            <MenuItem Header="Bearbeiten" Command="{Binding EditCommand}" InputGestureText="Eingabe" />
+            <MenuItem Header="Kopieren" Command="{Binding CopyCommand}" InputGestureText="Strg+C" />
+            <MenuItem Header="Duplizieren" Command="{Binding DuplicateCommand}" InputGestureText="Strg+D" />
+            <MenuItem Header="Umbenennen" Command="{Binding RenameCommand}" InputGestureText="F2" />
+            <MenuItem Header="Löschen" Command="{Binding DeleteCommand}" InputGestureText="Entf" />
+            <Separator />
+            <MenuItem Header="Im Explorer zeigen" Command="{Binding RevealInExplorerCommand}" />
+        </ContextMenu>
+
+        <ContextMenu x:Key="NewCaptureMenu">
+            <MenuItem Header="Bereich" Command="{Binding NewCaptureCommand}" CommandParameter="Region" />
+            <MenuItem Header="Bereich mit Editor" Command="{Binding NewCaptureCommand}" CommandParameter="RegionEditor" />
+            <MenuItem Header="Aktives Fenster" Command="{Binding NewCaptureCommand}" CommandParameter="ActiveWindow" />
+            <MenuItem Header="Ganzer Bildschirm" Command="{Binding NewCaptureCommand}" CommandParameter="FullScreen" />
+        </ContextMenu>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Toolbar -->
+        <Border Grid.Row="0" Style="{StaticResource ToolbarPanel}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Orientation="Horizontal">
+                    <Button x:Name="NewCaptureButton" Style="{StaticResource PrimaryButton}" Padding="9,3" MinHeight="30" Margin="0,0,10,0"
+                            Click="NewCaptureButton_Click" ToolTip="Neue Aufnahme">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource IconText}" Text="&#xE710;" Margin="0,0,7,0" />
+                            <TextBlock VerticalAlignment="Center" Text="Neue Aufnahme" />
+                            <TextBlock Style="{StaticResource IconText}" Text="&#xE70D;" FontSize="9" Margin="8,1,0,0" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ToolButton}" Command="{Binding EditCommand}" ToolTip="Im Editor öffnen (Eingabe)">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource IconText}" Text="&#xE70F;" Margin="0,0,7,0" />
+                            <TextBlock VerticalAlignment="Center" Text="Bearbeiten" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ToolButton}" Command="{Binding CopyCommand}" ToolTip="In die Zwischenablage kopieren (Strg+C)">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource IconText}" Text="&#xE8C8;" Margin="0,0,7,0" />
+                            <TextBlock VerticalAlignment="Center" Text="Kopieren" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ToolButton}" Command="{Binding DuplicateCommand}"
+                            ToolTip="Kopie anlegen, z. B. für eine zweite Variante (Strg+D)">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource IconText}" Text="&#xE8F4;" Margin="0,0,7,0" />
+                            <TextBlock VerticalAlignment="Center" Text="Duplizieren" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ToolButton}" Command="{Binding RenameCommand}" ToolTip="Umbenennen (F2)">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource IconText}" Text="&#xE8AC;" Margin="0,0,7,0" />
+                            <TextBlock VerticalAlignment="Center" Text="Umbenennen" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ToolButton}" Command="{Binding DeleteCommand}" ToolTip="Löschen (Entf)">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource IconText}" Text="&#xE74D;" Margin="0,0,7,0" />
+                            <TextBlock VerticalAlignment="Center" Text="Löschen" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ToolButton}" Command="{Binding RevealInExplorerCommand}" ToolTip="Im Explorer zeigen">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource IconText}" Text="&#xE838;" Margin="0,0,7,0" />
+                            <TextBlock VerticalAlignment="Center" Text="Im Explorer zeigen" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <ComboBox Grid.Column="2" Width="150" Height="28" Margin="0,0,8,0" VerticalContentAlignment="Center"
+                          ItemsSource="{Binding Workspaces}" SelectedItem="{Binding SelectedWorkspace, Mode=TwoWay}"
+                          Visibility="{Binding ShowWorkspaceSelector, Converter={StaticResource BoolToVisibility}}"
+                          ToolTip="Arbeitsbereich" />
+
+                <Grid Grid.Column="3" Width="170">
+                    <TextBox x:Name="SearchBox" Height="28" VerticalContentAlignment="Center" Padding="26,3,6,3"
+                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Suchen nach Name oder Datum (Strg+F)" />
+                    <TextBlock Style="{StaticResource IconText}" Text="&#xE721;" Foreground="{StaticResource TextMutedBrush}"
+                               Margin="8,0,0,0" HorizontalAlignment="Left" IsHitTestVisible="False" FontSize="12" />
+                    <TextBlock Text="Suchen …" Foreground="{StaticResource TextMutedBrush}" Margin="26,0,0,0"
+                               VerticalAlignment="Center" IsHitTestVisible="False">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value="">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- Grid of captures, grouped by day. Items are flat; the collection view does the grouping. -->
+        <Grid Grid.Row="1" Background="{StaticResource BackgroundBrush}">
+            <ListBox x:Name="Tiles" ItemsSource="{Binding ItemsView}" SelectionMode="Extended"
+                     Background="Transparent" BorderThickness="0" Padding="8,0,8,8"
+                     ItemContainerStyle="{StaticResource TileItem}" ContextMenu="{StaticResource TileMenu}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                     VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.IsVirtualizingWhenGrouping="True"
+                     VirtualizingPanel.ScrollUnit="Pixel"
+                     PreviewKeyDown="Tiles_PreviewKeyDown"
+                     PreviewMouseLeftButtonDown="Tiles_PreviewMouseLeftButtonDown"
+                     PreviewMouseLeftButtonUp="Tiles_PreviewMouseLeftButtonUp"
+                     PreviewMouseRightButtonDown="Tiles_PreviewMouseRightButtonDown"
+                     PreviewMouseMove="Tiles_PreviewMouseMove"
+                     MouseDoubleClick="Tiles_MouseDoubleClick"
+                     ScrollViewer.ScrollChanged="Tiles_ScrollChanged"
+                     SizeChanged="Tiles_SizeChanged">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.GroupStyle>
+                    <GroupStyle>
+                        <GroupStyle.HeaderTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Margin="8,16,8,4">
+                                    <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding ItemCount, StringFormat={}{0}}" Margin="10,0,0,0" FontSize="12"
+                                               Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Bottom" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </GroupStyle.HeaderTemplate>
+                        <GroupStyle.Panel>
+                            <ItemsPanelTemplate>
+                                <VirtualizingStackPanel />
+                            </ItemsPanelTemplate>
+                        </GroupStyle.Panel>
+                    </GroupStyle>
+                </ListBox.GroupStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate DataType="{x:Type ws:CaptureViewModel}">
+                        <StackPanel Loaded="Tile_Loaded" Unloaded="Tile_Unloaded"
+                                    Width="{Binding DataContext.ThumbWidth, RelativeSource={RelativeSource AncestorType=ListBox}}">
+                            <Border Background="#E6E9E7" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                                    Height="{Binding DataContext.ThumbHeight, RelativeSource={RelativeSource AncestorType=ListBox}}">
+                                <Grid>
+                                    <Image Source="{Binding Thumbnail}" Stretch="Uniform" Margin="2"
+                                           RenderOptions.BitmapScalingMode="Fant" />
+                                    <Border Margin="1" Background="#E6E9E7">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Thumbnail}" Value="{x:Null}">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Style="{StaticResource IconText}" Text="&#xE91B;" FontSize="22"
+                                                   Foreground="{StaticResource BorderBrush}" HorizontalAlignment="Center" />
+                                    </Border>
+                                    <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,5,0" Width="20" Height="20" CornerRadius="10"
+                                            Background="{StaticResource AccentBrush}" ToolTip="Bearbeitet, weiter editierbar"
+                                            Visibility="{Binding HasSidecar, Converter={StaticResource BoolToVisibility}}">
+                                        <TextBlock Style="{StaticResource IconText}" Text="&#xE70F;" FontSize="10" Foreground="White" HorizontalAlignment="Center" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+                            <TextBlock Text="{Binding Caption}" Margin="0,5,0,0" HorizontalAlignment="Center" FontSize="11"
+                                       Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis"
+                                       Visibility="{Binding IsRenaming, Converter={StaticResource InvertedBoolToVisibility}}" />
+                            <TextBox Text="{Binding EditText, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0" FontSize="11" Padding="2,1"
+                                     Visibility="{Binding IsRenaming, Converter={StaticResource BoolToVisibility}}"
+                                     IsVisibleChanged="RenameBox_IsVisibleChanged" KeyDown="RenameBox_KeyDown"
+                                     LostKeyboardFocus="RenameBox_LostKeyboardFocus" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <TextBlock Text="{Binding EmptyText}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Foreground="{StaticResource TextMutedBrush}" FontSize="14" IsHitTestVisible="False"
+                       Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
+        </Grid>
+
+        <!-- Status bar -->
+        <Border Grid.Row="2" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="0,1,0,0" Padding="12,5">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal"
+                                Visibility="{Binding ConfirmingDelete, Converter={StaticResource InvertedBoolToVisibility}}">
+                        <TextBlock Text="{Binding CountText}" VerticalAlignment="Center" Foreground="{StaticResource TextMutedBrush}" />
+                        <TextBlock Text="{Binding Message}" Margin="18,0,0,0" VerticalAlignment="Center"
+                                   Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Message}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" KeyDown="ConfirmBar_KeyDown"
+                                Visibility="{Binding ConfirmingDelete, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{Binding DeleteQuestion}" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,12,0" />
+                        <Button Content="Löschen" Style="{StaticResource PrimaryButton}" Command="{Binding ConfirmDeleteCommand}"
+                                MinHeight="24" Padding="12,2" Margin="0,0,6,0" />
+                        <Button x:Name="CancelDeleteButton" Content="Abbrechen" Command="{Binding CancelDeleteCommand}" MinHeight="24" Padding="12,2" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource PresetButton}" Content="Klein" Tag="{x:Static settings:ThumbnailSize.Small}"
+                            Command="{Binding SetPresetCommand}" CommandParameter="{x:Static settings:ThumbnailSize.Small}" />
+                    <Button Style="{StaticResource PresetButton}" Content="Mittel" Tag="{x:Static settings:ThumbnailSize.Medium}"
+                            Command="{Binding SetPresetCommand}" CommandParameter="{x:Static settings:ThumbnailSize.Medium}" />
+                    <Button Style="{StaticResource PresetButton}" Content="Groß" Tag="{x:Static settings:ThumbnailSize.Large}"
+                            Command="{Binding SetPresetCommand}" CommandParameter="{x:Static settings:ThumbnailSize.Large}" />
+                    <Button Style="{StaticResource PresetButton}" Content="Sehr groß" Tag="{x:Static settings:ThumbnailSize.ExtraLarge}"
+                            Command="{Binding SetPresetCommand}" CommandParameter="{x:Static settings:ThumbnailSize.ExtraLarge}" />
+                    <TextBlock Text="Größe" Margin="14,0,8,0" VerticalAlignment="Center" Foreground="{StaticResource TextMutedBrush}" />
+                    <Slider Width="150" Minimum="60" Maximum="400" Value="{Binding ThumbnailPixels, Mode=TwoWay}"
+                            VerticalAlignment="Center" SmallChange="10" LargeChange="40" ToolTip="Vorschaugröße" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

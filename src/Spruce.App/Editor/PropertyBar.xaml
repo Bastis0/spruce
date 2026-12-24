@@ -1,0 +1,176 @@
+<UserControl x:Class="Spruce.App.Editor.PropertyBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ed="clr-namespace:Spruce.App.Editor"
+             Focusable="False">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+
+        <Style x:Key="DashButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Padding" Value="8,2" />
+            <Setter Property="MinHeight" Value="24" />
+            <Setter Property="Margin" Value="0,0,3,0" />
+        </Style>
+
+        <Style x:Key="BarLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+        </Style>
+
+        <Style x:Key="BarGroup" TargetType="StackPanel">
+            <Setter Property="Orientation" Value="Horizontal" />
+            <Setter Property="Margin" Value="0,3,22,3" />
+        </Style>
+
+        <Style x:Key="BarCombo" TargetType="ComboBox">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="MinHeight" Value="24" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Padding" Value="6,2" />
+        </Style>
+
+        <!-- Dash button: accent outline when its style is the active one. -->
+        <Style x:Key="DashSolid" TargetType="Button" BasedOn="{StaticResource DashButton}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding SelectionDash}" Value="Solid">
+                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                    <Setter Property="Background" Value="{StaticResource AccentSelectedFillBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="DashDashed" TargetType="Button" BasedOn="{StaticResource DashButton}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding SelectionDash}" Value="Dashed">
+                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                    <Setter Property="Background" Value="{StaticResource AccentSelectedFillBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="DashDotted" TargetType="Button" BasedOn="{StaticResource DashButton}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding SelectionDash}" Value="Dotted">
+                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                    <Setter Property="Background" Value="{StaticResource AccentSelectedFillBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <!-- The bar shows the controls of the selected object, or - with nothing selected - the defaults of the active tool. -->
+    <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0"
+            Padding="12,4" MinHeight="40">
+        <WrapPanel VerticalAlignment="Center">
+            <TextBlock Style="{StaticResource BarLabel}" Margin="0,2,0,2"
+                       Text="Nichts ausgewählt – ein Werkzeug wählen oder ein Objekt anklicken."
+                       Visibility="{Binding ShowEmptyHint, Converter={StaticResource BoolToVisibility}}" />
+
+            <StackPanel Style="{StaticResource BarGroup}" Visibility="{Binding ShowsToolDefaults, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Style="{StaticResource BarLabel}" Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold"
+                           Text="{Binding ActiveTool.Caption, StringFormat={}{0}:}" ToolTip="Diese Einstellungen gelten für das nächste Objekt." />
+            </StackPanel>
+
+            <StackPanel Style="{StaticResource BarGroup}" Visibility="{Binding ShowColor, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Style="{StaticResource BarLabel}" Text="Farbe" />
+                <ed:ColorPickerButton Color="{Binding SelectionColor, Mode=TwoWay}" />
+            </StackPanel>
+
+            <StackPanel Style="{StaticResource BarGroup}" Visibility="{Binding ShowFill, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Style="{StaticResource BarLabel}" Text="Füllung" />
+                <ed:ColorPickerButton Color="{Binding SelectionFill, Mode=TwoWay}" AllowNone="True" />
+            </StackPanel>
+
+            <StackPanel Style="{StaticResource BarGroup}" Visibility="{Binding ShowBorder, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Style="{StaticResource BarLabel}" Text="Rahmen" />
+                <ed:ColorPickerButton Color="{Binding SelectionBorder, Mode=TwoWay}" AllowNone="True" />
+            </StackPanel>
+
+            <StackPanel Style="{StaticResource BarGroup}" Visibility="{Binding ShowWidth, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Style="{StaticResource BarLabel}" Text="Stärke" />
+                <Slider Width="100" Minimum="1" Maximum="40" Value="{Binding SelectionWidth}" Focusable="False" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding SelectionWidth, StringFormat={}{0:0}}" Width="22" TextAlignment="Right" VerticalAlignment="Center" Margin="6,0,0,0" />
+            </StackPanel>
+
+            <StackPanel Style="{StaticResource BarGroup}" Visibility="{Binding ShowDash, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Style="{StaticResource BarLabel}" Text="Strich" />
+                <Button Style="{StaticResource DashSolid}" Command="{Binding SetDashCommand}" CommandParameter="Solid" Content="───" ToolTip="Durchgezogen" />
+                <Button Style="{StaticResource DashDashed}" Command="{Binding SetDashCommand}" CommandParameter="Dashed" Content="– – –" ToolTip="Gestrichelt" />
+                <Button Style="{StaticResource DashDotted}" Command="{Binding SetDashCommand}" CommandParameter="Dotted" Content="· · · ·" ToolTip="Gepunktet" />
+            </StackPanel>
+
+            <StackPanel Style="{StaticResource BarGroup}" Visibility="{Binding ShowHeads, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Style="{StaticResource BarLabel}" Text="Anfang" />
+                <ComboBox Style="{StaticResource BarCombo}" Width="82" ItemsSource="{x:Static ed:EditorViewModel.HeadOptions}"
+                          DisplayMemberPath="Caption" SelectedValuePath="Value" SelectedValue="{Binding SelectionStartHead}" />
+                <TextBlock Style="{StaticResource BarLabel}" Text="Ende" Margin="12,0,6,0" />
+                <ComboBox Style="{StaticResource BarCombo}" Width="82" ItemsSource="{x:Static ed:EditorViewModel.HeadOptions}"
+                          DisplayMemberPath="Caption" SelectedValuePath="Value" SelectedValue="{Binding SelectionEndHead}" />
+            </StackPanel>
+
+            <StackPanel Style="{StaticResource BarGroup}" Visibility="{Binding ShowCurved, Converter={StaticResource BoolToVisibility}}">
+                <CheckBox Content="Gebogen" IsChecked="{Binding SelectionCurved}" Focusable="False" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <StackPanel Style="{StaticResource BarGroup}" Visibility="{Binding ShowCornerRadius, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Style="{StaticResource BarLabel}" Text="Ecken" />
+                <Slider Width="80" Minimum="0" Maximum="60" Value="{Binding SelectionCornerRadius}" Focusable="False" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding SelectionCornerRadius, StringFormat={}{0:0}}" Width="22" TextAlignment="Right" VerticalAlignment="Center" Margin="6,0,0,0" />
+            </StackPanel>
+
+            <StackPanel Style="{StaticResource BarGroup}" Visibility="{Binding ShowFontFamily, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Style="{StaticResource BarLabel}" Text="Schrift" />
+                <ComboBox Style="{StaticResource BarCombo}" Width="104" ItemsSource="{x:Static ed:EditorViewModel.FontFamilies}"
+                          SelectedItem="{Binding SelectionFontFamily}" />
+            </StackPanel>
+
+            <StackPanel Style="{StaticResource BarGroup}" Visibility="{Binding ShowFontSize, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Style="{StaticResource BarLabel}" Text="Schriftgröße" />
+                <Slider Width="90" Minimum="8" Maximum="96" Value="{Binding SelectionFontSize}" Focusable="False" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding SelectionFontSize, StringFormat={}{0:0}}" Width="22" TextAlignment="Right" VerticalAlignment="Center" Margin="6,0,0,0" />
+            </StackPanel>
+
+            <StackPanel Style="{StaticResource BarGroup}" Visibility="{Binding ShowStepSize, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Style="{StaticResource BarLabel}" Text="Größe" />
+                <Slider Width="90" Minimum="16" Maximum="96" Value="{Binding SelectionStepSize}" Focusable="False" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding SelectionStepSize, StringFormat={}{0:0}}" Width="22" TextAlignment="Right" VerticalAlignment="Center" Margin="6,0,0,0" />
+            </StackPanel>
+
+            <StackPanel Style="{StaticResource BarGroup}" Visibility="{Binding ShowStepOrder, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Style="{StaticResource BarLabel}" Text="Nummer" />
+                <TextBox Width="48" Padding="4,2" MinHeight="0" TextAlignment="Right" MaxLength="4"
+                         Text="{Binding SelectedStepNumber, UpdateSourceTrigger=LostFocus}"
+                         ToolTip="Stelle dieses Schritts in der Folge – eine andere Nummer verschiebt ihn dorthin (Strg+Alt+↑/↓: einen Schritt früher/später)"
+                         PreviewTextInput="NumberingBox_PreviewTextInput" KeyDown="NumberingBox_KeyDown" MouseWheel="StepNumberBox_MouseWheel" />
+            </StackPanel>
+
+            <StackPanel Style="{StaticResource BarGroup}" Visibility="{Binding ShowNumbering, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Style="{StaticResource BarLabel}" Text="Beginnen bei" />
+                <TextBox x:Name="NumberingBox" Width="48" Padding="4,2" MinHeight="0" TextAlignment="Right" MaxLength="3"
+                         Text="{Binding NumberingStart, UpdateSourceTrigger=LostFocus}"
+                         ToolTip="Nummer des ersten Schritts in diesem Bild (0–999)"
+                         PreviewTextInput="NumberingBox_PreviewTextInput" KeyDown="NumberingBox_KeyDown" MouseWheel="NumberingBox_MouseWheel" />
+            </StackPanel>
+
+            <StackPanel Style="{StaticResource BarGroup}" Visibility="{Binding ShowObfuscate, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Style="{StaticResource BarLabel}" Text="Modus" />
+                <ComboBox Style="{StaticResource BarCombo}" Width="112" ItemsSource="{x:Static ed:EditorViewModel.ObfuscateModes}"
+                          DisplayMemberPath="Caption" SelectedValuePath="Value" SelectedValue="{Binding SelectionObfuscateMode}" />
+                <TextBlock Style="{StaticResource BarLabel}" Text="Stärke" Margin="12,0,6,0" />
+                <Slider Width="90" Minimum="4" Maximum="40" Value="{Binding SelectionStrength}" Focusable="False" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding SelectionStrength, StringFormat={}{0:0}}" Width="22" TextAlignment="Right" VerticalAlignment="Center" Margin="6,0,0,0" />
+            </StackPanel>
+
+            <StackPanel Style="{StaticResource BarGroup}" Visibility="{Binding ShowShadow, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Style="{StaticResource BarLabel}" Text="Schatten" />
+                <CheckBox IsChecked="{Binding SelectionShadow}" Focusable="False" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <StackPanel Style="{StaticResource BarGroup}" Visibility="{Binding ShowOpacity, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Style="{StaticResource BarLabel}" Text="Deckkraft" />
+                <Slider Width="100" Minimum="0" Maximum="100" Value="{Binding SelectionOpacity}" Focusable="False" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding SelectionOpacity, StringFormat={}{0:0} %}" Width="42" TextAlignment="Right" VerticalAlignment="Center" Margin="6,0,0,0" />
+            </StackPanel>
+        </WrapPanel>
+    </Border>
+</UserControl>
