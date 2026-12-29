@@ -123,6 +123,30 @@ public sealed class Portal : IDisposable
         Triggers = Triggers.Keys.ToDictionary(id => id, id => Trigger(results, id));
     }
 
+    /// <summary>
+    /// Opens the desktop's window for changing the keys of the bound shortcuts. False without a session or on a desktop
+    /// whose portal cannot do that (before version 2).
+    /// </summary>
+    public async Task<bool> ConfigureShortcutsAsync()
+    {
+        if (boundSession is null) return false;
+        try
+        {
+            await CallAsync("org.freedesktop.portal.GlobalShortcuts", "ConfigureShortcuts", "osa{sv}", (ref MessageWriter w) =>
+            {
+                w.WriteObjectPath(boundSession);
+                w.WriteString("");
+                w.WriteDictionary(new Dictionary<string, VariantValue>());
+            });
+            return true;
+        }
+        catch (DBusExceptionBase ex)
+        {
+            AppLog.Write("Portal: Fenster für die Tasten nicht verfügbar: " + ex.Message);
+            return false;
+        }
+    }
+
     private static string Trigger(Dictionary<string, VariantValue> results, string id)
     {
         if (!results.TryGetValue("shortcuts", out var list)) return "";

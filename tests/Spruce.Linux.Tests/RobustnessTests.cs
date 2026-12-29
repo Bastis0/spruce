@@ -69,6 +69,30 @@ public sealed class RobustnessTests : IDisposable
         Assert.Equal(existed ? rebound : null, bound.Skip(1).SingleOrDefault());
     }
 
+    // The desktop shows its key window by itself only for shortcuts it has not seen; afterwards we have to ask for it.
+    [Theory]
+    [InlineData(false, "", true, "gebunden", null)]                  // new: the desktop asks by itself
+    [InlineData(true, "capture,fullscreen", true, "gebunden", null)] // new keys among them: it asks as well
+    [InlineData(true, "alle", true, "gebunden,fenster", true)]
+    [InlineData(true, "alle", false, "gebunden,fenster", false)]     // a desktop without that window
+    public async Task SchonEingerichtet_OeffnetDasFensterDesSystems(bool existed, string previous, bool hasWindow, string calls, bool? shown)
+    {
+        var log = new List<string>();
+        var all = new List<string>();
+        await GlobalHotkeys.SetUpAsync(false, [], () => { }, ids => { all.AddRange(ids); return Task.FromResult<string?>("Druck"); },
+            () => Task.CompletedTask, () => Task.CompletedTask);
+        var before = previous == "alle" ? all : previous.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList();
+        bool? result = null;
+
+        await GlobalHotkeys.SetUpAsync(existed, before, () => { },
+            _ => { log.Add("gebunden"); return Task.FromResult<string?>("Druck"); },
+            () => Task.CompletedTask, () => Task.CompletedTask,
+            () => { log.Add("fenster"); result = hasWindow; return Task.FromResult(hasWindow); });
+
+        Assert.Equal(calls, string.Join(",", log));
+        Assert.Equal(shown, result);
+    }
+
     [Theory]
     [InlineData(null, "capture,fullscreen,lastregion,delayed")] // set up before "edit" existed: no new key unasked
     [InlineData("capture,edit", "capture,edit")]

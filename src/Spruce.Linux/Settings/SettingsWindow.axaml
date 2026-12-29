@@ -65,7 +65,7 @@
                     <TextBlock Classes="page" Text="Aufnahme" />
                     <TextBlock Classes="title" Margin="0,0,0,4" Text="Tastenkombinationen" />
                     <TextBlock Classes="muted" Margin="0,0,0,8"
-                               Text="Die Tasten vergibt das System. Ändern lassen sie sich in den Systemeinstellungen unter „Kurzbefehle“ bei Spruce." />
+                               Text="Die Tasten vergibt das System. „Einrichten“ öffnet zum Ändern sein Fenster dafür (auch in den Systemeinstellungen unter „Kurzbefehle“ bei Spruce)." />
                     <ItemsControl ItemsSource="{Binding HotkeyRows}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="set:HotkeyRowViewModel">

@@ -234,8 +234,9 @@ internal sealed class Resident : IGlobalKeys, IDisposable
     private async Task SetUpKeys()
     {
         screen.Dispose(); // that connection was opened without the application id
-        var trigger = await hotkeys.SetUpAsync(appImage!, async () => (await screen.CaptureAsync())?.Dispose());
+        var (trigger, windowShown) = await hotkeys.SetUpAsync(appImage!, async () => (await screen.CaptureAsync())?.Dispose());
         screen.Dispose();
+        if (windowShown) return; // the desktop's window is the answer
         var (text, isError) = GlobalHotkeys.SetUpNote(trigger);
         notifier.Show(text, isError);
     }

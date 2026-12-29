@@ -60,8 +60,9 @@ public sealed class GlobalHotkeys(string applicationsDir, SharedSettings shared,
     }
 
     /// <summary>After the user's click. <paramref name="probe"/> takes and discards a picture, so the desktop asks now.</summary>
-    public async Task<string?> SetUpAsync(string appImage, Func<Task> probe)
+    public async Task<(string? Trigger, bool WindowShown)> SetUpAsync(string appImage, Func<Task> probe)
     {
+        var shown = false;
         var all = Shortcuts.Select(s => s.Id).ToList();
         var previous = Installed ? BoundIds(shared.Current.LinuxShortcutIds) : [];
         var trigger = await SetUpAsync(Installed, previous, () =>
@@ -73,8 +74,8 @@ public sealed class GlobalHotkeys(string applicationsDir, SharedSettings shared,
             shared.Current.LinuxShortcutIds = all;
             shared.Save();
             await probe();
-        });
-        return trigger;
+        }, async () => shown = portal is { } current && await current.ConfigureShortcutsAsync());
+        return (trigger, shown);
     }
 
     internal static IReadOnlyList<string> BoundIds(IReadOnlyList<string>? stored) =>
@@ -82,7 +83,7 @@ public sealed class GlobalHotkeys(string applicationsDir, SharedSettings shared,
 
     /// <summary>The order of setting up. A refused attempt takes back only what it created itself.</summary>
     internal static async Task<string?> SetUpAsync(bool existed, IReadOnlyList<string> previous, Action install,
-        Func<IReadOnlyList<string>, Task<string?>> bind, Func<Task> remove, Func<Task> probe)
+        Func<IReadOnlyList<string>, Task<string?>> bind, Func<Task> remove, Func<Task> probe, Func<Task<bool>>? configure = null)
     {
         install();
         // bind first: it waits until the desktop knows the id, and only then would the probe ask under that id
@@ -94,6 +95,8 @@ public sealed class GlobalHotkeys(string applicationsDir, SharedSettings shared,
             return null;
         }
         await probe();
+        // the desktop shows its key window only for shortcuts it has not seen: without this, a second click does nothing
+        if (configure is not null && existed && Shortcuts.All(s => previous.Contains(s.Id))) await configure();
         return trigger;
     }
 

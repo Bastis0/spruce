@@ -2,6 +2,12 @@
 
 Vorher das alte Spruce über „Beenden“ schließen, AppImage starten, im Info-Fenster die Version 1.4.2 prüfen.
 
+## Tasten ändern (1.4.4)
+- [ ] Einstellungen → „Einrichten“ bei schon eingerichteten Tasten: das Fenster des Systems für die Tasten öffnet sich
+      (vorne, nicht hinter anderen Fenstern).
+- [ ] Dort eine Taste ändern, zurück zu Spruce: die Liste zeigt sie, die neue Taste wirkt.
+- [ ] Menü am Symbol → „Globale Tasten einrichten“: dasselbe Fenster.
+
 ## Aufnahme direkt über KWin (1.4.3)
 Vorher das alte Spruce über „Beenden“ schließen.
 
