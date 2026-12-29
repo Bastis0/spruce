@@ -15,6 +15,12 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Using Include="Spruce.TestSupport" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- one temp-folder helper for all test projects -->
+    <Compile Include="../Spruce.Core.Tests/TempDirectory.cs" Link="TempDirectory.cs" />
   </ItemGroup>
 
   <ItemGroup>

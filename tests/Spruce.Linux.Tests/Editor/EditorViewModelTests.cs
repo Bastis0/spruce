@@ -1,0 +1,123 @@
+using SkiaSharp;
+using Spruce.Core.Annotations;
+using Spruce.Core.Editing;
+using Spruce.Core.Storage;
+using Spruce.Linux.Capture;
+using Spruce.Linux.Editor;
+using Spruce.Linux.Editor.Tools;
+
+namespace Spruce.Linux.Tests;
+
+/// <summary>What differs from the Windows view model: the preview type, command states and the asynchronous clipboard.</summary>
+public sealed class EditorViewModelTests : IDisposable
+{
+    private sealed class FakeClipboard(Task<bool> answer) : IClipboardTarget
+    {
+        public List<string?> Files { get; } = [];
+
+        public Task<bool> SetCaptureAsync(byte[] png, string? filePath)
+        {
+            Files.Add(filePath);
+            return answer;
+        }
+    }
+
+    private readonly string root = TempDirectory.NewPath("spruce-vm");
+    private readonly PathLayout layout;
+    private readonly WorkspaceStore store;
+    private readonly string id;
+
+    public EditorViewModelTests()
+    {
+        layout = new PathLayout(root);
+        store = new WorkspaceStore(layout, WorkspaceRegistry.DefaultWorkspace);
+        using var original = new SKBitmap(40, 30);
+        id = store.Add(original, DateTimeOffset.Now);
+    }
+
+    public void Dispose() => TempDirectory.Delete(root);
+
+    private EditorViewModel Load(IClipboardTarget? clipboard = null)
+    {
+        return EditorViewModel.Load(layout, WorkspaceRegistry.DefaultWorkspace, id,
+            new ToolDefaults("#1F5C3A", 4, ToolRegistry.PrototypeFactories()), clipboard);
+    }
+
+    [Fact]
+    public void NachDemOeffnen_IstDasBildGezeichnet_UndKeineMeldung()
+    {
+        using var vm = Load();
+
+        Assert.Equal((40, 30), (vm.ImageWidth, vm.ImageHeight));
+        Assert.Equal(40, vm.PreviewImage!.Width);
+        Assert.Equal("", vm.StatusMessage);
+    }
+
+    [Fact]
+    public void WerkzeugUndAuswahl_LassenDieKnoepfeNeuFragen()
+    {
+        using var vm = Load();
+        var asked = 0;
+        vm.SetDashCommand.CanExecuteChanged += (_, _) => asked++;
+
+        vm.ActiveTool = vm.Tools.First(t => t.Id == "line");
+        Assert.True(asked > 0);
+
+        var before = asked;
+        vm.Mutate(d => d.Objects.Add(new RectObject { Id = "r", Bounds = new Spruce.Core.Geometry.Rect(1, 1, 10, 10) }));
+        vm.Select(["r"]);
+        Assert.True(asked > before);
+    }
+
+    [Fact]
+    public async Task Kopieren_OhneZwischenablage_SagtEs()
+    {
+        using var vm = Load(new FakeClipboard(Task.FromResult(false)));
+
+        await vm.CopyToClipboardAsync();
+
+        Assert.Equal("Die Zwischenablage ist gerade nicht verfügbar.", vm.StatusMessage);
+    }
+
+    [Fact]
+    public async Task Uebernehmen_SchliesstSofort_UndMeldetEineGescheiterteZwischenablage()
+    {
+        var answer = new TaskCompletionSource<bool>();
+        var clipboard = new FakeClipboard(answer.Task);
+        using var vm = Load(clipboard);
+        vm.Mutate(d => d.Objects.Add(new RectObject { Id = "r", Bounds = new Spruce.Core.Geometry.Rect(1, 1, 10, 10) }));
+        var closed = false;
+        vm.CloseRequested += () => closed = true;
+        string? note = null;
+        var previous = EditorLauncher.Notify;
+        EditorLauncher.Notify = text => note = text;
+        try
+        {
+            var committing = vm.CommitAsync();
+
+            Assert.True(closed); // before the clipboard answered
+            Assert.False(vm.IsDirty);
+            Assert.Equal(layout.ImagePath(WorkspaceRegistry.DefaultWorkspace, id), Assert.Single(clipboard.Files));
+            answer.SetResult(false);
+            await committing;
+            Assert.Equal("Bild gespeichert – Zwischenablage nicht verfügbar", note);
+        }
+        finally
+        {
+            EditorLauncher.Notify = previous;
+        }
+    }
+
+    [Fact]
+    public async Task SchliessenWaehrendKopiertWird_IstHarmlos()
+    {
+        var answer = new TaskCompletionSource<bool>();
+        var vm = Load(new FakeClipboard(answer.Task));
+        var copying = vm.CopyToClipboardAsync();
+
+        vm.Dispose();
+        answer.SetResult(true);
+
+        await copying;
+    }
+}
