@@ -27,3 +27,13 @@ System: CachyOS, KDE Plasma, Wayland; beim Versuch nur eDP-1 angeschlossen (3000
 - `CaptureWorkspace(native-resolution)` liefert ein Bild in der höchsten Skalierung aller Monitore (12600×2512);
   Monitore mit Skalierung 1 werden hochgerechnet. Ob das Portal sich genauso verhält, ist zu prüfen.
 - `CaptureScreen` je Monitor wäre der KWin-Weg zu echten Pixeln; ein KWin-Skript liefert Fensterrahmen in rund 2 ms.
+
+## Handprüfung durch Bastian (29.12.2026, nur eDP-1)
+- Globale Taste: KDE-Dialog beim ersten Mal, danach wirksam (`Strg+Umschalt+S`); nach Neustart ohne Dialog neu gebunden
+  (nach dem Neustart nicht erneut gedrückt).
+- Zwei Aufnahmen über die Taste: erste 5,6 s (Ursache offen), zweite 0,3 s.
+- Ausschnitte in echten Bildpunkten (482×224 Fensterpunkte → 771×359).
+- Im Protokoll nicht vorhanden: zweiter Start bei laufender Instanz, Linksklick und Menü im Infobereich.
+- Drei Monitore weiterhin ungeprüft.
+- `--aufraeumen` entfernt nur die `.desktop`-Datei, nicht die Tastenbelegung bei KDE (von Hand abgemeldet).
+  Spruce muss beides zurücknehmen können.
