@@ -82,3 +82,11 @@ deshalb läuft der X11-Helfer dauerhaft mit (Befehle über Standardeingabe). Ers
 - Verschachteltes KWin, echter Helfer: Überlagerung auf drei Monitoren bleibt stehen (kein Selbstabbruch), nach
   Abschalten eines Monitors sieht der laufende Helfer zwei.
 - Ungeprüft: Ziehen, Tasten und `Esc` mit echtem Zeiger im neuen Helfer, globale Tasten, Hinweis sichtbar: `handpruefung.md`.
+
+### Handprüfung durch Bastian (29.12.2026, eDP-1)
+- Laut Bastian: Prüfliste abgearbeitet, alles funktioniert. Nur ein Monitor (laut Protokoll), drei Monitore offen.
+- Protokoll: Portalaufnahme 0,24–0,43 s, ganz erste nach dem Start einmal 7,3 s (Ursache ungeprüft, möglich ist eine
+  Rückfrage des Systems); Überlagerung beim ersten Mal 0,42–0,57 s, danach 0,07–0,17 s.
+- Danach im System gesehen: Desktop-Datei neu geschrieben (14:10), bei KDE ist `capture` angelegt, aber **ohne aktive
+  Taste** (Vorschlag `Strg+Umschalt+S` nur als Vorgabe). Offen: ob das nach „Entfernen“ und erneutem „Einrichten“
+  passiert.
