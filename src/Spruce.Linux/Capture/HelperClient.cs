@@ -16,7 +16,7 @@ public sealed class HelperClient(Func<ProcessStartInfo> command, TimeSpan readyT
     /// <summary>Starts the helper ahead of time, so the first capture does not pay for it.</summary>
     public void Start() => Running();
 
-    /// <summary>The picked rectangle in image pixels; null when cancelled or the helper failed (logged).</summary>
+    /// <summary>The picked rectangle in image pixels; null when the user cancelled. Throws when the helper failed.</summary>
     public Task<PixelRect?> SelectAsync(string imagePath) => Exchange<PixelRect?>(async helper =>
     {
         await helper.StandardInput.WriteLineAsync("show " + imagePath);
@@ -27,21 +27,31 @@ public sealed class HelperClient(Func<ProcessStartInfo> command, TimeSpan readyT
         return selection;
     });
 
-    public Task<bool> SetClipboardAsync(string imagePath, bool withFileReference) => Exchange(async helper =>
+    public async Task<bool> SetClipboardAsync(string imagePath, bool withFileReference)
     {
-        await helper.StandardInput.WriteLineAsync((withFileReference ? "clip " : "clipimage ") + imagePath);
-        return await NextAnswer(helper, readyTimeout) == "clipped";
-    });
+        try
+        {
+            return await Exchange(async helper =>
+            {
+                await helper.StandardInput.WriteLineAsync((withFileReference ? "clip " : "clipimage ") + imagePath);
+                return await NextAnswer(helper, readyTimeout) == "clipped";
+            });
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error("Zwischenablage", ex);
+            return false;
+        }
+    }
 
-    private async Task<T?> Exchange<T>(Func<Process, Task<T>> talk)
+    private async Task<T> Exchange<T>(Func<Process, Task<T>> talk)
     {
         await gate.WaitAsync();
         try { return await talk(Running()); }
-        catch (Exception ex)
+        catch
         {
-            AppLog.Error("X11-Helfer", ex);
             Stop(); // whatever state it is in, the next request gets a fresh one
-            return default;
+            throw;
         }
         finally { gate.Release(); }
     }

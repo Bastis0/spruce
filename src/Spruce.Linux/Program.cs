@@ -2,7 +2,6 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Threading;
 using Spruce.Linux.Platform;
 
 namespace Spruce.Linux;
@@ -38,7 +37,7 @@ internal static class Program
             var data = Path.Combine(folder, "SpruceData");
             var runtimeDir = Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR") is { Length: > 0 } dir ? dir : data;
             Directory.CreateDirectory(runtimeDir);
-            instance = SingleInstance.TryAcquire(runtimeDir, folder, _ => Dispatcher.UIThread.Post(app.RequestCapture));
+            instance = SingleInstance.TryAcquire(runtimeDir, folder, _ => app.CaptureRequests.Raise());
             if (instance is null) return 0;
 
             // a killed Spruce must not leave pictures of the screen behind: now for itself, at the next start for the rest

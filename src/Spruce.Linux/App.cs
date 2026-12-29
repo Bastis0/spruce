@@ -14,8 +14,8 @@ internal sealed class App(string[] args) : Application
 {
     private CaptureFlow? flow;
 
-    /// <summary>A second start asked for a capture; ignored until the flow exists or while one is running.</summary>
-    public void RequestCapture() => _ = flow?.RunAsync(CaptureSource.Region);
+    /// <summary>Raised by a second start; may come before the app is ready.</summary>
+    public PendingRequest CaptureRequests { get; } = new();
 
     public override void Initialize() => Styles.Add(new FluentTheme());
 

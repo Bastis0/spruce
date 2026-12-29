@@ -20,9 +20,11 @@ public sealed class CaptureFlowTests : IDisposable
         public readonly List<(byte[] Png, string? File)> Copies = [];
         public readonly List<(string Text, bool Error)> Notes = [];
         public string Temp = "";
+        public readonly List<string> Order = [];
 
         public Task<Shot?> CaptureAsync()
         {
+            Order.Add("grab");
             if (Refuse) return Task.FromResult<Shot?>(null);
             var bitmap = new SKBitmap(100, 80);
             bitmap.Erase(SKColors.White);
@@ -45,7 +47,11 @@ public sealed class CaptureFlowTests : IDisposable
         }
 
         public void Show(string text, bool isError) => Notes.Add((text, isError));
-        public Task HideAsync() => Task.CompletedTask;
+        public Task HideAsync()
+        {
+            Order.Add("hide");
+            return Task.CompletedTask;
+        }
     }
 
     private readonly string temp = Directory.CreateTempSubdirectory("spruce-flow-").FullName;
@@ -157,6 +163,28 @@ public sealed class CaptureFlowTests : IDisposable
         fake.Pending.SetResult(new PixelRect(0, 0, 5, 5));
         Assert.True(await first);
         Assert.Equal(1, fake.Selections);
+    }
+
+    [Fact]
+    public async Task Verzoegert_ZaehltHerunter_UndBlendetDenHinweisErstKurzVorDerAufnahmeAus()
+    {
+        var delayed = new CaptureFlow(layout, settings, fake, fake.Select, fake, fake,
+            seconds => fake.Order.Add("noch " + seconds));
+
+        Assert.True(await delayed.RunAsync(CaptureSource.FullScreen, delaySeconds: 2));
+
+        Assert.Equal(["noch 2", "noch 1", "noch ", "hide", "grab"], fake.Order);
+    }
+
+    [Fact]
+    public async Task HelferScheitert_MeldetFehlschlag()
+    {
+        var broken = new CaptureFlow(layout, settings, fake,
+            _ => throw new IOException("kein XWayland"), fake, fake);
+
+        Assert.False(await broken.RunAsync(CaptureSource.Region));
+
+        Assert.Equal(("Aufnahme fehlgeschlagen – Details in spruce.log", true), Assert.Single(fake.Notes));
     }
 
     [Theory]

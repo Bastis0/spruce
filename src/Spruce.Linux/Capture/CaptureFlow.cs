@@ -26,7 +26,8 @@ public interface INotifier
 /// <summary>Capture, save to the workspace, put on the clipboard, say so. As <c>Spruce.App</c>'s flow without the editor.</summary>
 public sealed class CaptureFlow(
     PathLayout layout, SettingsStore settingsStore, IScreenSource screen,
-    Func<string, Task<PixelRect?>> select, IClipboardTarget clipboard, INotifier notifier)
+    Func<string, Task<PixelRect?>> select, IClipboardTarget clipboard, INotifier notifier,
+    Action<int?>? countdown = null)
 {
     private const string Failed = "Aufnahme fehlgeschlagen – Details in spruce.log";
     private bool running;
@@ -41,9 +42,14 @@ public sealed class CaptureFlow(
         running = true;
         try
         {
-            await notifier.HideAsync();
             if (preDelayMs > 0) await Task.Delay(preDelayMs);
-            if (delaySeconds > 0) await Task.Delay(TimeSpan.FromSeconds(delaySeconds));
+            for (var remaining = delaySeconds; remaining > 0; remaining--)
+            {
+                countdown?.Invoke(remaining);
+                await Task.Delay(1000);
+            }
+            if (delaySeconds > 0) countdown?.Invoke(null);
+            await notifier.HideAsync(); // directly before the grab: a note may have appeared during the wait
             return await CaptureAsync(source);
         }
         catch (Exception ex)

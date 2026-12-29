@@ -66,15 +66,17 @@ internal sealed class OverlayView : Control, IDisposable
         double x = (cursor.X - part.X + 0.5) * fx, y = (cursor.Y - part.Y + 0.5) * fy;
         context.DrawLine(CrosshairPen, new Point(0, y), new Point(Bounds.Width, y));
         context.DrawLine(CrosshairPen, new Point(x, 0), new Point(x, Bounds.Height));
-        DrawMagnifier(context, cursor, selected ? state.Active : null, fx, fy);
+        DrawMagnifier(context, cursor, selected ? state.Active : null, new Point(x, y));
     }
 
-    private void DrawMagnifier(DrawingContext context, PixelPoint cursor, PixelRect? selection, double fx, double fy)
+    /// <summary>Placed and sized in window units: the window may show the picture scaled down, the panel must stay readable.</summary>
+    private void DrawMagnifier(DrawingContext context, PixelPoint cursor, PixelRect? selection, Point onScreen)
     {
         var size = selection is { } s ? $"{s.W}×{s.H}" : "0×0";
         var label = $"x:{cursor.X} y:{cursor.Y} · {size}";
         var (width, height) = magnifier.Measure(label);
-        var box = MagnifierPlacement.Place(cursor, state.Part, width, height);
+        var box = MagnifierPlacement.Place(new PixelPoint((int)onScreen.X, (int)onScreen.Y),
+            new PixelRect(0, 0, (int)Bounds.Width, (int)Bounds.Height), width, height);
 
         using var panel = new SKBitmap(width, height);
         using (var canvas = new SKCanvas(panel))
@@ -83,7 +85,7 @@ internal sealed class OverlayView : Control, IDisposable
             magnifier.Draw(canvas, shot, cursor, new PixelRect(0, 0, width, height), label);
         }
         using var image = SkiaBitmaps.ToAvalonia(panel);
-        context.DrawImage(image, new Rect((box.X - state.Part.X) * fx, (box.Y - state.Part.Y) * fy, width * fx, height * fy));
+        context.DrawImage(image, new Rect(box.X, box.Y, width, height));
     }
 
     protected override void OnPointerEntered(PointerEventArgs e)

@@ -42,16 +42,26 @@ public sealed class HelperClientTests : IDisposable
         Assert.Equal(1, starts);
     }
 
+    [Fact]
+    public async Task Abbruch_LiefertNull()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        using var client = Client("read x; echo @ready; echo @cancel; read y");
+
+        Assert.Null(await client.SelectAsync("x"));
+    }
+
+    // a failure must not look like a cancel: the user would press the key and see nothing at all
     [Theory]
-    [InlineData("read x; echo @ready; echo @cancel; read y")]
     [InlineData("read x; echo @ready; echo Unsinn; echo @select 1; read y")]
+    [InlineData("read x; echo @failed; read y")]
     [InlineData("read x; exit 1")]
-    public async Task AbbruchMuellOderAbsturz_LiefertNull(string script)
+    public async Task MuellOderAbsturz_IstEinFehler(string script)
     {
         if (OperatingSystem.IsWindows()) return;
         using var client = Client(script);
 
-        Assert.Null(await client.SelectAsync("x"));
+        await Assert.ThrowsAnyAsync<Exception>(() => client.SelectAsync("x"));
     }
 
     [Fact]
@@ -61,8 +71,8 @@ public sealed class HelperClientTests : IDisposable
         using var client = Client("read x; sleep 30", readyMs: 200);
         var clock = Stopwatch.StartNew();
 
-        Assert.Null(await client.SelectAsync("x"));
-        Assert.Null(await client.SelectAsync("x"));
+        await Assert.ThrowsAnyAsync<Exception>(() => client.SelectAsync("x"));
+        await Assert.ThrowsAnyAsync<Exception>(() => client.SelectAsync("x"));
 
         Assert.True(clock.Elapsed < TimeSpan.FromSeconds(10));
         Assert.Equal(2, starts);

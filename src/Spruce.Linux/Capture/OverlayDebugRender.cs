@@ -15,10 +15,11 @@ internal static class OverlayDebugRender
 {
     public static void Run(string output)
     {
-        using var sample = new SKBitmap(1200, 800);
+        using var sample = new SKBitmap(1920, 1280);
         using (var canvas = new SKCanvas(sample))
         {
             canvas.Clear(new SKColor(0xF4, 0xF4, 0xF2));
+            canvas.Scale(1.6f);
             using var paint = new SKPaint { IsAntialias = true };
             using var font = new SKFont(SKTypeface.Default, 28);
             for (var i = 0; i < 16; i++)
@@ -30,11 +31,11 @@ internal static class OverlayDebugRender
             }
         }
         using var image = SKImage.FromBitmap(sample);
-        using var view = new OverlayView(image, new PixelRect(0, 0, 1200, 800));
+        using var view = new OverlayView(image, new PixelRect(0, 0, 1920, 1280));
         var size = new Size(1200, 800);
         view.Measure(size);
         view.Arrange(new Rect(size));
-        view.Simulate(new PixelPoint(120, 130), new PixelPoint(720, 470));
+        view.Simulate(new PixelPoint(192, 208), new PixelPoint(1152, 752));
         using var target = new RenderTargetBitmap(new Avalonia.PixelSize(1200, 800));
         target.Render(view);
         target.Save(output, new PngBitmapEncoderOptions());
