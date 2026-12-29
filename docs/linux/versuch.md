@@ -39,3 +39,11 @@ System: CachyOS, KDE Plasma, Wayland; beim Versuch nur eDP-1 angeschlossen (3000
   Spruce muss beides zurücknehmen können.
 - Nachtrag: Symbol im Infobereich laut Bastian sichtbar und reagiert auf Klick (kein Linksklick-Eintrag im Protokoll).
   Einfügen aus der Zwischenablage noch nicht geprüft. `.desktop`-Datei für die globale Taste: von Bastian erlaubt.
+
+## Ersatztest mit drei virtuellen Monitoren (29.12.2026, verschachteltes KWin, je 1920×1080, Skalierung 1)
+| Darstellung | Vollbild je Monitor |
+|---|---|
+| natives Wayland (`UseWayland()`) | **gescheitert:** alle drei Fenster landen auf dem ersten Monitor |
+| X11 über XWayland | richtig: jedes Fenster auf seinem Monitor, volle Größe |
+
+Auf den echten drei Monitoren noch nicht bestätigt. Folge nach Plan Task 1 Step 4: Entscheidung von Bastian nötig.
