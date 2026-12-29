@@ -292,6 +292,31 @@ public sealed class GridDrawingTests : IDisposable
     // ---- the grid is never part of an image -------------------------------------------------------------
 
     [Fact]
+    public void NachDemLoesenDerAnsicht_HaeltKeinGeteiltesObjektSieMehrFest()
+    {
+        var weak = AttachedAndDetached();
+
+        for (var i = 0; i < 3; i++)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+        }
+
+        Assert.False(weak.IsAlive, "a detached CanvasView is still referenced (event subscription left behind)");
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private WeakReference AttachedAndDetached()
+    {
+        var view = new CanvasView();
+        view.Attach(vm, new Avalonia.Controls.ScrollViewer());
+        view.Detach();
+        // the render queued by Attach holds the view until the dispatcher has run it
+        Avalonia.Threading.Dispatcher.CurrentDispatcher.RunJobs();
+        return new WeakReference(view);
+    }
+
+    [Fact]
     public void DasRasterGehoertNieInsGespeicherteBild()
     {
         OnSta(() =>

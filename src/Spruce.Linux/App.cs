@@ -25,6 +25,8 @@ internal sealed class App(string[] args) : Application
                     if (args is ["--helper"]) await new HelperServer().RunAsync();
 #if DEBUG
                     else if (args is ["--debug-render-overlay", var output]) OverlayDebugRender.Run(output);
+                    else if (args is ["--debug-render-editor", var editorOutput, .. var rest])
+                        Editor.EditorDebugRender.Run(editorOutput, rest is [var scale] ? double.Parse(scale, System.Globalization.CultureInfo.InvariantCulture) : 1);
                     else if (args is ["--debug-capture", var source])
                     {
                         using var once = new Resident(this);

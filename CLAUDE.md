@@ -37,6 +37,7 @@ dotnet test tests/Spruce.Core.Tests
 dotnet test tests/Spruce.Linux.Tests
 # Sichtprüfung der Überlagerung ohne Bildschirm (Debug-Build, Ausgabepfad absolut):
 src/Spruce.Linux/bin/Debug/net10.0/spruce --debug-render-overlay /tmp/overlay.png
+#   --debug-render-editor /tmp/editor.png [1.5]   (Zeichenfläche des Editors, optional mit Monitorskalierung)
 bash build/appimage.sh                                    # dist/Spruce_v.<Version>-x86_64.AppImage (braucht appimagetool)
 ```
 
