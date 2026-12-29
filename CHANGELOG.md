@@ -8,6 +8,12 @@ Einstellungen unter „System".
 > Die Versionen bis 1.2.2 entstanden vor der Veröffentlichung auf GitHub; für sie gibt es hier keine Tags und keine
 > Historie. Tags beginnen mit der ersten hier veröffentlichten Version.
 
+## Linux 1.5.2 – 2026-12-29
+
+### Behoben
+- Handbuch: ergänzt und berichtigt zu Esc im Editor, Strg beim Zeichnen, Umzug und Update, Beenden ohne Symbol und
+  den kurzlebigen Dateien im Laufzeitordner.
+
 ## Linux 1.5.1 – 2026-12-29
 
 ### Behoben

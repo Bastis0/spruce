@@ -16,7 +16,9 @@ Dieses Handbuch öffnen Sie im Programm über „Handbuch“ im Menü oder im In
 
 Ein Linksklick auf das Symbol öffnet den Arbeitsbereich mit Ihren Aufnahmen, ein weiterer schließt ihn. Ein Rechtsklick öffnet das Menü. Dort beenden Sie Spruce auch.
 
-Beim ersten Start legt Spruce neben der AppImage-Datei den Ordner `SpruceData` an. Er enthält alle Aufnahmen und Einstellungen. Zum Umziehen beenden Sie Spruce und kopieren das AppImage zusammen mit `SpruceData`. Die globalen Tasten richten Sie auf dem anderen Rechner neu ein.
+Beim ersten Start legt Spruce neben der AppImage-Datei den Ordner `SpruceData` an. Er enthält alle Aufnahmen und Einstellungen. Zum Umziehen beenden Sie Spruce und kopieren das AppImage zusammen mit `SpruceData`. Die globalen Tasten und den Start beim Anmelden richten Sie auf dem anderen Rechner neu ein.
+
+Vor einem Update beenden Sie Spruce und starten erst dann die neue Datei. Sie muss im selben Ordner liegen, damit sie Ihre Aufnahmen findet.
 
 ### Voraussetzungen
 
@@ -111,7 +113,7 @@ Mehrere Objekte wählen Sie mit gedrückter Strg- oder Umschalt-Taste oder mit e
 | Bedienung | Wirkung |
 |---|---|
 | Umschalt beim Zeichnen | 15-Grad-Schritte; aus Rechteck wird Quadrat, aus Ellipse Kreis |
-| Strg beim Zeichnen | Genau waagerecht oder senkrecht |
+| Strg beim Zeichnen | Pfeile, Linien und Polygonkanten genau waagerecht oder senkrecht |
 | Pfeiltasten | Auswahl um ein Pixel verschieben, mit Umschalt um zehn |
 | Strg+R | Raster ein- oder ausblenden |
 | Alt | Setzt das Einrasten kurz aus |
@@ -157,7 +159,7 @@ Wählen Sie „Schritt“ (N) und klicken Sie nacheinander auf die Stellen. Spru
 | Strg+A | Alles auswählen |
 | Strg+D | Duplizieren |
 | Entf | Löschen |
-| Esc | Abbrechen oder Auswahl aufheben |
+| Esc | Schrittweise zurück: abbrechen, zum Werkzeug „Auswahl“, Auswahl aufheben, zuletzt den Editor schließen (bei Änderungen mit Rückfrage) |
 | Strg+Bild↑ und Strg+Bild↓ | Eine Ebene nach vorn oder hinten |
 | Strg+Umschalt+Bild↑ und Bild↓ | Ganz nach vorn oder hinten |
 | Strg+0, Strg+1 | Einpassen, Originalgröße |
@@ -201,7 +203,7 @@ Menü am Symbol, „Einstellungen …“. Änderungen gelten sofort.
 
 Benennen Sie Aufnahmen im Arbeitsbereich um, nicht im Dateimanager, sonst gehen die bearbeitbaren Objekte verloren. Die Dateien sind dieselben wie bei Spruce für Windows.
 
-Außerhalb von `SpruceData` legt Spruce nur auf Ihren Klick etwas an: für die globalen Tasten `~/.local/share/applications/de.mertinkat.spruce.desktop`, für den Start beim Anmelden `~/.config/autostart/spruce.desktop`. „Entfernen“ und das Abschalten löschen die Einträge wieder. Spruce nutzt kein Netzwerk.
+Außerhalb von `SpruceData` legt Spruce nur auf Ihren Klick etwas an: für die globalen Tasten `~/.local/share/applications/de.mertinkat.spruce.desktop`, für den Start beim Anmelden `~/.config/autostart/spruce.desktop`. „Entfernen“ und das Abschalten löschen die Einträge wieder. Während Spruce läuft, liegen außerdem im Laufzeitordner des Systems (`$XDG_RUNTIME_DIR`) eine Sperrdatei, ein Socket und kurzlebige Bilder des Bildschirms, die nur Sie lesen können und die gleich wieder gelöscht werden. Spruce nutzt kein Netzwerk.
 
 ## 12. Lizenzen ansehen
 
@@ -211,7 +213,7 @@ Spruce ist freie Software unter der GNU General Public License, Version 3. Die L
 
 ### Kein Symbol im Infobereich
 
-Manche Oberflächen zeigen solche Symbole nur mit einer Erweiterung. Spruce läuft trotzdem: Ein zweiter Start löst eine Aufnahme aus. Steht in `SpruceData/spruce.log` ein Fehler, hilft er bei der Ursache.
+Manche Oberflächen zeigen solche Symbole nur mit einer Erweiterung. Spruce läuft trotzdem: Ein zweiter Start löst eine Aufnahme aus. Ohne Symbol beenden Sie Spruce über die Systemüberwachung Ihrer Oberfläche. Steht in `SpruceData/spruce.log` ein Fehler, hilft er bei der Ursache.
 
 ### Der Ordner SpruceData wird nicht angelegt
 
