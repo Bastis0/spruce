@@ -53,6 +53,9 @@ public sealed class Portal : IDisposable
         return null;
     }
 
+    /// <summary>What the desktop reported for each bound shortcut ("" when it assigned no key).</summary>
+    public IReadOnlyDictionary<string, string> Triggers { get; private set; } = new Dictionary<string, string>();
+
     /// <summary>
     /// Opens a shortcut session and binds; the session lives as long as this connection. Returns null when refused,
     /// otherwise the key the desktop reports for the first shortcut ("" when it assigned none).
@@ -100,7 +103,9 @@ public sealed class Portal : IDisposable
             w.WriteString("");
             w.WriteDictionary(new Dictionary<string, VariantValue> { ["handle_token"] = VariantValue.String(token) });
         }, TimeSpan.FromMinutes(10)); // the desktop may show its own dialog
-        return code == 0 ? Trigger(bound, shortcuts[0].Id) : null;
+        if (code != 0) return null;
+        Triggers = shortcuts.ToDictionary(s => s.Id, s => Trigger(bound, s.Id));
+        return Triggers[shortcuts[0].Id];
     }
 
     private static string Trigger(Dictionary<string, VariantValue> results, string id)

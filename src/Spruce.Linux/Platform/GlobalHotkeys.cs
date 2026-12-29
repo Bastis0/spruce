@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Spruce.Core.Settings;
 using Spruce.Linux.Capture;
 using Tmds.DBus.Protocol;
 
@@ -19,7 +20,27 @@ public sealed class GlobalHotkeys(string applicationsDir, SharedSettings shared,
         ("fullscreen", "Spruce: Ganzer Bildschirm", null),
         ("lastregion", "Spruce: Letzter Bereich", null),
         (Delayed, "Spruce: Verzögerte Aufnahme", null),
+        ("colorpicker", "Spruce: Farbe aufnehmen", null),
+        ("workspace", "Spruce: Arbeitsbereich öffnen", null),
     ];
+
+    private static readonly Dictionary<HotkeyAction, string> Ids = new()
+    {
+        [HotkeyAction.CaptureQuick] = "capture",
+        [HotkeyAction.CaptureEdit] = "edit",
+        [HotkeyAction.CaptureFullScreen] = "fullscreen",
+        [HotkeyAction.CaptureLastRegion] = "lastregion",
+        [HotkeyAction.CaptureDelayed] = Delayed,
+        [HotkeyAction.ColorPicker] = "colorpicker",
+        [HotkeyAction.OpenWorkspace] = "workspace",
+    };
+
+    public Action? PickColor { get; init; }
+    public Action? OpenWorkspace { get; init; }
+
+    /// <summary>The key in force for an action, null when it is not bound.</summary>
+    public string? TriggerOf(HotkeyAction action) =>
+        portal is not null && Ids.TryGetValue(action, out var id) && portal.Triggers.TryGetValue(id, out var key) ? key : null;
 
     private Portal? portal;
 
@@ -132,6 +153,8 @@ public sealed class GlobalHotkeys(string applicationsDir, SharedSettings shared,
             case "fullscreen": activated(CaptureSource.FullScreen, false, false); break;
             case "lastregion": activated(CaptureSource.LastRegion, false, false); break;
             case Delayed: activated(CaptureSource.Region, true, false); break;
+            case "colorpicker": PickColor?.Invoke(); break;
+            case "workspace": OpenWorkspace?.Invoke(); break;
         }
     }
 

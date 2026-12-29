@@ -41,17 +41,23 @@ public static class DesktopEntry
         if (Exists(applicationsDir)) File.Delete(File_(applicationsDir));
     }
 
-    private static string Content(string appImage)
+    /// <summary>A program path as the value of an Exec line.</summary>
+    internal static string ExecValue(string program)
     {
         var quoted = new StringBuilder("\"");
-        foreach (var c in appImage)
+        foreach (var c in program)
         {
             if (c is '"' or '`' or '$' or '\\') quoted.Append('\\');
             quoted.Append(c);
             if (c == '%') quoted.Append('%');
         }
         // the whole value is a string, so its backslashes are escaped once more
-        var exec = quoted.Append('"').ToString().Replace("\\", "\\\\");
+        return quoted.Append('"').ToString().Replace("\\", "\\\\");
+    }
+
+    private static string Content(string appImage)
+    {
+        var exec = ExecValue(appImage);
         return $"[Desktop Entry]\nType=Application\nName=Spruce\nComment=Screenshots für Anleitungen\nExec={exec}\nNoDisplay=true\n";
     }
 }
