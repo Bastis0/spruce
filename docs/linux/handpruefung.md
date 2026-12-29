@@ -5,33 +5,41 @@ AppImage in einen leeren Ordner legen, starten, im Menü „Globale Tasten einri
 eingerichtet waren: erst dabei kommt `Strg+Druck` dazu).
 
 ## Fenster und Ablauf
-- [ ] `Strg+Druck` und Menü „Aufnahme mit Editor“: Überlagerung, ziehen, der Editor kommt nach vorn und hat den Fokus.
-- [ ] Jeder Knopf zeigt beim Überfahren seinen Namen; Menü „Bild“ und die Aufklapper (Farbe, Raster) öffnen sich am Knopf.
-- [ ] Fenster schmal ziehen: die Werkzeugleiste bricht um, nichts verschwindet.
-- [ ] Ungespeichert schließen (✕): Rückfrage „Speichern/Verwerfen“ im Fenster. Ebenso bei „Beenden“ im Menü.
-- [ ] „Speichern unter“ (`F12`): Dateidialog des Systems, Datei liegt danach dort.
-
+- [x] `Strg+Druck` und Menü „Aufnahme mit Editor“: Überlagerung, ziehen, der Editor kommt nach vorn und hat den Fokus.
+- [x] Jeder Knopf zeigt beim Überfahren seinen Namen; Menü „Bild“ und die Aufklapper (Farbe, Raster) öffnen sich am Knopf.
+- [x] Fenster schmal ziehen: die Werkzeugleiste bricht um, nichts verschwindet.
+      Ich kann es kleinziehen, bis Kopieren / Speichern. Beim größer machen kommen die Icons aus der 2. Zeile (Zuschneiden, etc.) hinter Kopieren / Speichern. 
+- [x] Ungespeichert schließen (✕): Rückfrage „Speichern/Verwerfen“ im Fenster. Ebenso bei „Beenden“ im Menü.
+- [o] „Speichern unter“ (`F12`): Dateidialog des Systems, Datei liegt danach dort.
+      F12 geht nicht, da hier Yakuake drauf hört.
+      Speicherbutton scheint zu funktionieren, unten steht als Status "Gespeichert"
+      
 ## Werkzeuge (jedes einmal zeichnen, verschieben, ändern, `Strg+Z`)
-- [ ] Auswählen, Pfeil, Linie, Rechteck, Ellipse, Freihand, Polygon (mehrere Klicks, Doppelklick schließt ab).
-- [ ] Nummerierte Schritte (Nummern rücken beim Löschen nach), Text, Sprechblase: tippen, Umlaute, Zeilenumbruch,
+- [x] Auswählen, Pfeil, Linie, Rechteck, Ellipse, Freihand, Polygon (mehrere Klicks, Doppelklick schließt ab).
+- [x] Nummerierte Schritte (Nummern rücken beim Löschen nach), Text, Sprechblase: tippen, Umlaute, Zeilenumbruch,
       Klick daneben übernimmt, `Esc` beendet.
-- [ ] Hervorheben, Unkenntlich machen, Schwärzen, Lupe.
-- [ ] Zuschneiden (Rahmen ziehen, `Eingabe`, `Esc`), Raster mit Einrasten (`Alt` setzt aus), Zoom (`Strg`+Mausrad),
+- [x] Hervorheben, Unkenntlich machen, Schwärzen, Lupe.
+- [x] Zuschneiden (Rahmen ziehen, `Eingabe`, `Esc`), Raster mit Einrasten (`Alt` setzt aus), Zoom (`Strg`+Mausrad),
       Verschieben mit Leertaste.
-- [ ] Bildeffekte (`G`): Vorschau folgt, Wasserzeichen-Text, Breite ändern, Drehen, Zurücksetzen.
-- [ ] Farbe aus dem Bild (`I`) und „Farbe vom Bildschirm aufnehmen …“ (Menü „Bild“ und Infobereich): der Wert liegt
+      Einrasten funktioniert nicht. 
+- [x] Bildeffekte (`G`): Vorschau folgt, Wasserzeichen-Text, Breite ändern, Drehen, Zurücksetzen.
+      Man sieht es nur in der kleinen Ansicht, nicht im großen Bild
+- [x] Farbe aus dem Bild (`I`) und „Farbe vom Bildschirm aufnehmen …“ (Menü „Bild“ und Infobereich): der Wert liegt
       in der Zwischenablage, ein Hinweis nennt ihn.
 
 ## Große Aufnahme und Aufklapper
 - [ ] Ganzen Schreibtisch (alle Monitore) aufnehmen, im Editor ein Objekt ziehen: es folgt flüssig; nach dem
       Loslassen darf das Bild kurz brauchen.
 - [ ] Liste oder Aufklapper öffnen, `Esc`: nur er schließt, der Editor bleibt. Pfeiltasten verschieben dabei nichts.
-- [ ] „Speichern unter“ mit einem Namen ohne Endung, den es schon als `.png` gibt: nichts wird überschrieben.
+- [ ] „Speichern unter“ (Menü „Bild“) mit einem Namen ohne Endung, den es schon als `.png` gibt: nichts wird
+      überschrieben.
 
 ## Ergebnis
-- [ ] „✓ Übernehmen“ (`Strg+Eingabe`), dann `Strg+V` in Writer: das fertige Bild mit allen Beschriftungen.
-- [ ] `Strg+C` im Editor, in Writer einfügen.
-- [ ] Unter `SpruceData/` liegen PNG, `.src.png` und `.json`; das Original ist ohne Beschriftungen.
+- [x] „✓ Übernehmen“ (`Strg+Eingabe`), dann `Strg+V` in Writer: das fertige Bild mit allen Beschriftungen.
+- [x] `Strg+C` im Editor, in Writer einfügen.
+- [ ] Unter `SpruceData/Workspaces/Standard/` liegt das PNG, im **versteckten** Unterordner `.spruce/` liegen `.src.png`
+      und `.json`; das Original ist ohne Beschriftungen.
+      Ich sehe in Sprucedata nud die PNG Dateien und LOG Dateien
 - [ ] Ein Bilder-Paar von Windows (PNG, `.src.png`, `.json`) in denselben Arbeitsbereich kopieren. Öffnen geht hier
       erst mit dem Arbeitsbereich-Fenster (Phase 4) und ist deshalb noch nicht prüfbar.
 
