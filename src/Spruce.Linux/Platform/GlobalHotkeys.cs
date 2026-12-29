@@ -24,23 +24,32 @@ public sealed class GlobalHotkeys(string applicationsDir, Action<CaptureSource, 
     /// <summary>At start: only for a user who has set the shortcuts up, and only under our own id.</summary>
     public async Task ResumeAsync()
     {
-        if (Installed && !await BindAsync()) AppLog.Write("Globale Tasten: nicht gebunden.");
+        if (Installed && await BindAsync() is null) AppLog.Write("Globale Tasten: nicht gebunden.");
     }
 
     /// <summary>After the user's click. <paramref name="probe"/> takes and discards a picture, so the desktop asks now.</summary>
-    public async Task<bool> SetUpAsync(string appImage, Func<Task> probe)
+    public async Task<string?> SetUpAsync(string appImage, Func<Task> probe)
     {
         DesktopEntry.Install(applicationsDir, appImage);
         RefreshDesktopDatabase();
         // bind first: it waits until the desktop knows the id, and only then would the probe ask under that id
-        if (!await BindAsync())
+        var trigger = await BindAsync();
+        if (trigger is null)
         {
             await RemoveAsync();
-            return false;
+            return null;
         }
         await probe();
-        return true;
+        return trigger;
     }
+
+    /// <summary>What to say after "einrichten", from the key the desktop reported (null: nothing was set up).</summary>
+    public static (string Text, bool IsError) SetUpNote(string? trigger) => trigger switch
+    {
+        null => ("Globale Tasten nicht eingerichtet – Details in spruce.log", true),
+        "" => ("Keine Taste vergeben – in den Systemeinstellungen unter „Kurzbefehle“ bei Spruce eintragen", true),
+        _ => ("Globale Tasten eingerichtet: " + trigger, false),
+    };
 
     /// <summary>Takes back everything: the key assignment, the screenshot permission and the desktop file.</summary>
     public async Task RemoveAsync()
@@ -57,7 +66,7 @@ public sealed class GlobalHotkeys(string applicationsDir, Action<CaptureSource, 
         RefreshDesktopDatabase();
     }
 
-    private async Task<bool> BindAsync()
+    private async Task<string?> BindAsync()
     {
         Dispose();
         try
@@ -70,7 +79,9 @@ public sealed class GlobalHotkeys(string applicationsDir, Action<CaptureSource, 
                 if (fresh.Registered)
                 {
                     portal = fresh;
-                    return await fresh.BindShortcutsAsync(Shortcuts, Activated);
+                    var trigger = await fresh.BindShortcutsAsync(Shortcuts, Activated);
+                    AppLog.Write($"Globale Tasten gebunden, Taste für die Aufnahme: {(trigger is null ? "abgelehnt" : trigger.Length == 0 ? "keine" : trigger)}");
+                    return trigger;
                 }
                 fresh.Dispose();
                 await Task.Delay(500);
@@ -80,7 +91,7 @@ public sealed class GlobalHotkeys(string applicationsDir, Action<CaptureSource, 
         {
             AppLog.Error("Globale Tasten", ex);
         }
-        return false;
+        return null;
     }
 
     private void Activated(string id)

@@ -44,7 +44,11 @@ internal sealed class SpruceTray : IDisposable
     private static NativeMenuItem Item(string header, Action action)
     {
         var item = new NativeMenuItem(header);
-        item.Click += (_, _) => action();
+        item.Click += (_, _) =>
+        {
+            AppLog.Write("Menü: " + header);
+            action();
+        };
         return item;
     }
 

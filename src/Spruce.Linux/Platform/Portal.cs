@@ -53,8 +53,11 @@ public sealed class Portal : IDisposable
         return null;
     }
 
-    /// <summary>Opens a shortcut session and binds. The session lives as long as this connection.</summary>
-    public async Task<bool> BindShortcutsAsync(
+    /// <summary>
+    /// Opens a shortcut session and binds; the session lives as long as this connection. Returns null when refused,
+    /// otherwise the key the desktop reports for the first shortcut ("" when it assigned none).
+    /// </summary>
+    public async Task<string?> BindShortcutsAsync(
         IReadOnlyList<(string Id, string Description, string? Trigger)> shortcuts, Action<string> activated)
     {
         const string iface = "org.freedesktop.portal.GlobalShortcuts";
@@ -64,7 +67,7 @@ public sealed class Portal : IDisposable
                 ["handle_token"] = VariantValue.String(token),
                 ["session_handle_token"] = VariantValue.String(token + "session"),
             }), TimeSpan.FromSeconds(30));
-        if (code != 0) return false;
+        if (code != 0) return null;
         var session = results["session_handle"].GetString();
 
         await connection.AddMatchAsync(
@@ -81,7 +84,7 @@ public sealed class Portal : IDisposable
             emitOnCapturedContext: false,
             ObserverFlags.None);
 
-        (code, _) = await RequestAsync(iface, "BindShortcuts", "oa(sa{sv})sa{sv}", token => (ref MessageWriter w) =>
+        (code, var bound) = await RequestAsync(iface, "BindShortcuts", "oa(sa{sv})sa{sv}", token => (ref MessageWriter w) =>
         {
             w.WriteObjectPath(session);
             var array = w.WriteArrayStart(DBusType.Struct);
@@ -97,7 +100,20 @@ public sealed class Portal : IDisposable
             w.WriteString("");
             w.WriteDictionary(new Dictionary<string, VariantValue> { ["handle_token"] = VariantValue.String(token) });
         }, TimeSpan.FromMinutes(10)); // the desktop may show its own dialog
-        return code == 0;
+        return code == 0 ? Trigger(bound, shortcuts[0].Id) : null;
+    }
+
+    private static string Trigger(Dictionary<string, VariantValue> results, string id)
+    {
+        if (!results.TryGetValue("shortcuts", out var list)) return "";
+        for (var i = 0; i < list.Count; i++)
+        {
+            var entry = list.GetItem(i);
+            if (entry.GetItem(0).GetString() != id) continue;
+            return entry.GetItem(1).GetDictionary<string, VariantValue>().TryGetValue("trigger_description", out var key)
+                ? key.GetString() : "";
+        }
+        return "";
     }
 
     private Task CallAsync(string iface, string member, string signature, Body body) =>

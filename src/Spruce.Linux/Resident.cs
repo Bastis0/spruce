@@ -63,9 +63,10 @@ internal sealed class Resident : IDisposable
     private async Task SetUpAsync()
     {
         screen.Dispose(); // that connection was opened without the application id
-        var done = await hotkeys.SetUpAsync(appImage!, async () => (await screen.CaptureAsync())?.Dispose());
+        var trigger = await hotkeys.SetUpAsync(appImage!, async () => (await screen.CaptureAsync())?.Dispose());
         screen.Dispose();
-        notifier.Show(done ? "Globale Tasten eingerichtet" : "Globale Tasten nicht eingerichtet – Details in spruce.log", !done);
+        var (text, isError) = GlobalHotkeys.SetUpNote(trigger);
+        notifier.Show(text, isError);
     }
 
     private async Task RemoveHotkeysAsync()
@@ -76,7 +77,11 @@ internal sealed class Resident : IDisposable
 
     private async void Configure(Func<Task> change)
     {
-        if (configuring) return;
+        if (configuring)
+        {
+            AppLog.Write("Globale Tasten: Der vorige Vorgang läuft noch (wartet auf ein Fenster des Systems?).");
+            return;
+        }
         configuring = true;
         try { await change(); }
         catch (Exception ex)
@@ -87,6 +92,7 @@ internal sealed class Resident : IDisposable
         finally
         {
             configuring = false;
+            AppLog.Write("Globale Tasten: Vorgang beendet.");
             tray?.HotkeysInstalled(hotkeys.Installed);
         }
     }
