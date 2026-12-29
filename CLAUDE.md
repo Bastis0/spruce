@@ -113,7 +113,8 @@ registriert wirklich kurz Hotkeys.
     `CHANGELOG.md` ergänzen (ein Commit). `NOTICE.txt` und `THIRD-PARTY-NOTICES.txt` nennen genau die gebündelten
     Versionen von SkiaSharp und der .NET-Laufzeit; `publish.ps1` bricht sonst ab — dann die Dateien erneuern, **nie**
     die Prüfung abschwächen. Kommt eine neue Abhängigkeit dazu (NuGet-Paket, nativ gelinkte Bibliothek), muss ihre
-    Lizenz mit der GPL-3.0 vereinbar sein; sie gehört mit Version und Lizenz in `NOTICE.txt` und ihr Lizenztext in
+    Lizenz mit der GPL-3.0 vereinbar sein (einzige Ausnahme, von Bastian erteilt: die MS-PL-Teile in Avalonia, siehe die
+    Zusatzerlaubnis in `NOTICE.txt`); sie gehört mit Version und Lizenz in `NOTICE.txt` und ihr Lizenztext in
     `THIRD-PARTY-NOTICES.txt`. `LICENSE.txt` (GPL-3.0, Originalwortlaut) sowie Namensnennung und Zusatzerlaubnis für die
     .NET-Laufzeit in `NOTICE.txt` bleiben unverändert. Danach: Tag `vX.Y.Z`, `git push origin main --follow-tags`, GitHub-Release mit dem ZIP.
     **Linux:** Das AppImage trägt die Lizenztexte unter `usr/share/doc/spruce/`. Es wird erst veröffentlicht, wenn
