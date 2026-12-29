@@ -37,3 +37,5 @@ System: CachyOS, KDE Plasma, Wayland; beim Versuch nur eDP-1 angeschlossen (3000
 - Drei Monitore weiterhin ungeprüft.
 - `--aufraeumen` entfernt nur die `.desktop`-Datei, nicht die Tastenbelegung bei KDE (von Hand abgemeldet).
   Spruce muss beides zurücknehmen können.
+- Nachtrag: Symbol im Infobereich laut Bastian sichtbar und reagiert auf Klick (kein Linksklick-Eintrag im Protokoll).
+  Einfügen aus der Zwischenablage noch nicht geprüft. `.desktop`-Datei für die globale Taste: von Bastian erlaubt.
