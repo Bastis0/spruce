@@ -326,8 +326,10 @@ public sealed class WorkspaceStoreTests : IDisposable
             _ => Layout.OriginalPath("Standard", id),
         };
 
-        using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None))
-            Assert.ThrowsAny<IOException>(() => s.Rename(id, "Neu"));
+        using (Block(path))
+            // a lock is an IOException; a read-only folder is refused as UnauthorizedAccessException
+            Assert.Equal(OperatingSystem.IsWindows() ? typeof(IOException) : typeof(UnauthorizedAccessException),
+                Record.Exception(() => s.Rename(id, "Neu"))?.GetType());
 
         Assert.True(File.Exists(Layout.ImagePath("Standard", id)));
         Assert.True(File.Exists(Layout.SidecarPath("Standard", id)));
@@ -375,6 +377,44 @@ public sealed class WorkspaceStoreTests : IDisposable
         Assert.False(File.Exists(Layout.ThumbPath("Standard", id)));
     }
 
+    /// <summary>
+    /// Makes changing <paramref name="path"/> fail until disposed. Windows: an exclusive lock. Elsewhere locks are only
+    /// advisory, so the folder holding the file becomes read-only (tests must not run as root).
+    /// </summary>
+    private static IDisposable Block(string path)
+    {
+        if (OperatingSystem.IsWindows()) return new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None);
+        return new ReadOnlyDirectory(Path.GetDirectoryName(path)!);
+    }
+
+    private sealed class ReadOnlyDirectory : IDisposable
+    {
+        private readonly string directory;
+        private readonly UnixFileMode before;
+
+        public ReadOnlyDirectory(string directory)
+        {
+            if (OperatingSystem.IsWindows()) throw new PlatformNotSupportedException();
+            this.directory = directory;
+            before = File.GetUnixFileMode(directory);
+            File.SetUnixFileMode(directory, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+        }
+
+        public void Dispose()
+        {
+            if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(directory, before);
+        }
+    }
+
+    private sealed class FailingRemover(string failing) : IFileRemover
+    {
+        public void Remove(string path)
+        {
+            if (path == failing) throw new IOException("simulated: " + path);
+            File.Delete(path);
+        }
+    }
+
     private sealed class RecordingRemover : IFileRemover
     {
         public List<string> Removed { get; } = [];
@@ -420,7 +460,10 @@ public sealed class WorkspaceStoreTests : IDisposable
         var id = s.Add(White(10, 10), At("2026-11-13 14:22:31"));
         s.GetOrCreateSidecar(id);
 
-        using (new FileStream(Layout.SidecarPath("Standard", id), FileMode.Open, FileAccess.Read, FileShare.None))
+        // Windows: the sidecar is locked. Elsewhere an open file can still be deleted, so the remover fails for it instead.
+        if (!OperatingSystem.IsWindows())
+            s = new WorkspaceStore(Layout, "Standard", new FailingRemover(Layout.SidecarPath("Standard", id)));
+        using (OperatingSystem.IsWindows() ? Block(Layout.SidecarPath("Standard", id)) : null)
             Assert.ThrowsAny<IOException>(() => s.Delete(id));
 
         // the capture is still listed (never an orphaned sidecar without its picture) ...
@@ -438,7 +481,7 @@ public sealed class WorkspaceStoreTests : IDisposable
         var doc = s.GetOrCreateSidecar(id);
         doc.NumberingStart = 9;
 
-        using (new FileStream(Layout.ImagePath("Standard", id), FileMode.Open, FileAccess.Read, FileShare.None))
+        using (Block(Layout.ImagePath("Standard", id)))
             Assert.ThrowsAny<Exception>(() => s.SaveEdited(id, doc, Checkerboard(20, 20, 2))); // sharing violation: IOException or UnauthorizedAccessException
 
         Assert.Equal(9, s.GetOrCreateSidecar(id).NumberingStart);

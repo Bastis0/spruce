@@ -6,44 +6,46 @@ public class PathLayoutTests
 {
     private const string Id = "2026-11-13_14h22_31";
 
-    private static PathLayout Layout() => new(@"C:\Tools\Spruce");
+    private const string Root = @"C:\Tools\Spruce"; // Path.Combine adds the separator of the running system
+
+    private static PathLayout Layout() => new(Root);
 
     [Fact]
     public void DataRoot_LiegtNebenDerExe()
     {
-        Assert.Equal(@"C:\Tools\Spruce\SpruceData", Layout().DataRoot);
+        Assert.Equal(Path.Combine(Root, "SpruceData"), Layout().DataRoot);
     }
 
     [Fact]
     public void SettingsUndWorkspacesRoot_LiegenImDataRoot()
     {
         var l = Layout();
-        Assert.Equal(@"C:\Tools\Spruce\SpruceData\settings.json", l.SettingsFile);
-        Assert.Equal(@"C:\Tools\Spruce\SpruceData\Workspaces", l.WorkspacesRoot);
-        Assert.Equal(@"C:\Tools\Spruce\SpruceData\Workspaces\Standard", l.WorkspaceDir("Standard"));
+        Assert.Equal(Path.Combine(Root, "SpruceData", "settings.json"), l.SettingsFile);
+        Assert.Equal(Path.Combine(Root, "SpruceData", "Workspaces"), l.WorkspacesRoot);
+        Assert.Equal(Path.Combine(Root, "SpruceData", "Workspaces", "Standard"), l.WorkspaceDir("Standard"));
     }
 
     [Fact]
     public void SidecarUndOriginal_LiegenImPunktOrdner()
     {
         var l = Layout();
-        Assert.Equal(@"C:\Tools\Spruce\SpruceData\Workspaces\Standard\.spruce\2026-11-13_14h22_31.json",
+        Assert.Equal(Path.Combine(Root, "SpruceData", "Workspaces", "Standard", ".spruce", "2026-11-13_14h22_31.json"),
                      l.SidecarPath("Standard", Id));
-        Assert.Equal(@"C:\Tools\Spruce\SpruceData\Workspaces\Standard\.spruce\2026-11-13_14h22_31.src.png",
+        Assert.Equal(Path.Combine(Root, "SpruceData", "Workspaces", "Standard", ".spruce", "2026-11-13_14h22_31.src.png"),
                      l.OriginalPath("Standard", Id));
     }
 
     [Fact]
     public void ImagePath_LiegtDirektImArbeitsbereich()
     {
-        Assert.Equal(@"C:\Tools\Spruce\SpruceData\Workspaces\Standard\2026-11-13_14h22_31.png",
+        Assert.Equal(Path.Combine(Root, "SpruceData", "Workspaces", "Standard", "2026-11-13_14h22_31.png"),
                      Layout().ImagePath("Standard", Id));
     }
 
     [Fact]
     public void ThumbPath_LiegtImThumbsOrdner()
     {
-        Assert.Equal(@"C:\Tools\Spruce\SpruceData\Workspaces\Standard\.thumbs\2026-11-13_14h22_31.jpg",
+        Assert.Equal(Path.Combine(Root, "SpruceData", "Workspaces", "Standard", ".thumbs", "2026-11-13_14h22_31.jpg"),
                      Layout().ThumbPath("Standard", Id));
     }
 
