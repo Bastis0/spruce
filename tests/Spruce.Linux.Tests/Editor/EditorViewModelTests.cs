@@ -100,6 +100,31 @@ public sealed class EditorViewModelTests : IDisposable
     }
 
     [Fact]
+    public void WertAusserhalbDesReglers_BleibtStehen_WennDerReglerIhnNurZurueckmeldet()
+    {
+        using var vm = Load();
+        var effects = vm.Document.Effects;
+        effects.BorderWidth = 60;
+        effects.CornerRadius = 200;
+        effects.Margin = 500;
+        effects.Watermark = new WatermarkSettings { Text = "x", FontSize = 200, Opacity = 2 };
+        var panel = vm.EffectsPanel;
+
+        // a slider reports its own limit back as soon as it shows such a value
+        panel.BorderWidth = EffectsPanelViewModel.MaxBorderWidth;
+        panel.CornerRadius = EffectsPanelViewModel.MaxCornerRadius;
+        panel.Margin = EffectsPanelViewModel.MaxMargin;
+        panel.WatermarkFontSize = EffectsPanelViewModel.MaxWatermarkFontSize;
+        panel.WatermarkOpacity = EffectsPanelViewModel.MaxWatermarkOpacityPercent;
+
+        Assert.False(vm.IsDirty);
+        Assert.Equal((60, 200, 500, 200, 2.0), (effects.BorderWidth, effects.CornerRadius, effects.Margin, effects.Watermark.FontSize, effects.Watermark.Opacity));
+
+        panel.BorderWidth = 7; // the user's own choice still counts
+        Assert.Equal(7, vm.Document.Effects.BorderWidth);
+    }
+
+    [Fact]
     public async Task Kopieren_OhneZwischenablage_SagtEs()
     {
         using var vm = Load(new FakeClipboard(Task.FromResult(false)));

@@ -257,7 +257,11 @@ public sealed class EffectsPanelViewModel : INotifyPropertyChanged, IDisposable
     public double BorderWidth
     {
         get => Effects.BorderWidth;
-        set { var v = ClampInt(value, MinBorderWidth, MaxBorderWidth); Change(Effects.BorderWidth, v, e => e.BorderWidth = v, nameof(BorderWidth)); }
+        set
+        {
+            if (IsEcho(value, Effects.BorderWidth, MinBorderWidth, MaxBorderWidth)) return;
+            var v = ClampInt(value, MinBorderWidth, MaxBorderWidth); Change(Effects.BorderWidth, v, e => e.BorderWidth = v, nameof(BorderWidth));
+        }
     }
 
     public bool Shadow
@@ -269,7 +273,11 @@ public sealed class EffectsPanelViewModel : INotifyPropertyChanged, IDisposable
     public double CornerRadius
     {
         get => Effects.CornerRadius;
-        set { var v = ClampInt(value, MinCornerRadius, MaxCornerRadius); Change(Effects.CornerRadius, v, e => e.CornerRadius = v, nameof(CornerRadius)); }
+        set
+        {
+            if (IsEcho(value, Effects.CornerRadius, MinCornerRadius, MaxCornerRadius)) return;
+            var v = ClampInt(value, MinCornerRadius, MaxCornerRadius); Change(Effects.CornerRadius, v, e => e.CornerRadius = v, nameof(CornerRadius));
+        }
     }
 
     public bool TornEdges
@@ -289,7 +297,11 @@ public sealed class EffectsPanelViewModel : INotifyPropertyChanged, IDisposable
     public double Margin
     {
         get => Effects.Margin;
-        set { var v = ClampInt(value, MinMargin, MaxMargin); Change(Effects.Margin, v, e => e.Margin = v, nameof(Margin)); }
+        set
+        {
+            if (IsEcho(value, Effects.Margin, MinMargin, MaxMargin)) return;
+            var v = ClampInt(value, MinMargin, MaxMargin); Change(Effects.Margin, v, e => e.Margin = v, nameof(Margin));
+        }
     }
 
     public string MarginColor
@@ -333,6 +345,7 @@ public sealed class EffectsPanelViewModel : INotifyPropertyChanged, IDisposable
         get => Math.Round((Effects.Watermark?.Opacity ?? WatermarkDefaults.Opacity) * 100);
         set
         {
+            if (IsEcho(value, WatermarkOpacity, MinWatermarkOpacityPercent, MaxWatermarkOpacityPercent)) return;
             var opacity = ClampInt(value, MinWatermarkOpacityPercent, MaxWatermarkOpacityPercent) / 100.0;
             Change(Math.Round(WatermarkOpacity) / 100.0, opacity, e => Watermark(e).Opacity = opacity, nameof(WatermarkOpacity));
         }
@@ -347,8 +360,19 @@ public sealed class EffectsPanelViewModel : INotifyPropertyChanged, IDisposable
     public double WatermarkFontSize
     {
         get => Effects.Watermark?.FontSize ?? WatermarkDefaults.FontSize;
-        set { var v = ClampInt(value, MinWatermarkFontSize, MaxWatermarkFontSize); Change((int)WatermarkFontSize, v, e => Watermark(e).FontSize = v, nameof(WatermarkFontSize)); }
+        set
+        {
+            if (IsEcho(value, WatermarkFontSize, MinWatermarkFontSize, MaxWatermarkFontSize)) return;
+            var v = ClampInt(value, MinWatermarkFontSize, MaxWatermarkFontSize); Change((int)WatermarkFontSize, v, e => Watermark(e).FontSize = v, nameof(WatermarkFontSize));
+        }
     }
+
+    /// <summary>
+    /// A slider showing a value beyond its range reports its own limit back; that is no choice of the user's, and
+    /// opening the panel must not change the picture.
+    /// </summary>
+    private static bool IsEcho(double incoming, double current, double min, double max) =>
+        (current < min || current > max) && incoming == Math.Clamp(current, min, max);
 
     private static WatermarkSettings Watermark(ImageEffects effects) => effects.Watermark ??= new WatermarkSettings();
 

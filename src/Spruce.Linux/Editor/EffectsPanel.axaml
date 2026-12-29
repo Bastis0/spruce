@@ -1,0 +1,101 @@
+<UserControl x:Class="Spruce.Linux.Editor.EffectsPanel" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ed="clr-namespace:Spruce.Linux.Editor" x:DataType="ed:EffectsPanelViewModel" Width="300">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.section">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,10,0,5" />
+        </Style>
+    </UserControl.Styles>
+    <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1,0,0,0">
+        <Grid RowDefinitions="Auto,Auto,*,Auto">
+            <DockPanel Grid.Row="0" Margin="12,8,8,0" LastChildFill="False">
+                <Button DockPanel.Dock="Right" Padding="8,0" MinWidth="26" Focusable="False" Content="✕" Command="{Binding CloseCommand}" ToolTip.Tip="Bildeffekte schließen (G)" />
+                <TextBlock DockPanel.Dock="Left" Text="Bildeffekte" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center" />
+            </DockPanel>
+
+            <!-- live preview of the finished picture, on a checkerboard so transparent corners and margins show -->
+            <Border Grid.Row="1" x:Name="PreviewFrame" Margin="12,8,12,0" Height="130" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" ClipToBounds="True">
+                <Panel>
+                    <Image x:Name="Preview" Stretch="Uniform" Margin="6" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                    <TextBlock Text="{Binding PreviewStatus}" Classes="label" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" Margin="12" />
+                </Panel>
+            </Border>
+
+            <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                <StackPanel Margin="12,0,16,8">
+                    <TextBlock Classes="section" Text="Rahmen" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <ComboBox Focusable="False" HorizontalAlignment="Stretch" ItemsSource="{x:Static ed:EffectsPanelViewModel.BorderStyles}" DisplayMemberBinding="{ReflectionBinding Caption}" SelectedValueBinding="{ReflectionBinding Value}" SelectedValue="{Binding BorderStyle}" />
+                        <ed:ColorPickerButton Grid.Column="1" Margin="8,0,0,0" Color="{Binding BorderColor, Mode=TwoWay}" ToolTip.Tip="Rahmenfarbe" />
+                    </Grid>
+                    <Grid ColumnDefinitions="86,*,42" Margin="0,6,0,0">
+                        <TextBlock Classes="label" Text="Rahmenbreite" />
+                        <Slider Grid.Column="1" Minimum="{x:Static ed:EffectsPanelViewModel.MinBorderWidth}" Maximum="{x:Static ed:EffectsPanelViewModel.MaxBorderWidth}" Value="{Binding BorderWidth}" Focusable="False" />
+                        <TextBlock Grid.Column="2" Classes="value" Text="{Binding BorderWidth, StringFormat={}{0:0}}" />
+                    </Grid>
+                    <TextBlock Classes="section" Text="Form und Schatten" />
+                    <WrapPanel>
+                        <CheckBox Margin="0,0,14,4" Focusable="False" Content="Schlagschatten" IsChecked="{Binding Shadow}" />
+                        <CheckBox Margin="0,0,14,4" Focusable="False" Content="Zerschlissene Kanten" IsChecked="{Binding TornEdges}" />
+                        <CheckBox Margin="0,0,14,4" Focusable="False" Content="Spiegelung" IsChecked="{Binding Reflection}" />
+                    </WrapPanel>
+                    <Grid ColumnDefinitions="86,*,42" Margin="0,0,0,0">
+                        <TextBlock Classes="label" Text="Ecken" />
+                        <Slider Grid.Column="1" Minimum="{x:Static ed:EffectsPanelViewModel.MinCornerRadius}" Maximum="{x:Static ed:EffectsPanelViewModel.MaxCornerRadius}" Value="{Binding CornerRadius}" Focusable="False" />
+                        <TextBlock Grid.Column="2" Classes="value" Text="{Binding CornerRadius, StringFormat={}{0:0}}" />
+                    </Grid>
+                    <TextBlock Classes="section" Text="Rand" />
+                    <Grid ColumnDefinitions="86,*,42,Auto" Margin="0,0,0,0">
+                        <TextBlock Classes="label" Text="Abstand (px)" />
+                        <Slider Grid.Column="1" Minimum="{x:Static ed:EffectsPanelViewModel.MinMargin}" Maximum="{x:Static ed:EffectsPanelViewModel.MaxMargin}" Value="{Binding Margin}" Focusable="False" />
+                        <TextBlock Grid.Column="2" Classes="value" Text="{Binding Margin, StringFormat={}{0:0}}" />
+                        <ed:ColorPickerButton Grid.Column="3" Margin="6,0,0,0" Color="{Binding MarginColor, Mode=TwoWay}" ToolTip.Tip="Randfarbe" />
+                    </Grid>
+                    <TextBlock Classes="section" Text="Wasserzeichen" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBox x:Name="WatermarkBox" Text="{Binding WatermarkText, UpdateSourceTrigger=PropertyChanged}" MaxLength="80" ToolTip.Tip="Text des Wasserzeichens – leer lassen für keines" />
+                        <ed:ColorPickerButton Grid.Column="1" Margin="8,0,0,0" Color="{Binding WatermarkColor, Mode=TwoWay}" ToolTip.Tip="Farbe des Wasserzeichens" />
+                    </Grid>
+                    <Grid ColumnDefinitions="86,*,42" Margin="0,6,0,0">
+                        <TextBlock Classes="label" Text="Deckkraft" />
+                        <Slider Grid.Column="1" Minimum="{x:Static ed:EffectsPanelViewModel.MinWatermarkOpacityPercent}" Maximum="{x:Static ed:EffectsPanelViewModel.MaxWatermarkOpacityPercent}" Value="{Binding WatermarkOpacity}" Focusable="False" />
+                        <TextBlock Grid.Column="2" Classes="value" Text="{Binding WatermarkOpacity, StringFormat={}{0:0} %}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="86,*,42" Margin="0,6,0,0">
+                        <TextBlock Classes="label" Text="Schriftgröße" />
+                        <Slider Grid.Column="1" Minimum="{x:Static ed:EffectsPanelViewModel.MinWatermarkFontSize}" Maximum="{x:Static ed:EffectsPanelViewModel.MaxWatermarkFontSize}" Value="{Binding WatermarkFontSize}" Focusable="False" />
+                        <TextBlock Grid.Column="2" Classes="value" Text="{Binding WatermarkFontSize, StringFormat={}{0:0}}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="86,*" Margin="0,6,0,0">
+                        <TextBlock Classes="label" Text="Position" />
+                        <ComboBox Grid.Column="1" Focusable="False" HorizontalAlignment="Stretch" ItemsSource="{x:Static ed:EffectsPanelViewModel.WatermarkPositions}" DisplayMemberBinding="{ReflectionBinding Caption}" SelectedValueBinding="{ReflectionBinding Value}" SelectedValue="{Binding WatermarkPosition}" />
+                    </Grid>
+                    <TextBlock Classes="section" Text="Größe, Drehen, Spiegeln" />
+                    <TextBlock Classes="label" FontStyle="Italic" Margin="0,-2,0,6" Text="Wird beim Speichern angewendet"
+                               ToolTip.Tip="Die Leinwand zeigt das Bild unverändert, damit Beschriftungen genau sitzen. Größe, Drehung und Spiegelung wirken erst im fertigen Bild (Speichern, Kopieren, Übernehmen)." />
+                    <Grid ColumnDefinitions="86,72,*">
+                        <TextBlock Classes="label" Text="Breite (px)" />
+                        <TextBox Grid.Column="1" x:Name="ResizeBox" Text="{Binding ResizeWidthText, UpdateSourceTrigger=LostFocus}" TextAlignment="Right" MaxLength="5"
+                                 ToolTip.Tip="Gewünschte Breite in Pixeln – leer lassen für die ursprüngliche Größe" />
+                        <TextBlock Grid.Column="2" Classes="label" Margin="8,0,0,0" TextTrimming="CharacterEllipsis" Text="{Binding ResizeResultText}" ToolTip.Tip="{Binding ResizeResultText}" />
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <TextBlock Classes="label" Text="Drehen" Width="80" />
+                        <Button Margin="0,0,6,0" Focusable="False" MinWidth="36" FontSize="15" Command="{Binding RotateLeftCommand}" Content="↺" ToolTip.Tip="90° nach links drehen" />
+                        <Button Margin="0,0,6,0" Focusable="False" MinWidth="36" FontSize="15" Command="{Binding RotateRightCommand}" Content="↻" ToolTip.Tip="90° nach rechts drehen" />
+                        <TextBlock Classes="label" Text="{Binding RotateText}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <TextBlock Classes="label" Text="Spiegeln" Width="80" />
+                        <ToggleButton Margin="0,0,6,0" Focusable="False" IsChecked="{Binding FlipHorizontal}" Content="Horizontal" ToolTip.Tip="Links und rechts vertauschen" />
+                        <ToggleButton Focusable="False" IsChecked="{Binding FlipVertical}" Content="Vertikal" ToolTip.Tip="Oben und unten vertauschen" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+
+            <Border Grid.Row="3" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="12,8">
+                <Button Focusable="False" Content="Zurücksetzen" Command="{Binding ResetCommand}" ToolTip.Tip="Alle Bildeffekte ausschalten (ein Schritt, Strg+Z macht es rückgängig)" />
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

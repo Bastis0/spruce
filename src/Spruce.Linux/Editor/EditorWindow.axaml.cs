@@ -36,6 +36,7 @@ public partial class EditorWindow : Window, IEditorView, IEditorHandle
         Title = viewModel.Title;
         Restore(settings.EditorWindowBounds);
 
+        GridOptionsView.DataContext = viewModel.Grid;
         ToolList.ItemTemplate = new FuncDataTemplate<ITool>((tool, _) => ToolIcon(tool), supportsRecycling: false);
         ToolList.AddHandler(PointerPressedEvent, OnToolPressed, RoutingStrategies.Tunnel);
         Surface.Attach(viewModel, Scroller);

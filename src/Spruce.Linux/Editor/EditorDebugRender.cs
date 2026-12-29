@@ -43,9 +43,17 @@ internal static class EditorDebugRender
             Layout(window, width);
             Prepare(vm, variant);
             Layout(window, width);
+            var waited = System.Diagnostics.Stopwatch.StartNew();
+            while (!vm.EffectsPanel.PreviewIdle.IsCompleted && waited.ElapsedMilliseconds < 5000)
+            {
+                Thread.Sleep(20);
+                Dispatcher.UIThread.RunJobs();
+            }
             window.Surface.FlushRender();
             using var target = new RenderTargetBitmap(new PixelSize((int)Math.Round(width * scale), (int)Math.Round(Height * scale)), new Vector(96 * scale, 96 * scale));
-            target.Render(Layout(window, width));
+            var picture = Layout(window, width);
+            target.Render(picture);
+            if (variant == "grid") RenderOver(target, new GridOptionsPanel { DataContext = vm.Grid }, window, width);
             target.Save(output, new PngBitmapEncoderOptions());
         }
         finally
@@ -55,11 +63,47 @@ internal static class EditorDebugRender
         }
     }
 
+    /// <summary>A drop-down is its own popup window: draw its content where it would open.</summary>
+    private static void RenderOver(RenderTargetBitmap target, Control content, EditorWindow window, int width)
+    {
+        var root = (Control)window.GetVisualChildren().Single();
+        var holder = new Border
+        {
+            Child = content, Background = Avalonia.Media.Brushes.White, BorderBrush = Avalonia.Media.Brushes.Silver,
+            BorderThickness = new Avalonia.Thickness(1), Padding = new Avalonia.Thickness(12), Margin = new Avalonia.Thickness(width - 330, 90, 0, 0),
+            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top,
+        };
+        ((Panel)root).Children.Add(holder);
+        Grid.SetRowSpan(holder, 5);
+        Layout(window, width);
+        target.Render(root);
+    }
+
     /// <summary>The state each variant of the switch shows.</summary>
     private static void Prepare(EditorViewModel vm, string variant)
     {
         switch (variant)
         {
+            case "effects":
+                vm.ClearSelection();
+                vm.Mutate(d =>
+                {
+                    d.Effects.Border = BorderStyle.Shadowed;
+                    d.Effects.BorderWidth = 3;
+                    d.Effects.CornerRadius = 24;
+                    d.Effects.Margin = 30;
+                    d.Effects.Watermark = new WatermarkSettings { Text = "Entwurf", Color = "#1F5C3A" };
+                });
+                vm.EffectsPanel.IsOpen = true;
+                break;
+            case "pipette": // the colour picker with its loupe over the blue polygon line
+                vm.ClearSelection();
+                vm.BeginEyedropper(_ => { });
+                vm.CanvasMode?.OnMove(new Spruce.Core.Geometry.Point(190, 100));
+                break;
+            case "grid": // the grid on, the drop-down of its options laid over the picture
+                vm.Grid.Visible = true;
+                break;
             case "text": // the in-place text editor, open over the text box
                 vm.Select(["text"]);
                 vm.RequestTextEdit("text", false);
@@ -157,6 +201,11 @@ internal static class EditorDebugRender
             new ObfuscateObject { Id = "o", Bounds = new Spruce.Core.Geometry.Rect(200, 5, 60, 40), Strength = 100 },
             new ArrowObject { Id = "a", From = new Spruce.Core.Geometry.Point(200, 100), To = new Spruce.Core.Geometry.Point(300, 120) },
         ]);
+        document.Effects.Border = BorderStyle.Simple;
+        document.Effects.BorderWidth = 60;
+        document.Effects.CornerRadius = 200;
+        document.Effects.Margin = 500;
+        document.Effects.Watermark = new WatermarkSettings { Text = "x", FontSize = 200, Opacity = 2 };
         var (window, vm) = Open(layout, shared, document, Width);
         var before = AnnotationJson.Serialize(vm.Document);
         foreach (var id in new[] { "r", "t", "c", "s", "o", "a", "r" })
@@ -165,6 +214,7 @@ internal static class EditorDebugRender
             Layout(window, Width);
         }
         vm.ClearSelection();
+        vm.EffectsPanel.IsOpen = true;
         Layout(window, Width);
         var unchanged = before == AnnotationJson.Serialize(vm.Document) && !vm.IsDirty;
         Console.WriteLine(unchanged ? "Auswählen ändert nichts: ok" : "FEHLER: Auswählen ändert das Dokument:\n" + AnnotationJson.Serialize(vm.Document));
