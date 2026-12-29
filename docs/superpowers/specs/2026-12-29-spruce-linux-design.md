@@ -89,6 +89,7 @@ nirgendwo anders hin, sondern meldet es per Hinweis und auf der Fehlerausgabe.
 
 | Funktion | Linux |
 |---|---|
+| Auswahl über zwei Monitore ziehen | entfällt; eine Auswahl bleibt auf einem Monitor |
 | Fenster unter dem Zeiger umranden, Mausrad | entfällt; nur Bereich und Bildschirm |
 | „Aktives Fenster aufnehmen“ | entfällt in der ersten Fassung; später nachrüstbar (neuere Portalfassung oder KWin) |
 | Mauszeiger mit aufnehmen | entfällt (das Screenshot-Portal hat dafür keine Option) |
