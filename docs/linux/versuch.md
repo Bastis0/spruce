@@ -50,3 +50,5 @@ Gemessen: Avalonias `ScreenFromWindow` (kein Bildpunktvergleich, das Portal fehl
 Wayland-Protokoll (`WAYLAND_DEBUG=1`): dreimal `set_fullscreen(nil)`, alle Flächen betreten denselben Ausgang;
 Vollbild vor `Show()` ändert nichts. X11 mit Virtual-1 auf 1,6: jedes Fenster auf seinem Monitor in voller Größe.
 Auf den echten drei Monitoren noch nicht bestätigt. Folge nach Plan Task 1 Step 4: Entscheidung von Bastian nötig.
+
+Entscheidung Bastian (29.12.2026): App unter Wayland, Überlagerung als X11-Prozess.

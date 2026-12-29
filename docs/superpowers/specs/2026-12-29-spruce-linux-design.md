@@ -42,6 +42,10 @@ Bastian hat Avalonia gewählt; `spruce-rs` ist lokal gelöscht.
 - Systemanbindung hinter kleinen Schnittstellen (`IScreenSource`, `IGlobalHotkeys`, `IClipboardTarget`,
   `IFileRemover`, `IRunKey`); die Umsetzung wird einmal beim Start gewählt.
 - Darstellung nativ über Wayland (`UseWayland()`), ohne Wayland über X11. Schalter zum Erzwingen von X11.
+- **Die Überlagerung läuft als eigener Prozess über X11** (Entscheidung Bastian, 29.12.2026): dasselbe Programm mit
+  `--overlay`, bekommt das eingefrorene Bild und meldet den gewählten Ausschnitt in Bildpunkten zurück. Grund: Unter
+  nativem Wayland legt Avalonia alle Vollbildfenster auf denselben Monitor. Das Bild beim Ziehen kann dabei unschärfer
+  wirken; gespeichert wird in voller Auflösung.
 - Das Zeichnen bleibt allein bei `SkiaAnnotationRenderer` und `ImageEffectsRenderer`.
 - Neue Pakete: `Avalonia`, `Avalonia.Desktop`, `Avalonia.Wayland`, `Avalonia.Themes.Fluent` (12.2.2),
   `SkiaSharp.NativeAssets.Linux` 4.156.0 (nur im Linux-Projekt und bedingt im Testprojekt, nicht im Kern),
@@ -106,7 +110,7 @@ nirgendwo anders hin, sondern meldet es per Hinweis und auf der Fehlerausgabe.
 
 | Risiko | Was dann |
 |---|---|
-| Unter Wayland kann ein Programm seine Fenster nicht platzieren; ob Avalonia eine Vollbild-Überlagerung gezielt auf jeden Monitor bringt, ist **ungeprüft** | **erste Aufgabe in Phase 1**, mit drei Monitoren; Ausweg X11-Darstellung nur für die Überlagerung oder Layer Shell. Bei Fehlschlag anhalten und berichten |
+| *(entschieden: X11-Hilfsprozess; an echten Monitoren noch zu bestätigen)* Unter Wayland kann ein Programm seine Fenster nicht platzieren; ob Avalonia eine Vollbild-Überlagerung gezielt auf jeden Monitor bringt, ist **ungeprüft** | **erste Aufgabe in Phase 1**, mit drei Monitoren; Ausweg X11-Darstellung nur für die Überlagerung oder Layer Shell. Bei Fehlschlag anhalten und berichten |
 | Portal liefert bei gemischter Skalierung alles auf die höchste hochgerechnet | im selben Test messen; unter KDE Aufnahme je Monitor über KWin |
 | Natives Wayland in Avalonia hat Lücken (Ziehen nach außen, Zwischenablage, Dialoge) | früh in Phase 2 und 3 prüfen; X11-Darstellung als Rückfall |
 | Erste Aufnahme brauchte im Versuch 5,6 s | Ursache klären; Ziel unter 0,5 s ab der zweiten **und** ersten Aufnahme |
