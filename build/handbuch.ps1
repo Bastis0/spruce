@@ -28,7 +28,7 @@ $html = [regex]::Replace($html, '<link rel="stylesheet" href="([^"]+)"( media="[
     param($m) "<style$($m.Groups[2].Value)>`n$(Read-Site $m.Groups[1].Value)</style>" })
 $html = [regex]::Replace($html, '(src|href)="([^"#:]+\.png)"', {
     param($m) '{0}="data:image/png;base64,{1}"' -f $m.Groups[1].Value, [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $site $m.Groups[2].Value))) })
-$left = [regex]::Matches($html, '(?:src|href)="(?!#|data:)[^"]*"')
+$left = [regex]::Matches($html, '(?:src|href)="(?!#|data:|https://)[^"]*"')
 if ($left.Count) { throw "Not embedded: $($left.Value -join ', ')" }
 $htmlOut = Join-Path $OutDir 'Spruce-Anwenderhandbuch.html'
 [IO.File]::WriteAllText($htmlOut, $html, $utf8)
