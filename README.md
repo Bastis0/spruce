@@ -27,6 +27,8 @@ keine Cloud. Der Code soll klein genug bleiben, dass ein Mensch oder eine KI ihn
 
 ## Selbst bauen
 
+**Pop!_OS wird aktuell nicht unterstützt:** Spruce startet dort, kann aber keine Bildschirmaufnahme auslösen.
+
 **Linux:** Eine Fassung als AppImage (`src/Spruce.Linux`) kann aufnehmen, im Editor beschriften und Arbeitsbereiche
 verwalten. Geprüft ist sie nur unter KDE Plasma mit Wayland, Download: [Release „Spruce für Linux 1.6.2“](https://github.com/Bastis0/spruce/releases/tag/linux-v1.6.2).
 Handbuch: [`docs/linux/anleitung.md`](docs/linux/anleitung.md). Bauen: `bash build/appimage.sh`.

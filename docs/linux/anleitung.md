@@ -4,6 +4,8 @@ Mit Spruce nehmen Sie Bildschirminhalte auf, beschriften sie und verwalten sie. 
 
 **Geprüft ist Spruce bisher nur unter KDE Plasma mit Wayland.** Unter anderen Oberflächen (etwa GNOME), unter X11 und auf anderen Distributionen ist noch nichts ausprobiert.
 
+**Pop!_OS wird aktuell nicht unterstützt:** Spruce startet dort, kann aber keine Bildschirmaufnahme auslösen.
+
 ## 1. Erster Start
 
 Spruce muss nicht installiert werden.
