@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using Tmds.DBus.Protocol;
 
 namespace Spruce.Linux.Platform;
@@ -12,7 +13,6 @@ public sealed class Portal : IDisposable
 
     private readonly DBusConnection connection = new(DBusAddress.Session!);
     private string sender = "";
-    private int requests;
 
     /// <summary>Whether the desktop accepted the application id; it does so only with the desktop file installed.</summary>
     public bool Registered { get; private set; }
@@ -70,12 +70,13 @@ public sealed class Portal : IDisposable
     private async Task<(uint Code, Dictionary<string, VariantValue> Results)> RequestAsync(
         string iface, string member, string signature, Func<string, Body> body, TimeSpan timeout)
     {
-        var token = $"spruce{Environment.ProcessId}_{Interlocked.Increment(ref requests)}";
+        // not guessable: the answer names a file that will be moved
+        var token = "spruce" + Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
         var answer = new TaskCompletionSource<(uint, Dictionary<string, VariantValue>)>();
         using var match = await connection.AddMatchAsync(
             new MatchRule
             {
-                Type = MessageType.Signal, Interface = "org.freedesktop.portal.Request", Member = "Response",
+                Type = MessageType.Signal, Sender = Bus, Interface = "org.freedesktop.portal.Request", Member = "Response",
                 Path = $"{Root}/request/{sender}/{token}",
             },
             static (Message message, object? _) =>

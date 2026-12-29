@@ -187,7 +187,7 @@ aktiver Arbeitsbereich), `SingleInstance.cs` (eine Instanz pro EXE-Ordner), `App
 | `docs/ERWEITERN.md` | die Rezepte zum Erweitern (Werkzeug, Effekt, Hotkey, Einstellung, Arbeitsbereich-Befehl) und der Testaufbau |
 | `build/notices/wuffs-LICENSE.txt` | Lizenzhinweis zu Wuffs, der in den NuGet-Paketen fehlt; Baustein für `THIRD-PARTY-NOTICES.txt` |
 | `build/publish.ps1` | erzeugt `publish/Spruce.exe` und das Download-Paket `dist/Spruce_v.<Version>.zip` |
-| `src/Spruce.Linux/`, `tests/Spruce.Linux.Tests/` | Linux-Fassung (Avalonia), im Aufbau; `AppLocation.cs` bestimmt den Ordner für `SpruceData/` |
+| `src/Spruce.Linux/`, `tests/Spruce.Linux.Tests/` | Linux-Fassung (Avalonia), im Aufbau; `AppLocation.cs` bestimmt den Ordner für `SpruceData/`, `Capture/` Ablauf, Überlagerung und den X11-Helfer (`spruce --helper`: Überlagerung und Zwischenablage), `Platform/` Portal und die kurzlebigen Bilder im Laufzeitordner, `SingleInstance.cs` |
 | `build/appimage.sh`, `build/linux/` | baut `dist/Spruce_v.<Version>-x86_64.AppImage` |
 | `docs/linux/` | Messergebnisse zur Linux-Fassung |
 | `docs/superpowers/specs/2026-11-13-spruce-design.md` | Design-Dokument (Absicht, Ziele; Autorität für das *Warum*) |

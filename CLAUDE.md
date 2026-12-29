@@ -35,6 +35,8 @@ src\Spruce.App\bin\Debug\net10.0-windows\win-x64\Spruce.exe --debug-render-edito
 dotnet build Spruce.slnx -p:EnableWindowsTargeting=true   # ganze Lösung, 0 Warnungen; die App-Tests (WPF) laufen nicht
 dotnet test tests/Spruce.Core.Tests
 dotnet test tests/Spruce.Linux.Tests
+# Sichtprüfung der Überlagerung ohne Bildschirm (Debug-Build, Ausgabepfad absolut):
+src/Spruce.Linux/bin/Debug/net10.0/spruce --debug-render-overlay /tmp/overlay.png
 bash build/appimage.sh                                    # dist/Spruce_v.<Version>-x86_64.AppImage (braucht appimagetool)
 ```
 
@@ -52,7 +54,8 @@ registriert wirklich kurz Hotkeys.
 2. **Alle Nutzerdaten liegen unter `SpruceData/` neben der EXE** (`PathLayout`). Außerhalb entsteht nur der
    Entpack-Zwischenspeicher `%TEMP%\.net\Spruce\…` (Programmcode, keine Daten) und, auf Wunsch des Nutzers, die
    zwei Registrywerte aus Regel 13. **Linux:** `SpruceData/` liegt neben der AppImage-Datei (`$APPIMAGE`,
-   `AppLocation`); außerhalb nur die Dateien aus Regel 13.
+   `AppLocation`); außerhalb nur die Dateien aus Regel 13 und in `$XDG_RUNTIME_DIR` Sperrdatei, Socket und kurzlebige
+   Bilder (Modus 0600, sofort gelöscht; Reste beendeter Prozesse räumt `RuntimeFiles` beim Start weg).
 3. **Kein Netzwerk, keine Telemetrie, keine Update-Prüfung.** Nie.
 4. **Nichts ungefragt mitten auf dem Bildschirm** (das ist der Grund für den Nachbau): **keine ungefragten Dialoge,
    nie ein Meldungsfenster (`MessageBox`), keine Popups.** Fehler gehen in `SpruceData/spruce.log`, Rückmeldungen

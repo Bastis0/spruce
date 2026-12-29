@@ -46,13 +46,30 @@ public sealed class PortalScreenSourceTests : IDisposable
     }
 
     [Fact]
-    public void KaputteDatei_LiefertNull_UndBleibtNichtLiegen()
+    public void KeinPng_LiefertNull_UndDieDateiBleibtUnberuehrt()
     {
         var source = PortalFile([1, 2, 3]);
 
         Assert.Null(PortalScreenSource.Take(new Uri(source), runtime));
-        Assert.False(File.Exists(source));
+        // whatever it is, it is not a screenshot: never move or delete it
+        Assert.Equal([1, 2, 3], File.ReadAllBytes(source));
         Assert.Empty(Directory.GetFiles(runtime));
+    }
+
+    [Fact]
+    public void Liegengebliebenes_BeendeterProzesse_WirdAufgeraeumt()
+    {
+        var dead = Path.Combine(runtime, $"spruce-shot-{int.MaxValue}-abc.png");
+        var deadClip = Path.Combine(runtime, $"spruce-clip-{int.MaxValue}.png");
+        var alive = Path.Combine(runtime, $"spruce-shot-{Environment.ProcessId}-abc.png");
+        var other = Path.Combine(runtime, "anderes.png");
+        foreach (var file in new[] { dead, deadClip, alive, other }) File.WriteAllText(file, "x");
+
+        RuntimeFiles.SweepStale(runtime);
+
+        Assert.Equal(new[] { other, alive }.Order(), Directory.GetFiles(runtime).Order());
+        RuntimeFiles.DeleteOwn(runtime);
+        Assert.Equal([other], Directory.GetFiles(runtime));
     }
 
     [Fact]

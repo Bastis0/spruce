@@ -42,22 +42,31 @@ public sealed class PortalScreenSource(string runtimeDir) : IScreenSource, IDisp
         }
     }
 
-    /// <summary>Moves the file the portal has just written for us out of the user's pictures and reads it.</summary>
+    /// <summary>
+    /// Moves the file the portal has just written for us out of the user's pictures and reads it. A file that is not a
+    /// readable PNG is left alone: nothing but a screenshot may ever be moved or deleted here.
+    /// </summary>
     public static Shot? Take(Uri uri, string runtimeDir)
     {
         if (!uri.IsFile) return null;
         var target = Path.Combine(runtimeDir, $"spruce-shot-{Environment.ProcessId}-{Guid.NewGuid():N}.png");
+        SKBitmap? image = null;
         try
         {
-            File.Move(uri.LocalPath, target);
-            if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(target, UnixFileMode.UserRead | UnixFileMode.UserWrite);
-            if (SKBitmap.Decode(target) is { } image) return new Shot(image, target);
+            var bytes = File.ReadAllBytes(uri.LocalPath);
+            if (bytes.AsSpan().StartsWith((ReadOnlySpan<byte>)[0x89, 0x50, 0x4E, 0x47]) && (image = SKBitmap.Decode(bytes)) is not null)
+            {
+                File.Move(uri.LocalPath, target);
+                if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(target, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+                return new Shot(image, target);
+            }
             AppLog.Write("Aufnahme nicht lesbar: " + uri.LocalPath);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             AppLog.Error("Aufnahmedatei übernehmen", ex);
         }
+        image?.Dispose();
         TryDelete(target);
         return null;
     }

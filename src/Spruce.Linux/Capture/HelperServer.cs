@@ -17,6 +17,7 @@ namespace Spruce.Linux.Capture;
 internal sealed class HelperServer
 {
     private readonly Window clipboardOwner = new(); // never shown
+    private long clipboardSetAt = long.MinValue / 2;
 
     /// <summary>Serves commands from standard input until it closes.</summary>
     public async Task RunAsync()
@@ -35,6 +36,7 @@ internal sealed class HelperServer
                 else if (command is "clip" or "clipimage")
                 {
                     await SetClipboardAsync(path, withFileReference: command == "clip");
+                    clipboardSetAt = Environment.TickCount64;
                     Answer("clipped");
                 }
             }
@@ -44,6 +46,10 @@ internal sealed class HelperServer
                 Answer(command == "show" ? "failed" : "clipfailed");
             }
         }
+
+        // The desktop's clipboard manager needs a moment to take the picture over: leaving at once loses it.
+        var wait = clipboardSetAt + 300 - Environment.TickCount64;
+        if (wait > 0) await Task.Delay((int)wait);
     }
 
     private static void Answer(string text)
