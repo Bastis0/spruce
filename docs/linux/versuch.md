@@ -46,4 +46,7 @@ System: CachyOS, KDE Plasma, Wayland; beim Versuch nur eDP-1 angeschlossen (3000
 | natives Wayland (`UseWayland()`) | **gescheitert:** alle drei Fenster landen auf dem ersten Monitor |
 | X11 über XWayland | richtig: jedes Fenster auf seinem Monitor, volle Größe |
 
+Gemessen: Avalonias `ScreenFromWindow` (kein Bildpunktvergleich, das Portal fehlt in der verschachtelten Sitzung).
+Wayland-Protokoll (`WAYLAND_DEBUG=1`): dreimal `set_fullscreen(nil)`, alle Flächen betreten denselben Ausgang;
+Vollbild vor `Show()` ändert nichts. X11 mit Virtual-1 auf 1,6: jedes Fenster auf seinem Monitor in voller Größe.
 Auf den echten drei Monitoren noch nicht bestätigt. Folge nach Plan Task 1 Step 4: Entscheidung von Bastian nötig.

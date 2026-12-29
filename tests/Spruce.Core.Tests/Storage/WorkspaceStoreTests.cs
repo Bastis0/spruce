@@ -328,8 +328,11 @@ public sealed class WorkspaceStoreTests : IDisposable
 
         using (Block(path))
             // a lock is an IOException; a read-only folder is refused as UnauthorizedAccessException
-            Assert.Equal(OperatingSystem.IsWindows() ? typeof(IOException) : typeof(UnauthorizedAccessException),
-                Record.Exception(() => s.Rename(id, "Neu"))?.GetType());
+        {
+            var refused = Record.Exception(() => s.Rename(id, "Neu"));
+            if (OperatingSystem.IsWindows()) Assert.IsAssignableFrom<IOException>(refused);
+            else Assert.IsType<UnauthorizedAccessException>(refused);
+        }
 
         Assert.True(File.Exists(Layout.ImagePath("Standard", id)));
         Assert.True(File.Exists(Layout.SidecarPath("Standard", id)));

@@ -192,7 +192,7 @@ aktiver Arbeitsbereich), `SingleInstance.cs` (eine Instanz pro EXE-Ordner), `App
 | `docs/linux/` | Messergebnisse zur Linux-Fassung |
 | `docs/superpowers/specs/2026-11-13-spruce-design.md` | Design-Dokument (Absicht, Ziele; Autorität für das *Warum*) |
 | `docs/preview/*.png` | Vorschaubilder der Oberflächen (aus den `--debug-render-*`-Schaltern), des Hinweises (`hinweis.png`) und des Symbols (`icon.png`) |
-| `Website/` | öffentliche Produktseite: `index.html` (Kurzbeschreibung), `anleitung.html` (Anwenderhandbuch), `stil.css`, `handbuch-druck.css` (Druck- und PDF-Gestaltung des Handbuchs), `icon.png`/`favicon.ico` (aus `src/Spruce.App/Assets/spruce.ico`), `screenshots/*.png` (aus den `--debug-render-*`-Schaltern). Reine statische Dateien, ohne Abhängigkeiten aus dem Netz — Ordner auf einen Webserver kopieren, fertig. |
+| `Website/` | öffentliche Produktseite: `index.html` (Kurzbeschreibung), `anleitung.html` (Anwenderhandbuch), `stil.css`, `icon.png`/`favicon.ico` (aus `src/Spruce.App/Assets/spruce.ico`), `screenshots/*.png` (aus den `--debug-render-*`-Schaltern). Reine statische Dateien, ohne Abhängigkeiten aus dem Netz — Ordner auf einen Webserver kopieren, fertig. |
 | `.claude/launch.json` | Startbefehl `website` für die Vorschau der Seite (`python -m http.server 8777 --directory Website`) |
 | `publish/`, `dist/`, `SpruceData/`, `bin/`, `obj/`, `.superpowers/` | von Git ignoriert |
 
