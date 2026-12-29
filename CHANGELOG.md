@@ -8,6 +8,15 @@ Einstellungen unter „System".
 > Die Versionen bis 1.2.2 entstanden vor der Veröffentlichung auf GitHub; für sie gibt es hier keine Tags und keine
 > Historie. Tags beginnen mit der ersten hier veröffentlichten Version.
 
+## Linux 1.4.1 – 2026-12-29
+
+Nur die Linux-Fassung.
+
+### Behoben
+- Wurde der aktive Arbeitsbereich bei beendetem Spruce umbenannt, gilt beim Start „Standard“ (statt den alten Ordner neu anzulegen).
+- Das Auswahlfeld der Arbeitsbereiche bleibt gefüllt, wenn einer hinzukommt.
+- Nach der Löschfrage wirken die Tasten in der Sammlung weiter.
+
 ## Linux 1.4.0 – 2026-12-29
 
 Nur die Linux-Fassung (Testfassung, noch nicht veröffentlicht).

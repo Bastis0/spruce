@@ -168,6 +168,14 @@ public partial class WorkspaceWindow : Window
             case nameof(WorkspaceViewModel.ConfirmingDelete) when viewModel.ConfirmingDelete:
                 Dispatcher.UIThread.Post(() => this.FindControl<Button>("CancelDeleteButton")!.Focus(), DispatcherPriority.Input);
                 break;
+            // Its buttons are gone with the question: the keyboard goes back to the list.
+            case nameof(WorkspaceViewModel.ConfirmingDelete):
+                Dispatcher.UIThread.Post(() =>
+                {
+                    var focused = FocusManager?.GetFocusedElement() as Visual;
+                    if (focused is null || this.FindControl<StackPanel>("ConfirmBar")!.IsVisualAncestorOf(focused)) scroll.Focus();
+                }, DispatcherPriority.Input);
+                break;
             case nameof(WorkspaceViewModel.ThumbnailPixels):
                 slider.Value = viewModel.ThumbnailPixels;
                 ShowPreset();
@@ -273,7 +281,7 @@ public partial class WorkspaceWindow : Window
     private void Move(int dx, int dy, bool shift)
     {
         var from = selection.CursorIndex;
-        Show(from < 0 ? selection.MoveTo(0, shift: false) : selection.MoveTo(TileRows.Neighbour(rows, from, dx, dy), shift));
+        Show(from < 0 ? selection.MoveTo(selection.Place, shift: false) : selection.MoveTo(TileRows.Neighbour(rows, from, dx, dy), shift));
     }
 
     private void Show(CaptureViewModel? item)

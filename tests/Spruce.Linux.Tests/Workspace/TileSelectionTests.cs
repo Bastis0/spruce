@@ -62,6 +62,15 @@ public sealed class TileSelectionTests
     }
 
     [Fact]
+    public void GeloeschteKachel_DieTastaturBleibtAnIhrerStelle()
+    {
+        Click(2);
+        items.RemoveAt(2);
+        Assert.Equal(-1, selection.CursorIndex);
+        Assert.Equal(2, selection.Place);
+    }
+
+    [Fact]
     public void Rechtsklick_WaehltNurUnmarkierte()
     {
         Click(0);

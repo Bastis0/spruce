@@ -43,6 +43,8 @@ internal sealed class Resident : IGlobalKeys, IDisposable
         Directory.CreateDirectory(runtimeDir);
 
         settings = new SharedSettings(new SettingsStore(layout));
+        try { settings.EnsureActiveWorkspace(layout); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { AppLog.Error("Aktiven Arbeitsbereich prüfen", ex); }
         helper = new HelperClient(
             () => new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!, "--helper"), TimeSpan.FromSeconds(5));
         screen = new PortalScreenSource(runtimeDir);

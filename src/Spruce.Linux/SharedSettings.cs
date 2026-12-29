@@ -1,4 +1,5 @@
 using Spruce.Core.Settings;
+using Spruce.Core.Storage;
 
 namespace Spruce.Linux;
 
@@ -13,4 +14,21 @@ public sealed class SharedSettings(SettingsStore store)
     public AppSettings Current => current ??= store.Load();
 
     public void Save() => store.Save(Current);
+
+    /// <summary>
+    /// At start, as <c>AppServices</c> does on Windows: a workspace renamed or removed while Spruce was closed must not be
+    /// silently created again, so the default takes its place.
+    /// </summary>
+    public void EnsureActiveWorkspace(PathLayout layout)
+    {
+        layout.EnsureWorkspace(WorkspaceRegistry.DefaultWorkspace);
+        var configured = Current.ActiveWorkspace;
+        var names = WorkspaceRegistry.List(layout).Where(n => !n.StartsWith('.')).ToList();
+        var active = names.FirstOrDefault(n => n == configured)
+            ?? names.FirstOrDefault(n => n.Equals(configured, StringComparison.OrdinalIgnoreCase))
+            ?? WorkspaceRegistry.DefaultWorkspace;
+        if (active == configured) return;
+        Current.ActiveWorkspace = active;
+        Save();
+    }
 }

@@ -1,12 +1,15 @@
-# Handprüfliste Linux, Phase 4 (Arbeitsbereich, Einstellungen, Info), Version 1.4.0
+# Handprüfliste Linux, Phase 4 (Arbeitsbereich, Einstellungen, Info), Version 1.4.1
 
-Vorher das alte Spruce über „Beenden“ schließen, AppImage starten, im Info-Fenster die Version 1.4.0 prüfen.
+Vorher das alte Spruce über „Beenden“ schließen, AppImage starten, im Info-Fenster die Version 1.4.1 prüfen.
 
 ## Arbeitsbereich
 - [ ] Linksklick aufs Symbol öffnet ihn, ein zweiter Klick schließt ihn wieder. Eine neue Aufnahme erscheint sofort.
 - [ ] Vorschauen ziehen: in Writer und in den Dateimanager (auch mehrere markierte).
 - [ ] Rechtsklick-Menü und die Aufklapper öffnen sich am richtigen Platz. „Im Dateimanager zeigen“ markiert die Datei.
-- [ ] „Neue Aufnahme“: das Fenster ist nicht im Bild und kommt danach wieder.
+- [ ] „Neue Aufnahme“: das Fenster ist nicht im Bild. Nach einer Aufnahme bleibt es zu, nach `Esc` kommt es wieder.
+- [ ] `Entf`, dann `Enter` (bricht ab): Pfeiltasten und `Entf` wirken ohne Klick weiter.
+- [ ] Spruce beenden, den aktiven Arbeitsbereich im Dateimanager umbenennen, starten: „Standard“ ist aktiv.
+- [ ] Nach dem Ab- und Anmelden (mit Autostart) wirken die globalen Tasten.
 - [ ] Löschen (`Entf`): Rückfrage im Fenster, danach liegt das Bild im Papierkorb von Dolphin. Alle drei Dateien
       (PNG, `.src.png`, `.json`) wiederherstellen: es ist wieder da und noch bearbeitbar.
 - [ ] Ein im Editor offenes Bild lässt sich weder umbenennen noch löschen.

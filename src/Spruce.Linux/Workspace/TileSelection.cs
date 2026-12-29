@@ -13,10 +13,13 @@ public sealed class TileSelection(Func<IReadOnlyList<CaptureViewModel>> items)
     /// <summary>Where the keyboard is, or -1.</summary>
     public int CursorIndex => IndexOf(cursor);
 
+    /// <summary>The last position of the cursor: where the keyboard goes on when its tile was deleted.</summary>
+    public int Place { get; private set; }
+
     public void Press(CaptureViewModel item, bool ctrl, bool shift)
     {
         collapseOnRelease = null;
-        cursor = item;
+        SetCursor(item);
         if (shift)
         {
             SelectRange(item, keep: ctrl);
@@ -39,7 +42,7 @@ public sealed class TileSelection(Func<IReadOnlyList<CaptureViewModel>> items)
 
     public void RightPress(CaptureViewModel item)
     {
-        cursor = item;
+        SetCursor(item);
         if (item.IsSelected) return;
         anchor = item;
         SelectOnly(item);
@@ -51,7 +54,7 @@ public sealed class TileSelection(Func<IReadOnlyList<CaptureViewModel>> items)
         var list = items();
         if (list.Count == 0) return null;
         var item = list[Math.Clamp(index, 0, list.Count - 1)];
-        cursor = item;
+        SetCursor(item);
         if (shift) SelectRange(item, keep: false);
         else
         {
@@ -64,6 +67,12 @@ public sealed class TileSelection(Func<IReadOnlyList<CaptureViewModel>> items)
     public void SelectAll()
     {
         foreach (var item in items()) item.IsSelected = true;
+    }
+
+    private void SetCursor(CaptureViewModel item)
+    {
+        cursor = item;
+        Place = Math.Max(0, IndexOf(item));
     }
 
     private int IndexOf(CaptureViewModel? item)

@@ -278,4 +278,27 @@ public sealed class WorkspaceViewModelTests : IDisposable
 
         Assert.Equal(400, new SettingsStore(layout).Load().ThumbnailPixels);
     });
+
+    /// <summary>A combo box loses its selection when its list is emptied, so names are only added and removed singly.</summary>
+    [Fact]
+    public async Task NeueArbeitsbereiche_LassenDieVorhandenenInDerListeStehen()
+    {
+        var vm = await Open();
+        var emptied = false;
+        vm.Workspaces.CollectionChanged += (_, e) =>
+            emptied |= e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Reset
+                || e.OldItems?.Contains(Standard) == true;
+
+        WorkspaceRegistry.Create(layout, "Zulu");
+        WorkspaceRegistry.Create(layout, "Alpha");
+        vm.ReloadWorkspaceList();
+
+        Assert.False(emptied);
+        Assert.Equal(["Alpha", Standard, "Zulu"], vm.Workspaces);
+
+        Directory.Delete(layout.WorkspaceDir("Alpha"), true);
+        vm.ReloadWorkspaceList();
+        Assert.False(emptied);
+        Assert.Equal([Standard, "Zulu"], vm.Workspaces);
+    }
 }

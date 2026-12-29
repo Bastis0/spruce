@@ -285,8 +285,11 @@ public sealed class WorkspaceViewModel : INotifyPropertyChanged
             return;
         }
         if (names.SequenceEqual(Workspaces)) return;
-        Workspaces.Clear();
-        foreach (var n in names) Workspaces.Add(n);
+        // one by one: emptying the list would make the selector drop its selection for good
+        for (var i = Workspaces.Count - 1; i >= 0; i--)
+            if (!names.Contains(Workspaces[i])) Workspaces.RemoveAt(i);
+        for (var i = 0; i < names.Count; i++)
+            if (i == Workspaces.Count || Workspaces[i] != names[i]) Workspaces.Insert(i, names[i]);
         Raise(nameof(ShowWorkspaceSelector));
         Raise(nameof(SelectedWorkspace));
     }
