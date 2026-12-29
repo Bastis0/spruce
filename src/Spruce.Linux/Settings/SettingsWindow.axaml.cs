@@ -45,7 +45,7 @@ public partial class SettingsWindow : Window
             }
         });
 
-        // the tray menu may have set up or removed shortcuts meanwhile, the file manager may have added a workspace
+        // the system settings may have changed the keys meanwhile, the file manager may have added a workspace
         Activated += (_, _) =>
         {
             _ = viewModel.RefreshKeysAsync();

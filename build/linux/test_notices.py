@@ -65,6 +65,15 @@ class Notices(unittest.TestCase):
         self.write(self.notice, "Linux-AppImage\nSkiaSharp.NativeAssets.Linux 4.0.0\nTmds.DBus.Protocol 0.9.01\n")
         self.assertEqual(1, self.check().returncode)
 
+    def test_startprogramm_fassung_muss_in_notice_stehen(self):
+        self.generate()
+        args = ("check_notices.py", self.deps, self.notice, self.root / "out.txt", "20260101")
+        result = self.run_script(*args)
+        self.assertEqual(1, result.returncode)
+        self.assertIn("Fassung 20260101", result.stdout)
+        self.write(self.notice, self.notice.read_text(encoding="utf-8") + "type2-runtime, Fassung 20260101 \n")
+        self.assertEqual(0, self.run_script(*args).returncode)
+
     def test_paket_ohne_laufzeitdatei_wird_nicht_verlangt(self):
         self.deps = self.make_deps({"Tmds.DBus.Protocol": "0.9.0"}, {"Nur.Zum.Bauen/1.0.0": {}})
         self.assertEqual(0, self.generate().returncode)
@@ -104,7 +113,7 @@ class Runtime(unittest.TestCase):
         self.tmp.cleanup()
 
     def fetch(self, url, content=b"runtime"):
-        env = dict(os.environ, RUNTIME_URL=url, RUNTIME_SHA256=hashlib.sha256(content).hexdigest())
+        env = dict(os.environ, SPRUCE_TEST_RUNTIME_URL=url, SPRUCE_TEST_RUNTIME_SHA256=hashlib.sha256(content).hexdigest())
         return subprocess.run(["bash", str(HERE / "fetch_runtime.sh"), str(self.cache)],
                               capture_output=True, text=True, env=env)
 
@@ -114,6 +123,14 @@ class Runtime(unittest.TestCase):
         self.assertIn("Prüfsumme", result.stderr)
         self.assertEqual("", result.stdout)
         self.assertEqual([], list(self.cache.iterdir()))
+
+    def test_fremde_umgebung_ersetzt_die_vorgabe_nicht(self):
+        env = dict(os.environ, RUNTIME_URL="file:///nirgends", RUNTIME_SHA256="0" * 64, RUNTIME_TAG="0")
+        script = f'. "{HERE}/runtime.env"; echo "$RUNTIME_TAG $RUNTIME_URL $RUNTIME_SHA256"'
+        out = subprocess.run(["bash", "-c", script], capture_output=True, text=True, env=env).stdout
+        self.assertNotIn("nirgends", out)
+        self.assertNotIn("0" * 64, out)
+        self.assertTrue(out.startswith("2025"), out)
 
     def test_zwischenspeicher_ohne_netz(self):
         nowhere = (self.root / "fehlt").as_uri()

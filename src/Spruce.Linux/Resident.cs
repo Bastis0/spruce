@@ -69,11 +69,9 @@ internal sealed class Resident : IGlobalKeys, IDisposable
 
     public async Task StartAsync(IClassicDesktopStyleApplicationLifetime desktop, PendingRequest requests, bool captureNow)
     {
-        tray = new SpruceTray(application, canSetUp: appImage is not null,
+        tray = new SpruceTray(application,
             capture: (source, delayed, edit) => Capture(source, delayed, preDelayMs: 300, withEditor: edit), // the menu has to be gone
             pickColor: () => PickColor(preDelayMs: 300),
-            setUp: () => _ = Configure(SetUpKeys),
-            remove: () => _ = Configure(RemoveKeys),
             openWorkspace: ShowWorkspace,
             openSettings: ShowSettings,
             showManual: ShowManual,
@@ -198,6 +196,7 @@ internal sealed class Resident : IGlobalKeys, IDisposable
         {
             AppLog.Error("Das Handbuch konnte nicht geöffnet werden", ex);
             manualWindow = null;
+            notifier.Show("Das Handbuch konnte nicht geöffnet werden – Details in spruce.log", isError: true);
         }
     }
 
@@ -297,7 +296,7 @@ internal sealed class Resident : IGlobalKeys, IDisposable
         finally
         {
             configuring = false;
-            settingsWindow?.RefreshKeys(); // the tray menu may have changed them under an open window
+            settingsWindow?.RefreshKeys();
             AppLog.Write("Globale Tasten: Vorgang beendet.");
         }
     }

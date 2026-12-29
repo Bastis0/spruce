@@ -46,7 +46,7 @@ src/Spruce.Linux/bin/Debug/net10.0/spruce --debug-render-overlay /tmp/overlay.pn
 #       Handprüfliste: docs/linux/handpruefung.md
 # Version: jede Änderung oder Ergänzung, die zum Testen hinausgeht, bekommt eine neue Versionsnummer
 #       (csproj der Linux-Fassung und Abschnitt "Linux x.y.z" in CHANGELOG.md, im selben Commit)
-bash build/appimage.sh                                    # dist/Spruce_v.<Version>-x86_64.AppImage (braucht appimagetool)
+bash build/appimage.sh                                    # dist/Spruce_v.<Version>-x86_64.AppImage (braucht appimagetool, python3, curl)
 ```
 
 **Workflow-Pflicht:** Bei jeder Änderung an der Oberfläche das Fenster mit dem passenden Schalter rendern und
@@ -119,7 +119,10 @@ registriert wirklich kurz Hotkeys.
     `THIRD-PARTY-NOTICES.txt`. `LICENSE.txt` (GPL-3.0, Originalwortlaut) sowie Namensnennung und Zusatzerlaubnis für die
     .NET-Laufzeit in `NOTICE.txt` bleiben unverändert. Danach: Tag `vX.Y.Z`, `git push origin main --follow-tags`, GitHub-Release mit dem ZIP.
     **Linux:** Das AppImage trägt die Lizenztexte unter `usr/share/doc/spruce/`. Es wird erst veröffentlicht, wenn
-    `NOTICE.txt` und `THIRD-PARTY-NOTICES.txt` auch Avalonia und die Linux-Bibliotheken nennen.
+    `NOTICE.txt` und `THIRD-PARTY-NOTICES.txt` auch Avalonia und die Linux-Bibliotheken nennen. Die Lizenztexte der
+    Linux-Fassung stehen **nicht** in `THIRD-PARTY-NOTICES.txt`, sondern in `THIRD-PARTY-NOTICES-Linux.txt`; sie wird aus
+    `build/notices/linux/` (Herkunft: `QUELLEN.md`) und den NuGet-Paketen erzeugt und im AppImage als
+    `THIRD-PARTY-NOTICES.txt` abgelegt. `appimage.sh` bricht ab, wenn sie oder `NOTICE.txt` nicht zum Build passen.
 
 ## Wo du zuerst nachsiehst
 

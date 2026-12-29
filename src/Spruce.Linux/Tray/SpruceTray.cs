@@ -8,18 +8,15 @@ namespace Spruce.Linux.Tray;
 /// <summary>
 /// The icon in the notification area: Spruce's only permanent presence. Lists only what already works.
 /// The menu is never changed once it is exported: Avalonia then renumbers every entry, and under Plasma the next
-/// attempt to open the menu does nothing. That is why both shortcut entries are always there.
+/// attempt to open the menu does nothing. The global shortcuts are set up in the settings, not here.
 /// </summary>
 internal sealed class SpruceTray : IDisposable
 {
     private readonly TrayIcon icon;
 
-    public SpruceTray(Application application, bool canSetUp, Action<CaptureSource, bool, bool> capture,
-        Action pickColor, Action setUp, Action remove, Action openWorkspace, Action openSettings, Action showManual, Action showInfo, Action iconClicked, Action quit)
+    public SpruceTray(Application application, Action<CaptureSource, bool, bool> capture,
+        Action pickColor, Action openWorkspace, Action openSettings, Action showManual, Action showInfo, Action iconClicked, Action quit)
     {
-        var setUpItem = Item("Globale Tasten einrichten", setUp);
-        setUpItem.IsEnabled = canSetUp; // the desktop file has to point at an AppImage
-
         var menu = new NativeMenu
         {
             Item("Aufnahme", () => capture(CaptureSource.Region, false, false)),
@@ -32,9 +29,6 @@ internal sealed class SpruceTray : IDisposable
             Item("Einstellungen …", openSettings),
             Item("Handbuch", showManual),
             Item("Info", showInfo),
-            new NativeMenuItemSeparator(),
-            setUpItem,
-            Item("Globale Tasten entfernen", remove),
             new NativeMenuItemSeparator(),
             Item("Beenden", quit),
         };

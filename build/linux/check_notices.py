@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""check_notices.py spruce.deps.json NOTICE.txt THIRD-PARTY-NOTICES-Linux.txt: every shipped library is named."""
+"""check_notices.py spruce.deps.json NOTICE.txt THIRD-PARTY-NOTICES-Linux.txt [runtime-tag]: all shipped parts are named."""
 import re, sys
 from shipped import shipped
 
@@ -28,6 +28,10 @@ def main():
             entry = f"{name} {version}"
         if not named(linux, entry):
             missing.append(f"{notice_path} (Linux-AppImage): {entry}")
+
+    for tag in sys.argv[4:5]:
+        if not named(linux, f"Fassung {tag}"):
+            missing.append(f"{notice_path} (Linux-AppImage): AppImage-Startprogramm, Fassung {tag}")
 
     for line in sorted(set(missing)):
         print("Nicht genannt – " + line)

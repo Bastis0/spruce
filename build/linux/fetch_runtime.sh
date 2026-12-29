@@ -4,6 +4,9 @@
 set -euo pipefail
 
 . "$(dirname "$0")/runtime.env"
+# for the tests only: a local file and its checksum in place of the pinned download
+RUNTIME_URL="${SPRUCE_TEST_RUNTIME_URL:-$RUNTIME_URL}"
+RUNTIME_SHA256="${SPRUCE_TEST_RUNTIME_SHA256:-$RUNTIME_SHA256}"
 mkdir -p "$1"
 target="$1/runtime-$RUNTIME_SHA256"
 matches() { [ -f "$1" ] && [ "$(sha256sum "$1" | cut -d' ' -f1)" = "$RUNTIME_SHA256" ]; }
