@@ -41,11 +41,13 @@ $skia = (($assets.libraries.PSObject.Properties.Name | Where-Object { $_ -like '
 $runtime = ($assets.project.frameworks.PSObject.Properties.Value.downloadDependencies |
     Where-Object { $_.name -eq 'Microsoft.NETCore.App.Runtime.win-x64' } | Select-Object -First 1).version -replace '[\[\]\s]', '' -replace ',.*$', ''
 $notice = Get-Content (Join-Path $root 'NOTICE.txt') -Raw -Encoding utf8
+# only the Windows part: the Linux block names the same components and must not satisfy the checks below
+$windowsNotice = ($notice -split 'Linux-AppImage')[0]
 $notices = Get-Content (Join-Path $root 'THIRD-PARTY-NOTICES.txt') -Raw -Encoding utf8
 $stale = @()
 if (-not $skia -or -not $runtime) { $stale += "could not read the SkiaSharp/.NET versions from project.assets.json" }
-if (-not $notice.Contains("SkiaSharp $skia")) { $stale += "NOTICE.txt does not name SkiaSharp $skia" }
-if (-not $notice.Contains("Microsoft .NET $runtime ")) { $stale += "NOTICE.txt does not name Microsoft .NET $runtime" }
+if (-not $windowsNotice.Contains("SkiaSharp $skia")) { $stale += "NOTICE.txt does not name SkiaSharp $skia" }
+if (-not $windowsNotice.Contains("Microsoft .NET $runtime ")) { $stale += "NOTICE.txt does not name Microsoft .NET $runtime" }
 if (-not $notices.Contains("SkiaSharp.NativeAssets.Win32 $skia")) { $stale += "THIRD-PARTY-NOTICES.txt is not from SkiaSharp $skia" }
 if (-not $notices.Contains("Microsoft.NETCore.App.Runtime.win-x64 $runtime")) { $stale += "THIRD-PARTY-NOTICES.txt is not from .NET runtime $runtime" }
 if ($stale) {

@@ -52,7 +52,8 @@ Sobald die Aufnahme startet, wird das Bild auf allen Monitoren eingefroren und a
 |---|---|
 | Ziehen mit gedrückter Maustaste | Wählt den Bereich aus. |
 | Pfeiltasten | Bewegen das Fadenkreuz um ein Pixel, mit Umschalt um zehn. |
-| Eingabe | Übernimmt den markierten Bereich. |
+| Klick ohne Ziehen, oder Eingabe | Nimmt den ganzen Monitor unter dem Fadenkreuz auf. |
+| Eingabe bei gedrückter Maustaste | Übernimmt den markierten Bereich. |
 | Esc, Rechtsklick oder Wechsel in ein anderes Programm | Bricht ab. |
 
 Die Aufnahme wird gespeichert und in die Zwischenablage gelegt, mit Strg+V fügen Sie sie ein. Ein Hinweis meldet „Aufnahme kopiert“. Fenster werden nicht einzeln erkannt, und „Ganzer Bildschirm“ nimmt immer alle Monitore auf. Unter KDE ist der Mauszeiger mit auf dem Bild.
@@ -75,7 +76,7 @@ Den Editor öffnen Sie mit „Aufnahme mit Editor“ oder durch einen Doppelklic
 |---|---|---|
 | Übernehmen | Strg+Eingabe | Speichert, legt das Bild in die Zwischenablage und schließt den Editor. |
 | Speichern | Strg+S | Speichert, der Editor bleibt offen. |
-| Kopieren | Strg+C | Legt das Bild in die Zwischenablage. |
+| Kopieren | Strg+C | Legt das Bild in die Zwischenablage und speichert dabei ungespeicherte Änderungen. |
 | Speichern unter (Pfeil neben „Speichern“) | F12 oder Strg+Umschalt+S | Speichert das fertige Bild als PNG oder JPEG an einen Ort Ihrer Wahl. |
 
 Alle Objekte bleiben nach dem Speichern einzeln änderbar.

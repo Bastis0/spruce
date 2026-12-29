@@ -8,6 +8,14 @@ Einstellungen unter „System".
 > Die Versionen bis 1.2.2 entstanden vor der Veröffentlichung auf GitHub; für sie gibt es hier keine Tags und keine
 > Historie. Tags beginnen mit der ersten hier veröffentlichten Version.
 
+## Linux 1.5.1 – 2026-12-29
+
+### Behoben
+- Handbuch: Ein Klick ohne Ziehen und die Eingabetaste nehmen den ganzen Monitor auf; „Kopieren“ speichert
+  ungespeicherte Änderungen mit. Beides stand falsch oder gar nicht darin.
+- Windows-Auslieferung: `publish.ps1` prüft die Versionen in `NOTICE.txt` wieder nur im Windows-Teil; der neue
+  Linux-Block hätte die Prüfung sonst erfüllen können.
+
 ## Linux 1.5.0 – 2026-12-29
 
 Nur die Linux-Fassung.

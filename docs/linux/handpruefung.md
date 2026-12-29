@@ -137,7 +137,7 @@ Fehler stehen in `SpruceData/spruce.log` neben dem AppImage.
 In einer virtuellen Maschine (virt-manager) mit Fedora Workstation. Das AppImage in einen eigenen Ordner kopieren und
 ausführbar machen. Bei jedem Punkt notieren, was geschieht, auch wenn es nicht geht.
 
-- [ ] Start per Doppelklick und im Terminal (`./Spruce_v.1.5.0-x86_64.AppImage`); Meldungen im Terminal notieren.
+- [ ] Start per Doppelklick und im Terminal (`./Spruce_v.1.5.1-x86_64.AppImage`); Meldungen im Terminal notieren.
       Fragt das System nach FUSE, mit `--appimage-extract-and-run` starten.
 - [ ] Symbol: GNOME zeigt es nur mit der Erweiterung „AppIndicator“. Ohne und, wenn möglich, mit Erweiterung ansehen.
 - [ ] Aufnahme über einen zweiten Start und, bei beendetem Spruce, mit `--capture`: Fragt GNOME um Erlaubnis?
