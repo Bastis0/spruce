@@ -7,20 +7,34 @@ project="$root/src/Spruce.Linux/Spruce.Linux.csproj"
 version="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' "$project")"
 [ -n "$version" ] || { echo "Keine <Version> in $project" >&2; exit 1; }
 
-appdir="$(mktemp -d)"
-trap 'rm -rf "$appdir"' EXIT
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+appdir="$work/AppDir"
+mkdir -p "$appdir" "$root/dist"
 
 dotnet publish "$project" -c Release -r linux-x64 --self-contained -o "$appdir/usr/bin"
+
+# License texts: generated from exactly what was just published, and the checked-in file must match it.
+python3 -B "$root/build/linux/notices.py" "$work/third-party.txt" --deps "$appdir/usr/bin/spruce.deps.json" \
+    --cache "${NUGET_PACKAGES:-$HOME/.nuget/packages}" --texts "$root/build/notices/linux" \
+    --extra "Schrift Selawik – Selawik-LICENSE.txt=$root/src/Spruce.Linux/Assets/Fonts/Selawik-LICENSE.txt"
+if ! cmp -s "$work/third-party.txt" "$root/THIRD-PARTY-NOTICES-Linux.txt"; then
+    cp "$work/third-party.txt" "$root/dist/THIRD-PARTY-NOTICES-Linux.neu.txt"
+    echo "THIRD-PARTY-NOTICES-Linux.txt ist veraltet. Neue Fassung prüfen und übernehmen: dist/THIRD-PARTY-NOTICES-Linux.neu.txt" >&2
+    exit 1
+fi
+python3 -B "$root/build/linux/check_notices.py" "$appdir/usr/bin/spruce.deps.json" "$root/NOTICE.txt" \
+    "$root/THIRD-PARTY-NOTICES-Linux.txt"
 
 install -m 755 "$root/build/linux/AppRun" "$appdir/AppRun"
 cp "$root/build/linux/de.mertinkat.spruce.desktop" "$appdir/"
 cp "$root/docs/preview/icon.png" "$appdir/spruce.png"
 mkdir -p "$appdir/usr/share/doc/spruce"
-cp "$root/LICENSE.txt" "$root/NOTICE.txt" "$root/THIRD-PARTY-NOTICES.txt" "$appdir/usr/share/doc/spruce/"
+cp "$root/LICENSE.txt" "$root/NOTICE.txt" "$appdir/usr/share/doc/spruce/"
+cp "$root/THIRD-PARTY-NOTICES-Linux.txt" "$appdir/usr/share/doc/spruce/THIRD-PARTY-NOTICES.txt"
 cp "$root/src/Spruce.Linux/Assets/Fonts/Selawik-LICENSE.txt" "$appdir/usr/share/doc/spruce/"
 chmod -R a+rX "$appdir"
 
-mkdir -p "$root/dist"
 target="$root/dist/Spruce_v.$version-x86_64.AppImage"
 ARCH=x86_64 appimagetool "$appdir" "$target"
 echo "Fertig: $target"

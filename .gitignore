@@ -6,3 +6,4 @@ SpruceData/
 publish/
 .superpowers/
 dist/
+__pycache__/
