@@ -1,4 +1,4 @@
-using Spruce.Core.Storage;
+﻿using Spruce.Core.Storage;
 
 namespace Spruce.Core.Tests.Storage;
 
@@ -21,6 +21,14 @@ public class WorkspaceNameTests
     [InlineData("a..b", "Der Name darf „..“ nicht enthalten.")]
     [InlineData("a/b", "Der Name enthält ein unzulässiges Zeichen (\\ / : * ? \" < > |).")]
     [InlineData("a:b", "Der Name enthält ein unzulässiges Zeichen (\\ / : * ? \" < > |).")]
+    [InlineData("a\u0001b", "Der Name enthält ein unzulässiges Zeichen (\\ / : * ? \" < > |).")]
+    [InlineData("a\tb", "Der Name enthält ein unzulässiges Zeichen (\\ / : * ? \" < > |).")]
+    [InlineData("a*b", "Der Name enthält ein unzulässiges Zeichen (\\ / : * ? \" < > |).")]
+    [InlineData("a|b", "Der Name enthält ein unzulässiges Zeichen (\\ / : * ? \" < > |).")]
+    [InlineData("a\"b", "Der Name enthält ein unzulässiges Zeichen (\\ / : * ? \" < > |).")]
+    [InlineData("a<b", "Der Name enthält ein unzulässiges Zeichen (\\ / : * ? \" < > |).")]
+    [InlineData("a>b", "Der Name enthält ein unzulässiges Zeichen (\\ / : * ? \" < > |).")]
+    [InlineData("a\\b", "Der Name enthält ein unzulässiges Zeichen (\\ / : * ? \" < > |).")]
     [InlineData("Ende.", "Der Name darf nicht mit Punkt oder Leerzeichen enden.")]
     [InlineData("con", "„con“ ist ein von Windows reservierter Name.")]
     [InlineData("LPT1.txt", "„LPT1“ ist ein von Windows reservierter Name.")]

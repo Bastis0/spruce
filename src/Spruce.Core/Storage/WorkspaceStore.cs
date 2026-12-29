@@ -383,13 +383,17 @@ public static class WorkspaceRegistry
     /// <summary>A usable single file-system name: no separators, no "..", no invalid or reserved names.</summary>
     internal static bool IsValidName(string? name) => NameProblem(name) is null;
 
+    // The Windows list on every system (not Path.GetInvalidFileNameChars): workspaces are copied between Windows and Linux.
+    // Control characters (below the space) are rejected as well.
+    private static readonly char[] ForbiddenNameChars = ['"', '<', '>', '|', ':', '*', '?', '\\', '/'];
+
     /// <summary>Why <paramref name="name"/> cannot be a workspace name, as a German sentence for the settings window; null when it is fine.</summary>
     public static string? NameProblem(string? name)
     {
         if (string.IsNullOrWhiteSpace(name)) return "Bitte einen Namen eingeben.";
         if (name.StartsWith('.')) return "Der Name darf nicht mit einem Punkt beginnen.";
         if (name.Contains("..", StringComparison.Ordinal)) return "Der Name darf „..“ nicht enthalten.";
-        if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || name.IndexOfAny(['/', '\\']) >= 0)
+        if (name.IndexOfAny(ForbiddenNameChars) >= 0 || name.Any(c => c < ' '))
             return "Der Name enthält ein unzulässiges Zeichen (\\ / : * ? \" < > |).";
         if (name.EndsWith('.') || name.EndsWith(' ')) return "Der Name darf nicht mit Punkt oder Leerzeichen enden.";
         var stem = name.Split('.')[0].TrimEnd();
