@@ -124,7 +124,7 @@ public sealed class CaptureFlow(
         if (rect is not { } r) return false;
 
         using var cropped = new SKBitmap();
-        if (!shot.Image.ExtractSubset(cropped, SKRectI.Create(r.X, r.Y, r.W, r.H))) throw new InvalidOperationException($"Ausschnitt {r} nicht möglich");
+        if (!shot.Extract(cropped, r)) throw new InvalidOperationException($"Ausschnitt {r} nicht möglich");
         var png = PngExporter.Encode(cropped);
         var file = TrySave(png, settings.ActiveWorkspace); // a failed save must not lose the capture
         var copied = await clipboard.SetCaptureAsync(png, file);

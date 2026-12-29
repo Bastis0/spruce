@@ -1,12 +1,44 @@
 using SkiaSharp;
+using Spruce.Core.Geometry;
 
 namespace Spruce.Linux.Platform;
 
+/// <summary>
+/// A monitor's own picture, where the desktop picture had to enlarge it: its place in the desktop picture (which may
+/// fall between pixels) and how many of its pixels one pixel of the desktop picture is.
+/// </summary>
+public sealed record NativeScreen(double X, double Y, double Width, double Height, double Factor, SKBitmap Image);
+
 /// <summary>A frozen picture of the whole desktop. <paramref name="Path"/> is its file for the helper; Dispose removes it.</summary>
-public sealed record Shot(SKBitmap Image, string Path) : IDisposable
+public sealed record Shot(SKBitmap Image, string Path, IReadOnlyList<NativeScreen>? Natives = null) : IDisposable
 {
+    private const double Rounding = 2; // the overlay rounds monitor edges on its own
+
+    public IReadOnlyList<NativeScreen> Screens => Natives ?? [];
+
+    /// <summary>
+    /// <paramref name="region"/> (in pixels of <see cref="Image"/>) as a view into the sharpest picture that has all of
+    /// it. The view shares the pixels: dispose it before the shot.
+    /// </summary>
+    public bool Extract(SKBitmap into, PixelRect region)
+    {
+        foreach (var screen in Screens)
+        {
+            if (region.X < screen.X - Rounding || region.Y < screen.Y - Rounding
+                || region.X + region.W > screen.X + screen.Width + Rounding || region.Y + region.H > screen.Y + screen.Height + Rounding)
+                continue;
+            int Edge(double value, int max) => (int)Math.Clamp(Math.Round(value * screen.Factor), 0, max);
+            int x = Edge(region.X - screen.X, screen.Image.Width - 1), y = Edge(region.Y - screen.Y, screen.Image.Height - 1);
+            var right = Math.Max(x + 1, Edge(region.X + region.W - screen.X, screen.Image.Width));
+            var bottom = Math.Max(y + 1, Edge(region.Y + region.H - screen.Y, screen.Image.Height));
+            return screen.Image.ExtractSubset(into, new SKRectI(x, y, right, bottom));
+        }
+        return Image.ExtractSubset(into, SKRectI.Create(region.X, region.Y, region.W, region.H));
+    }
+
     public void Dispose()
     {
+        foreach (var screen in Screens) screen.Image.Dispose();
         Image.Dispose();
         PortalScreenSource.TryDelete(Path);
     }
