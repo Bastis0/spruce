@@ -28,7 +28,7 @@ keine Cloud. Der Code soll klein genug bleiben, dass ein Mensch oder eine KI ihn
 ## Selbst bauen
 
 **Linux:** Eine Fassung als AppImage (`src/Spruce.Linux`) kann aufnehmen, im Editor beschriften und Arbeitsbereiche
-verwalten. Geprüft ist sie nur unter KDE Plasma mit Wayland, ein GitHub-Release mit dem AppImage gibt es noch nicht.
+verwalten. Geprüft ist sie nur unter KDE Plasma mit Wayland, Download: [Release „Spruce für Linux 1.6.2“](https://github.com/Bastis0/spruce/releases/tag/linux-v1.6.2).
 Handbuch: [`docs/linux/anleitung.md`](docs/linux/anleitung.md). Bauen: `bash build/appimage.sh`.
 
 Voraussetzung: Windows 10/11, [.NET-10-SDK](https://dotnet.microsoft.com/download/dotnet/10.0) und für das Paket
