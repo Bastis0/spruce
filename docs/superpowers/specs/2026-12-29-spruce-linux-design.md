@@ -53,11 +53,19 @@ Bastian hat Avalonia gewählt; `spruce-rs` ist lokal gelöscht.
 dem Lesen gelöscht. Danach je Monitor eine Vollbild-Überlagerung mit dem eingefrorenen Bild. Arten: Bereich, ganzer
 Bildschirm, letzter Bereich, verzögert, Farbe aufnehmen.
 
+**Freigabe zur Aufnahme.** Das System merkt sich die Erlaubnis je App-Kennung (im Versuch steht für
+`de.mertinkat.spruce` ein „yes“ im Portal-Speicher; die erste Aufnahme dauerte 5,6 s, vermutlich wegen einer Abfrage).
+„Globale Tasten einrichten“ löst deshalb gleich eine erste Aufnahme aus und verwirft sie, damit eine Abfrage beim
+Einrichten erscheint und nicht beim ersten Tastendruck. „Entfernen“ nimmt auch diesen Eintrag zurück.
+
 **Globale Tasten.** Portal `GlobalShortcuts`. Dafür legt Spruce `~/.local/share/applications/de.mertinkat.spruce.desktop`
 an, **nur** nach Klick auf „Globale Tasten einrichten“ (Einstellungen; auch im Menü am Symbol). „Entfernen“ löscht die
 Datei **und** die Belegung beim System (unter KDE über `org.kde.kglobalaccel`; im Versuch blieb sie sonst stehen).
 Wird die AppImage-Datei verschoben, wird ein vorhandener Eintrag beim Start berichtigt. Die Einstellungen zeigen die
 wirklich geltende Kombination; vergeben wird sie vom System.
+Tasten werden **nur** gebunden, wenn das System die App-Kennung angenommen hat (sonst landete die Belegung im Versuch
+unter Konsole). Schlägt die Anmeldung fehl oder fehlt sie, bindet Spruce nichts und verweist auf `--capture`.
+
 Ohne Einrichtung: Aufnahme über das Symbol, über einen zweiten Start oder über `Spruce.AppImage --capture`, das man
 selbst auf eine Taste legen kann.
 
@@ -78,8 +86,8 @@ nirgendwo anders hin, sondern meldet es per Hinweis und auf der Fehlerausgabe.
 | Funktion | Linux |
 |---|---|
 | Fenster unter dem Zeiger umranden, Mausrad | entfällt; nur Bereich und Bildschirm |
-| „Aktives Fenster aufnehmen“ | entfällt in der ersten Fassung; unter KDE später nachrüstbar |
-| Mauszeiger mit aufnehmen | entfällt (Portal bietet es nicht) |
+| „Aktives Fenster aufnehmen“ | entfällt in der ersten Fassung; später nachrüstbar (neuere Portalfassung oder KWin) |
+| Mauszeiger mit aufnehmen | entfällt (das Screenshot-Portal hat dafür keine Option) |
 | Pfeiltasten in der Aufnahme | bewegen ein gezeichnetes Fadenkreuz, nicht den echten Zeiger |
 | Tasten frei belegen | Spruce schlägt vor, das System entscheidet |
 | Druck-Taste freigeben (Option) | entfällt; Umlegen in den Systemeinstellungen |
@@ -87,7 +95,8 @@ nirgendwo anders hin, sondern meldet es per Hinweis und auf der Fehlerausgabe.
 
 ## 5. Änderungen am Kern (klein, einzeln committet)
 
-- `WorkspaceRegistry.NameProblem`: feste Liste der unter Windows verbotenen Zeichen (heute unter Linux erlaubt).
+- `WorkspaceStore.NameProblem` (die einzige Stelle): feste Liste der unter Windows verbotenen Zeichen einschließlich
+  der Steuerzeichen 0–31, damit sich Windows nicht anders verhält.
 - `PathLayoutTests`: Erwartungen mit `Path.Combine` bilden.
 - Die fünf Dateisperr-Tests bekommen unter Linux eine gleichwertige Fehlerursache (z. B. Verzeichnis im Weg,
   fehlschlagender `IFileRemover`); unter Windows bleiben sie unverändert.
@@ -109,11 +118,15 @@ Jede Phase endet mit einem AppImage, das Bastian ausprobiert.
 
 | Phase | Inhalt | Fertig, wenn |
 |---|---|---|
-| 1 Fundament | Überlagerung auf drei Monitoren klären; Projektgerüst; Kern-Anpassungen; AppImage-Bauskript | Überlagerung richtig auf allen Monitoren; alle Kern-Tests grün |
-| 2 Durchstich | Symbol, Aufnahme, Speichern, Zwischenablage, Tasten einrichten | Taste, ziehen, Einfügen in LibreOffice Writer |
+| 1 Fundament | Überlagerung auf drei Monitoren klären; Projektgerüst; Kern-Anpassungen; Projektregeln anpassen; AppImage-Bauskript | Überlagerung richtig auf allen Monitoren; alle Kern-Tests grün |
+| 2 Durchstich | Symbol (mit Linksklick), zweiter Start, Aufnahme, Speichern, Zwischenablage, Tasten einrichten | Taste, ziehen, Einfügen in LibreOffice Writer |
 | 3 Editor | Zeichenfläche, alle Werkzeuge, Leiste, Zuschnitt, Effekte, Raster, Pipette | entspricht den Windows-Bildern; Werkzeug-Tests grün |
 | 4 Arbeitsbereich und Einstellungen | wie Windows | ebenso |
 | 5 Auslieferung | Lizenztexte (`NOTICE.txt`, `THIRD-PARTY-NOTICES.txt` um Avalonia ergänzen), Handbuch, Test auf zweiter Distribution | Handprüfliste abgearbeitet |
+
+**Projektregeln (Phase 1):** `CLAUDE.md` Regeln 2, 4, 9, 13 und 15 um Linux ergänzen, das Nicht-Ziel „Linux/macOS“ in
+`ARCHITECTURE.md` 1.2 und in `KI-Anleitung.md` ändern. `Spruce.Linux` und seine Tests kommen in `Spruce.slnx`; die
+Lösung muss damit unter Windows weiter vollständig bauen, unter Linux mit `-p:EnableWindowsTargeting=true`.
 
 **Prüfen:** Core- und Linux-Tests grün; `--debug-render-*`-Schalter wie unter Windows und die Bilder ansehen;
 Bildvergleich gegen unter Windows erzeugte Referenzen; Windows-Lösung baut weiterhin warnungsfrei
@@ -124,7 +137,8 @@ Bildvergleich gegen unter Windows erzeugte Referenzen; Windows-Lösung baut weit
 - `docs/referenz/` und `tools/Referenz` aus der Übergabe fehlen; vor Ende von Phase 1 von der Windows-Sitzung
   nachliefern (sonst unter Windows neu erzeugen).
 - Das neue Anwenderhandbuch aus `Apps/spruce` ist noch nicht übernommen (Phase 5).
-- Aus dem Versuch ungeprüft: Einfügen aus der Zwischenablage, zweiter Start, drei Monitore.
+- Aus dem Versuch ungeprüft: Einfügen aus der Zwischenablage, zweiter Start, Linksklick aufs Symbol (kein Eintrag
+  im Protokoll), drei Monitore.
 
 **Dem Umsetzer überlassen:** Aufteilung der Klassen, Art des Papierkorb-Zugriffs, Aufbau des Bauskripts,
 Auswahl der Ersatzschriften (frei lizenziert).
