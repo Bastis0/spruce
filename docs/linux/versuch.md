@@ -96,3 +96,4 @@ deshalb läuft der X11-Helfer dauerhaft mit (Befehle über Standardeingabe). Ers
 - Das Menü am Symbol öffnete sich nach Änderungen erst beim zweiten Versuch: Es wird nach dem Start nicht mehr geändert.
   Danach laut Bastian alles wie gewünscht, `Strg+Umschalt+S` wirkte.
 - Auf Bastians Wunsch ist der Vorschlag jetzt `Druck` (bei ihm von keinem Programm belegt).
+- Bestätigt durch Bastian: `Druck` steht im KDE-Fenster und löst die Aufnahme aus. Phase 2 auf eDP-1 abgenommen.
