@@ -57,6 +57,7 @@
                                     <MenuItem Header="Bildeffekte (G)" Command="{Binding ToggleEffectsCommand}" />
                                     <Separator />
                                     <MenuItem Header="Farbe aus dem Bild aufnehmen (I)" Command="{Binding PickColorCommand}" />
+                                    <MenuItem Header="Farbe vom Bildschirm aufnehmen …" Command="{Binding PickScreenColorCommand}" />
                                     <Separator />
                                     <MenuItem Header="Speichern unter … (F12)" Command="{Binding SaveAsCommand}" />
                                 </MenuFlyout>

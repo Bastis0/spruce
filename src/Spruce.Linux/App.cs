@@ -60,7 +60,7 @@ internal sealed class App(string[] args) : Application
                 {
                     if (args is ["--helper"]) await new HelperServer().RunAsync();
 #if DEBUG
-                    else if (args is ["--debug-render-overlay", var output]) OverlayDebugRender.Run(output);
+                    else if (args is ["--debug-render-overlay", var output, .. var mode]) OverlayDebugRender.Run(output, pickColor: mode is ["pick"]);
                     else if (args is [var flag, var editorOutput, .. var rest] && flag.StartsWith("--debug-render-editor", StringComparison.Ordinal))
                         Editor.EditorDebugRender.Run(editorOutput,
                             rest is [var scale, ..] ? double.Parse(scale, System.Globalization.CultureInfo.InvariantCulture) : 1,

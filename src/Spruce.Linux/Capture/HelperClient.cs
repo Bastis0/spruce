@@ -17,10 +17,17 @@ public sealed class HelperClient(Func<ProcessStartInfo> command, TimeSpan readyT
     public void Start() => Running();
 
     /// <summary>The picked rectangle in image pixels; null when the user cancelled. Throws when the helper failed.</summary>
-    public Task<PixelRect?> SelectAsync(string imagePath) => Exchange<PixelRect?>(async helper =>
+    public Task<PixelRect?> SelectAsync(string imagePath) => Overlay<PixelRect?>("show " + imagePath, OverlayProtocol.TryRead);
+
+    /// <summary>The colour ("#RRGGBB") clicked in the picture; null when the user cancelled. Throws when the helper failed.</summary>
+    public Task<string?> PickColorAsync(string imagePath) => Overlay<string?>("pick " + imagePath, OverlayProtocol.TryReadColor);
+
+    private delegate bool Reader<T>(string line, out T answer);
+
+    private Task<T> Overlay<T>(string request, Reader<T> read) => Exchange(async helper =>
     {
         var clock = Stopwatch.StartNew();
-        await helper.StandardInput.WriteLineAsync("show " + imagePath);
+        await helper.StandardInput.WriteLineAsync(request);
         // the deadline only covers getting visible: the user may take as long as they like to choose
         if (await NextAnswer(helper, readyTimeout) != "ready") throw new IOException("Überlagerung wurde nicht sichtbar");
         AppLog.Write($"Überlagerung sichtbar nach {clock.ElapsedMilliseconds} ms");
@@ -28,17 +35,22 @@ public sealed class HelperClient(Func<ProcessStartInfo> command, TimeSpan readyT
         string answer;
         do answer = await NextAnswer(helper, silence ?? TimeSpan.FromSeconds(15));
         while (answer == "alive");
-        if (!OverlayProtocol.TryRead(answer, out var selection)) throw new IOException("Unverständliche Antwort: " + answer);
-        return selection;
+        if (!read(answer, out var chosen)) throw new IOException("Unverständliche Antwort: " + answer);
+        return chosen;
     });
 
-    public async Task<bool> SetClipboardAsync(string imagePath, bool withFileReference)
+    public Task<bool> SetTextAsync(string text) => Copy("cliptext " + text);
+
+    public Task<bool> SetClipboardAsync(string imagePath, bool withFileReference) =>
+        Copy((withFileReference ? "clip " : "clipimage ") + imagePath);
+
+    private async Task<bool> Copy(string request)
     {
         try
         {
             return await Exchange(async helper =>
             {
-                await helper.StandardInput.WriteLineAsync((withFileReference ? "clip " : "clipimage ") + imagePath);
+                await helper.StandardInput.WriteLineAsync(request);
                 return await NextAnswer(helper, readyTimeout) == "clipped";
             });
         }

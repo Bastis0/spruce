@@ -68,6 +68,34 @@ public sealed class CaptureFlow(
         }
     }
 
+    /// <summary>
+    /// "Farbe vom Bildschirm aufnehmen": freeze the screen, let the user click a pixel, copy its "#RRGGBB". Never at the
+    /// same time as a capture. Never throws.
+    /// </summary>
+    public async Task PickColorAsync(Func<string, Task<string?>> pick, Func<string, Task<bool>> copy, int preDelayMs = 0)
+    {
+        if (running) return;
+        running = true;
+        try
+        {
+            if (preDelayMs > 0) await Task.Delay(preDelayMs);
+            await notifier.HideAsync(); // our own note must not be in the frozen picture
+            using var shot = await screen.CaptureAsync() ?? throw new IOException("Keine Bildschirmaufnahme");
+            if (await pick(shot.Path) is not { } hex) return;
+            var copied = await copy(hex);
+            notifier.Show(copied ? $"{hex} kopiert" : $"{hex} – Zwischenablage nicht verfügbar", !copied);
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error("Farbe vom Bildschirm aufnehmen fehlgeschlagen", ex);
+            notifier.Show("Farbe konnte nicht aufgenommen werden – Details in spruce.log", isError: true);
+        }
+        finally
+        {
+            running = false;
+        }
+    }
+
     private async Task<bool> CaptureAsync(CaptureSource source, bool withEditor)
     {
         var settings = shared.Current;

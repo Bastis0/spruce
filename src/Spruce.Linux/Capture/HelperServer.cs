@@ -5,6 +5,7 @@ using Avalonia.Input.Platform;
 using Avalonia.Threading;
 using SkiaSharp;
 using Spruce.Core.Geometry;
+using Spruce.Core.Rendering;
 using PixelRect = Spruce.Core.Geometry.PixelRect;
 using PixelPoint = Spruce.Core.Geometry.PixelPoint;
 
@@ -33,9 +34,11 @@ internal sealed class HelperServer
             try
             {
                 if (command == "show") Answer(OverlayProtocol.Write(await SelectAsync(path, next)));
-                else if (command is "clip" or "clipimage")
+                else if (command == "pick") Answer(OverlayProtocol.WriteColor(await PickAsync(path, next)));
+                else if (command is "clip" or "clipimage" or "cliptext")
                 {
-                    await SetClipboardAsync(path, withFileReference: command == "clip");
+                    if (command == "cliptext") await clipboardOwner.Clipboard!.SetTextAsync(path);
+                    else await SetClipboardAsync(path, withFileReference: command == "clip");
                     clipboardSetAt = Environment.TickCount64;
                     Answer("clipped");
                 }
@@ -43,7 +46,7 @@ internal sealed class HelperServer
             catch (Exception ex)
             {
                 AppLog.Error("X11-Helfer: " + command, ex);
-                Answer(command == "show" ? "failed" : "clipfailed");
+                Answer(command is "show" or "pick" ? "failed" : "clipfailed");
             }
         }
 
@@ -69,7 +72,14 @@ internal sealed class HelperServer
         await clipboardOwner.Clipboard!.SetDataAsync(data);
     }
 
-    private async Task<PixelRect?> SelectAsync(string path, Task<string?> nextLine)
+    private async Task<string?> PickAsync(string path, Task<string?> nextLine)
+    {
+        if (await SelectAsync(path, nextLine, pickColor: true) is not { } at) return null;
+        using var picture = SKBitmap.Decode(path) ?? throw new IOException("Bild nicht lesbar: " + path);
+        return PixelColor.HexAt(picture, at.X, at.Y);
+    }
+
+    private async Task<PixelRect?> SelectAsync(string path, Task<string?> nextLine, bool pickColor = false)
     {
         using var decoded = SKBitmap.Decode(path) ?? throw new IOException("Bild nicht lesbar: " + path);
         using var shot = SKImage.FromBitmap(decoded);
@@ -89,7 +99,7 @@ internal sealed class HelperServer
         {
             for (var i = 0; i < screens.Count; i++)
             {
-                var view = new OverlayView(shot, OverlayMapping.ScreenPart(bounds[i], bounds, shot.Width, shot.Height));
+                var view = new OverlayView(shot, OverlayMapping.ScreenPart(bounds[i], bounds, shot.Width, shot.Height), pickColor);
                 views.Add(view);
                 view.Finished += r => chosen.TrySetResult(r);
                 var window = new Window

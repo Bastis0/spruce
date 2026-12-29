@@ -40,6 +40,7 @@ internal sealed class Resident : IDisposable
         var clipboard = new HelperClipboard(helper, runtimeDir);
         editors = new EditorWindows(layout, settings, clipboard);
         EditorLauncher.Notify = text => notifier.Show(text, isError: true);
+        EditorLauncher.PickScreenColor = () => PickColor(preDelayMs: 250); // the editor menu is closing
         Flow = new CaptureFlow(layout, settings, screen, helper.SelectAsync, clipboard, notifier,
             seconds => tray?.Countdown(seconds), editors.Show);
         helper.Start(); // ahead of the first screenshot, so the overlay does not wait for it
@@ -51,6 +52,7 @@ internal sealed class Resident : IDisposable
     {
         tray = new SpruceTray(application, canSetUp: appImage is not null,
             capture: (source, delayed, edit) => Capture(source, delayed, preDelayMs: 300, withEditor: edit), // the menu has to be gone
+            pickColor: () => PickColor(preDelayMs: 300),
             setUp: () => Configure(SetUpAsync),
             remove: () => Configure(RemoveHotkeysAsync),
             quit: () => desktop.TryShutdown());
@@ -68,6 +70,12 @@ internal sealed class Resident : IDisposable
         // setting up or removing the shortcuts reopens the screenshot connection: not while it is in use
         if (configuring) AppLog.Write("Aufnahme übergangen: Die globalen Tasten werden gerade geändert.");
         else _ = Flow.RunAsync(source, delayed ? settings.Current.CaptureDelaySeconds : 0, preDelayMs, withEditor);
+    }
+
+    private void PickColor(int preDelayMs)
+    {
+        if (configuring) AppLog.Write("Farbaufnahme übergangen: Die globalen Tasten werden gerade geändert.");
+        else _ = Flow.PickColorAsync(helper.PickColorAsync, helper.SetTextAsync, preDelayMs);
     }
 
     private async Task SetUpAsync()

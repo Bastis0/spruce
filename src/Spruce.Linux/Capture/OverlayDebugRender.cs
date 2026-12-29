@@ -13,7 +13,7 @@ namespace Spruce.Linux.Capture;
 /// <summary><c>--debug-render-overlay out.png</c>: the overlay with a made-up picture and a held drag, never on screen.</summary>
 internal static class OverlayDebugRender
 {
-    public static void Run(string output)
+    public static void Run(string output, bool pickColor = false)
     {
         using var sample = new SKBitmap(1920, 1280);
         using (var canvas = new SKCanvas(sample))
@@ -31,7 +31,7 @@ internal static class OverlayDebugRender
             }
         }
         using var image = SKImage.FromBitmap(sample);
-        using var view = new OverlayView(image, new PixelRect(0, 0, 1920, 1280));
+        using var view = new OverlayView(image, new PixelRect(0, 0, 1920, 1280), pickColor);
         var size = new Size(1200, 800);
         view.Measure(size);
         view.Arrange(new Rect(size));

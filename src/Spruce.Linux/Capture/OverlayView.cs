@@ -5,6 +5,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using SkiaSharp;
 using Spruce.Core.Geometry;
+using Spruce.Core.Rendering;
 using PixelPoint = Spruce.Core.Geometry.PixelPoint;
 using Rect = Avalonia.Rect;
 using Size = Avalonia.Size;
@@ -27,9 +28,13 @@ internal sealed class OverlayView : Control, IDisposable
     private readonly MagnifierView magnifier = new(AccentSk);
     private bool pointerHere;
 
-    public OverlayView(SKImage shot, PixelRect part)
+    /// <summary>Picking a colour: nothing is dimmed (colours stay true), a click chooses one pixel.</summary>
+    private readonly SKBitmap? colors;
+
+    public OverlayView(SKImage shot, PixelRect part, bool pickColor = false)
     {
         this.shot = shot;
+        if (pickColor) colors = SKBitmap.FromImage(shot);
         state = new OverlayState(part);
         using var piece = new SKBitmap(part.W, part.H);
         using (var canvas = new SKCanvas(piece))
@@ -47,11 +52,11 @@ internal sealed class OverlayView : Control, IDisposable
     {
         var all = new Rect(Bounds.Size);
         context.DrawImage(picture, all);
-        context.FillRectangle(Dim, all);
+        if (colors is null) context.FillRectangle(Dim, all);
         var part = state.Part;
         double fx = Bounds.Width / part.W, fy = Bounds.Height / part.H;
 
-        var selected = state.Dragging && state.Active != part;
+        var selected = colors is null && state.Dragging && state.Active != part;
         if (selected)
         {
             var s = state.Active;
@@ -73,7 +78,7 @@ internal sealed class OverlayView : Control, IDisposable
     private void DrawMagnifier(DrawingContext context, PixelPoint cursor, PixelRect? selection, Point onScreen)
     {
         var size = selection is { } s ? $"{s.W}×{s.H}" : "0×0";
-        var label = $"x:{cursor.X} y:{cursor.Y} · {size}";
+        var label = colors is null ? $"x:{cursor.X} y:{cursor.Y} · {size}" : $"{PixelColor.HexAt(colors, cursor.X, cursor.Y)}   x:{cursor.X} y:{cursor.Y}";
         var (width, height) = magnifier.Measure(label);
         var box = MagnifierPlacement.Place(new PixelPoint((int)onScreen.X, (int)onScreen.Y),
             new PixelRect(0, 0, (int)Bounds.Width, (int)Bounds.Height), width, height);
@@ -129,7 +134,8 @@ internal sealed class OverlayView : Control, IDisposable
     {
         base.OnPointerReleased(e);
         if (e.InitialPressMouseButton != MouseButton.Left || !state.Dragging) return;
-        Finished?.Invoke(state.Release(Pixel(e.GetPosition(this))));
+        var released = state.Release(Pixel(e.GetPosition(this)));
+        Finished?.Invoke(colors is null ? released : new PixelRect(state.Cursor.X, state.Cursor.Y, 1, 1));
     }
 
     /// <summary>Esc, Enter and the arrow keys (Shift = 10 pixels), forwarded by the window.</summary>
@@ -139,7 +145,7 @@ internal sealed class OverlayView : Control, IDisposable
         switch (key)
         {
             case Key.Escape: Finished?.Invoke(null); return true;
-            case Key.Enter: Finished?.Invoke(state.Active); return true;
+            case Key.Enter: Finished?.Invoke(colors is null ? state.Active : new PixelRect(state.Cursor.X, state.Cursor.Y, 1, 1)); return true;
             case Key.Left: state.Nudge(-step, 0); break;
             case Key.Right: state.Nudge(step, 0); break;
             case Key.Up: state.Nudge(0, -step); break;
@@ -165,5 +171,6 @@ internal sealed class OverlayView : Control, IDisposable
     {
         picture.Dispose();
         magnifier.Dispose();
+        colors?.Dispose();
     }
 }

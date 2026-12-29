@@ -36,7 +36,7 @@ dotnet build Spruce.slnx -p:EnableWindowsTargeting=true   # ganze Lösung, 0 War
 dotnet test tests/Spruce.Core.Tests
 dotnet test tests/Spruce.Linux.Tests
 # Sichtprüfung der Überlagerung ohne Bildschirm (Debug-Build, Ausgabepfad absolut):
-src/Spruce.Linux/bin/Debug/net10.0/spruce --debug-render-overlay /tmp/overlay.png
+src/Spruce.Linux/bin/Debug/net10.0/spruce --debug-render-overlay /tmp/overlay.png [pick]     # pick = Farbwahl
 #   --debug-render-editor[-text|-step|-crop|-polygon|-effects|-grid|-pipette] /tmp/editor.png [1.5 [940]]   (Editorfenster, Skalierung, Breite;
 #       prüft auch, dass bloßes Auswählen nichts ändert)
 bash build/appimage.sh                                    # dist/Spruce_v.<Version>-x86_64.AppImage (braucht appimagetool)
