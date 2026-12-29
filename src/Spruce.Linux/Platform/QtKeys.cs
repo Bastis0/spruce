@@ -36,7 +36,8 @@ public static class QtKeys
         if (Alone.FirstOrDefault(k => k.Key == key) is { Code: not 0 } alone) return bits | alone.Code;
         if ((bits & (Ctrl | Alt | Meta)) == 0) return null;
         if (key is >= Key.A and <= Key.Z) return bits | ('A' + (key - Key.A));
-        if (key is >= Key.D0 and <= Key.D9) return bits | ('0' + (key - Key.D0));
+        // with Shift the desktop sees the sign above the digit, which depends on the layout: such a key would never fire
+        if (key is >= Key.D0 and <= Key.D9) return (bits & Shift) != 0 ? null : bits | ('0' + (key - Key.D0));
         return Combined.FirstOrDefault(k => k.Key == key) is { Code: not 0 } other ? bits | other.Code : null;
     }
 

@@ -23,7 +23,27 @@ public sealed class KdeShortcutTests
     [InlineData(Key.S, KeyModifiers.Shift)]
     [InlineData(Key.LeftCtrl, KeyModifiers.Control)]
     [InlineData(Key.Enter, KeyModifiers.Control)]
+    [InlineData(Key.D5, KeyModifiers.Control | KeyModifiers.Shift)] // Shift+5 is "%" to the desktop: it would never fire
     public void NichtJedeTasteGeht(Key key, KeyModifiers modifiers) => Assert.Null(QtKeys.From(key, modifiers));
+
+    [Fact]
+    public async Task WaehrendDesSetzensUndKurzDanach_LoestKeinKurzbefehlEtwasAus()
+    {
+        long now = 1000;
+        var gate = new KeyGate(() => now);
+        var written = new TaskCompletionSource<string?>();
+        Assert.False(gate.Closed);
+
+        var assigning = gate.HoldAsync(() => written.Task);
+        Assert.True(gate.Closed); // the new key may still be held down and repeat
+        written.SetResult("x");
+        Assert.Equal("x", await assigning);
+
+        now += 900;
+        Assert.True(gate.Closed);
+        now += 200;
+        Assert.False(gate.Closed);
+    }
 
     private sealed class Store : IShortcutStore
     {

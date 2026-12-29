@@ -48,7 +48,7 @@ Belegt ein anderes Programm eine Taste, entscheiden Sie im Fenster des Systems, 
 
 ### Tasten ändern
 
-Unter KDE ändern Sie die Tasten direkt in den Einstellungen: auf das Feld neben der Aktion klicken und die neue Kombination drücken. Esc bricht ab, Entf entfernt die Taste. Möglich sind Druck, Pause und F1 bis F24, andere Tasten nur zusammen mit Strg, Alt oder der Windows-Taste.
+Unter KDE ändern Sie die Tasten direkt in den Einstellungen: auf das Feld neben der Aktion klicken und die neue Kombination drücken. Esc bricht ab, Entf entfernt die Taste. Allein gehen Druck, Pause und F1 bis F24. Zusammen mit Strg, Alt oder der Windows-Taste gehen außerdem Buchstaben, Ziffern (ohne Umschalt), Leertaste, Einfg, Entf, Pos1, Ende und Bild auf und ab. Andere Tasten gehen hier nicht.
 
 Eine Taste, die schon vergeben ist, nimmt Spruce niemandem weg, sondern nennt das Programm. Kommt beim Drücken nichts an, gehört die Kombination einem anderen Programm; das ändern Sie in den Systemeinstellungen unter „Kurzbefehle“.
 

@@ -12,6 +12,7 @@ public sealed class GlobalHotkeys(
     private readonly IShortcutStore store = shortcutStore ?? new KdeShortcuts();
     private IReadOnlyDictionary<string, int> keys = new Dictionary<string, int>(); // empty outside KDE
     private volatile Action<int>? recorder;
+    private readonly KeyGate gate = new();
     private const string Delayed = "delayed";
 
     /// <summary>An XKB key name, as the portal expects it. The same default as on Windows.</summary>
@@ -57,8 +58,12 @@ public sealed class GlobalHotkeys(
     public async Task<string?> AssignAsync(HotkeyAction action, int key)
     {
         if (!CanEdit || !Ids.TryGetValue(action, out var id)) return "Die Taste lässt sich hier nicht setzen.";
-        var problem = await ShortcutAssignment.AssignAsync(store, id, key);
-        keys = await store.KeysAsync();
+        var problem = await gate.HoldAsync(async () =>
+        {
+            var result = await ShortcutAssignment.AssignAsync(store, id, key);
+            keys = await store.KeysAsync();
+            return result;
+        });
         AppLog.Write($"Globale Taste {id}: {(key == 0 ? "keine" : QtKeys.Display(key))} – {problem ?? "gesetzt"}");
         return problem;
     }
@@ -184,6 +189,7 @@ public sealed class GlobalHotkeys(
             receiver(key); // pressed into a waiting key field
             return;
         }
+        if (gate.Closed) return;
         switch (id)
         {
             case "capture": activated(CaptureSource.Region, false, false); break;

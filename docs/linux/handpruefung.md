@@ -137,7 +137,7 @@ Fehler stehen in `SpruceData/spruce.log` neben dem AppImage.
 In einer virtuellen Maschine (virt-manager) mit Fedora Workstation. Das AppImage in einen eigenen Ordner kopieren und
 ausführbar machen. Bei jedem Punkt notieren, was geschieht, auch wenn es nicht geht.
 
-- [ ] Start per Doppelklick und im Terminal (`./Spruce_v.1.6.0-x86_64.AppImage`); Meldungen im Terminal notieren.
+- [ ] Start per Doppelklick und im Terminal (`./Spruce_v.1.6.1-x86_64.AppImage`); Meldungen im Terminal notieren.
       Fragt das System nach FUSE, mit `--appimage-extract-and-run` starten.
 - [ ] Symbol: GNOME zeigt es nur mit der Erweiterung „AppIndicator“. Ohne und, wenn möglich, mit Erweiterung ansehen.
 - [ ] Aufnahme über einen zweiten Start und, bei beendetem Spruce, mit `--capture`: Fragt GNOME um Erlaubnis?
@@ -160,7 +160,9 @@ Was auf GNOME geht und was nicht, kommt danach in die Anleitung. Fehler werden e
 - [ ] Feld anklicken und Druck drücken: Es startet **keine** Aufnahme, sondern die Meldung, wem Druck gehört
       (außer im Feld „Bereich aufnehmen“).
 - [ ] Eine Taste eines anderen Programms versuchen: Sie wird ihm nicht weggenommen.
-- [ ] Strg+Z und Strg+Y im Feld: Es steht der Buchstabe da, der auf der deutschen Tastatur gedrückt wurde.
+- [ ] Strg+Alt+Umschalt+Z ins Feld, dann Strg+Alt+Umschalt+Y: Es steht jeweils der gedrückte Buchstabe da. Die Taste
+      danach mit Entf entfernen.
+- [ ] Alt+Druck ins Feld: Wird sie angenommen?
 - [ ] Das Menü am Symbol hat keine Einträge zu den Tasten mehr.
 - [ ] Auf jedem der drei Monitore einen Ausschnitt aufnehmen und bei 200 % ansehen: auf allen scharf. Die Bilder der
       beiden 100-%-Monitore haben jetzt weniger Bildpunkte als vorher.

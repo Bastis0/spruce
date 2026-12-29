@@ -75,7 +75,7 @@ public sealed class KdeShortcuts(string component = Portal.AppId) : IShortcutSto
                     });
             return keys;
         }
-        catch (DBusExceptionBase ex)
+        catch (Exception ex) // whatever goes wrong here must not undo the binding of the keys
         {
             AppLog.Write("KDE-Tasten nicht lesbar: " + ex.Message);
             return new Dictionary<string, int>();

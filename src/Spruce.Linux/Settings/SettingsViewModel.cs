@@ -298,7 +298,7 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
         if (modifiers == KeyModifiers.None && key == Key.Escape) CancelRecording();
         else if (modifiers == KeyModifiers.None && key == Key.Delete) await AssignAsync(0);
         else if (QtKeys.From(key, modifiers) is { } code) await AssignAsync(code);
-        else KeyMessage = "Diese Taste geht nicht. Buchstaben und Ziffern nur zusammen mit Strg, Alt oder der Windows-Taste.";
+        else KeyMessage = "Diese Taste geht nicht. Buchstaben und Ziffern brauchen Strg, Alt oder die Windows-Taste, Ziffern ohne Umschalt.";
     }
 
     private async Task AssignAsync(int key)

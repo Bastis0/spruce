@@ -7,7 +7,7 @@
     <Nullable>enable</Nullable>
     <AssemblyName>spruce</AssemblyName>
     <RootNamespace>Spruce.Linux</RootNamespace>
-    <Version>1.6.0</Version>
+    <Version>1.6.1</Version>
     <Authors>Bastian Mertinkat</Authors>
     <Copyright>© 2026 Bastian Mertinkat (mertinkat.de)</Copyright>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>

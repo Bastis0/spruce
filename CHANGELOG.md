@@ -8,6 +8,12 @@ Einstellungen unter „System".
 > Die Versionen bis 1.2.2 entstanden vor der Veröffentlichung auf GitHub; für sie gibt es hier keine Tags und keine
 > Historie. Tags beginnen mit der ersten hier veröffentlichten Version.
 
+## Linux 1.6.1 – 2026-12-29
+
+### Behoben
+- Eine gerade gesetzte, noch gedrückte Taste startet keine Aufnahme.
+- Ziffern mit Umschalt werden nicht mehr angenommen: Sie hätten nie ausgelöst.
+
 ## Linux 1.6.0 – 2026-12-29
 
 Nur die Linux-Fassung.
