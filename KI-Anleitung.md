@@ -28,7 +28,7 @@ zusätzlich ein Editor für Pfeile, nummerierte Schritte, Kästen, Text und mehr
 | Ergebnis | eine eigenständige `Spruce.exe` |
 | Sprache der Texte | Oberfläche, Dokumente, Commits deutsch; Bezeichner und Kommentare im Code englisch |
 
-**Bewusst nicht dabei:** Video, generative KI, Cloud, Installer, Linux/macOS. Die Gründe stehen in
+**Bewusst nicht dabei:** Video, generative KI, Cloud, Installer, macOS. Die Gründe stehen in
 [`ARCHITECTURE.md` 1.2](ARCHITECTURE.md#12-nicht-ziele-bewusst-weggelassen--nicht-vergessen).
 
 ## 2. Einrichten und prüfen
@@ -52,12 +52,9 @@ Meldet `publish.ps1` „License files are out of date“, ist das kein Baufehler
 ZIP fehlt. Dein SDK bringt eine neuere .NET-Laufzeit mit, als die Lizenzdateien nennen. Abhilfe:
 [`docs/RELEASE.md`](docs/RELEASE.md), Schritt 2.
 
-**Ohne Windows:** Mit dem .NET-10-SDK lässt sich die Lösung zum Prüfen auch unter Linux übersetzen
-(`dotnet build Spruce.slnx -p:EnableWindowsTargeting=true`). Starten und die App-Tests ausführen kann man dort nicht.
-Die Core-Tests brauchen unter Linux zusätzlich das Paket `SkiaSharp.NativeAssets.Linux`, das absichtlich nicht
-eingetragen ist; füge es nur örtlich hinzu. Rund ein Dutzend Tests in `Storage/` schlägt dort
-trotzdem fehl, weil sie Windows-Verhalten prüfen (Pfade mit `\`, verbotene Zeichen, Dateisperren). Maßgeblich ist der
-Lauf unter Windows.
+**Unter Linux:** Mit dem .NET-10-SDK übersetzt die ganze Lösung (`dotnet build Spruce.slnx -p:EnableWindowsTargeting=true`);
+`tests/Spruce.Core.Tests` und `tests/Spruce.Linux.Tests` laufen dort vollständig. Die Windows-App starten und ihre Tests
+ausführen kann man nur unter Windows. Die Linux-Fassung baut `bash build/appimage.sh`.
 
 ## 3. Aufbau
 

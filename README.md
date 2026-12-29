@@ -27,6 +27,8 @@ keine Cloud. Der Code soll klein genug bleiben, dass ein Mensch oder eine KI ihn
 
 ## Selbst bauen
 
+**Linux:** Eine Fassung als AppImage entsteht gerade (`src/Spruce.Linux`); sie hat noch keine Funktionen.
+
 Voraussetzung: Windows 10/11, [.NET-10-SDK](https://dotnet.microsoft.com/download/dotnet/10.0) und für das Paket
 PowerShell 7 (`pwsh`). Im Repository-Stamm:
 

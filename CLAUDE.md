@@ -28,6 +28,16 @@ src\Spruce.App\bin\Debug\net10.0-windows\win-x64\Spruce.exe --debug-render-edito
 #   --debug-render-settings <aus.png>     (vier Dateien: <aus>-aufnahme.png, -arbeitsbereiche.png, -darstellung.png, -system.png)
 ```
 
+**Linux-Fassung** (`src/Spruce.Linux`, Avalonia; im Aufbau, Entwurf in
+`docs/superpowers/specs/2026-12-29-spruce-linux-design.md`). Unter Linux:
+
+```
+dotnet build Spruce.slnx -p:EnableWindowsTargeting=true   # ganze Lösung, 0 Warnungen; die App-Tests (WPF) laufen nicht
+dotnet test tests/Spruce.Core.Tests
+dotnet test tests/Spruce.Linux.Tests
+bash build/appimage.sh                                    # dist/Spruce_v.<Version>-x86_64.AppImage (braucht appimagetool)
+```
+
 **Workflow-Pflicht:** Bei jeder Änderung an der Oberfläche das Fenster mit dem passenden Schalter rendern und
 **das PNG ansehen**, bevor du behauptest, sie funktioniere. „Build grün" heißt nicht „sieht richtig aus".
 Verhalten mit Maus, Fokus, Zwischenablage, Hotkeys und mehreren Monitoren kann so nicht geprüft werden —
@@ -41,13 +51,15 @@ registriert wirklich kurz Hotkeys.
    sind Objekte im JSON. Nur das *fertige, flache* PNG und die Zwischenablage enthalten sie.
 2. **Alle Nutzerdaten liegen unter `SpruceData/` neben der EXE** (`PathLayout`). Außerhalb entsteht nur der
    Entpack-Zwischenspeicher `%TEMP%\.net\Spruce\…` (Programmcode, keine Daten) und, auf Wunsch des Nutzers, die
-   zwei Registrywerte aus Regel 13.
+   zwei Registrywerte aus Regel 13. **Linux:** `SpruceData/` liegt neben der AppImage-Datei (`$APPIMAGE`,
+   `AppLocation`); außerhalb nur die Dateien aus Regel 13.
 3. **Kein Netzwerk, keine Telemetrie, keine Update-Prüfung.** Nie.
 4. **Nichts ungefragt mitten auf dem Bildschirm** (das ist der Grund für den Nachbau): **keine ungefragten Dialoge,
    nie ein Meldungsfenster (`MessageBox`), keine Popups.** Fehler gehen in `SpruceData/spruce.log`, Rückmeldungen
    höchstens als kleiner Hinweis am Infobereich (`ToastNotifier`, nie aktivierend, ohne Ton). Erlaubt sind nur
    Dinge, die der Nutzer **selbst ausgelöst** hat: der Editor nach Hotkey 2, Rückfragen *im eigenen Fenster*
    (Löschen, „Speichern/Verwerfen") und der Standard-Dateidialog von „Speichern unter" (F12) — der ist Absicht.
+   **Linux:** Einmalige Freigaben des Systems (Aufnahme, Tasten) nur nach einer Aktion des Benutzers auslösen.
 5. **Farben:** Akzentfarbe Tannengrün `#1F5C3A`, nie Rot (hell `#2E7D52`, dunkel `#15422A`); zentral in
    `Theme/Colors.xaml`. **Vorgabefarbe neuer Annotationen ebenfalls `#1F5C3A`** (`AnnotationObject.DefaultColor`,
    `AppSettings.DefaultAnnotationColor`); nur das **Hervorhebungs-Werkzeug beginnt gelb `#F9AB00`** (Entscheidung R16, ein
@@ -60,6 +72,8 @@ registriert wirklich kurz Hotkeys.
 8. **UI-Texte Deutsch, Bezeichner Englisch.** Kommentare im Code Englisch (wie bestehend).
 9. **Warnungsfreier Build.** Keine veralteten SkiaSharp-Aufrufe (`SKSamplingOptions` statt `SKFilterQuality`;
    `DrawText` mit `SKTextAlign`), keine neuen NuGet-Pakete ohne Absprache.
+   Für Linux freigegeben: `Avalonia`, `Avalonia.Desktop`, `Avalonia.Wayland`, `Avalonia.Themes.Fluent` (12.2.2),
+   `SkiaSharp.NativeAssets.Linux` (nicht im Kern), `Tmds.DBus.Protocol`.
 10. **Format-Regel:** Schritt-Nummern werden **nie gespeichert** (abgeleitet aus der Reihenfolge; gespeichert werden nur der
     Startwert `numberingStart` und bewusste Sprünge `continueAt`, [`ARCHITECTURE.md` 5.6](ARCHITECTURE.md#56-nummern-werden-abgeleitet-nie-gespeichert)); neue optionale
     JSON-Felder brauchen keine neue Formatnummer; geänderte Bedeutung schon ([`ARCHITECTURE.md` 5.5](ARCHITECTURE.md#55-die-formatnummer)).
@@ -75,6 +89,9 @@ registriert wirklich kurz Hotkeys.
     Druck-Tasten-Schalter (`HKCU\Control Panel\Keyboard\PrintScreenKeyForSnippingTool`). **Sonst nichts**, auch nicht
     lesend „auf Verdacht" an neuen Stellen. (Einzige Pflege ohne Klick: ein *schon vorhandener* Autostart-Eintrag
     wird beim Start auf den aktuellen EXE-Pfad berichtigt, `AutostartService.RepairIfStale`; er wird nie neu angelegt.)
+    **Linux:** keine Registry. Nur auf ausdrücklichen Klick entstehen
+    `~/.local/share/applications/de.mertinkat.spruce.desktop` (globale Tasten) und
+    `~/.config/autostart/spruce.desktop` (Autostart).
 14. **Aufnahme-Id = Dateiname = lokale Zeit `yyyy-MM-dd_HH'h'mm_ss`** (z. B. `2026-11-13_14h22_31`), bei Kollision
     `_2`, `_3` … (`CaptureId`). Es gibt keinen anderen Bezeichner: keine Titel, keine Schlagworte.
 15. **Jeder Build, der hinausgeht, ist ein ZIP mit Lizenztexten** — Ablauf in [`docs/RELEASE.md`](docs/RELEASE.md):
@@ -86,6 +103,8 @@ registriert wirklich kurz Hotkeys.
     Lizenz mit der GPL-3.0 vereinbar sein; sie gehört mit Version und Lizenz in `NOTICE.txt` und ihr Lizenztext in
     `THIRD-PARTY-NOTICES.txt`. `LICENSE.txt` (GPL-3.0, Originalwortlaut) sowie Namensnennung und Zusatzerlaubnis für die
     .NET-Laufzeit in `NOTICE.txt` bleiben unverändert. Danach: Tag `vX.Y.Z`, `git push origin main --follow-tags`, GitHub-Release mit dem ZIP.
+    **Linux:** Das AppImage trägt die Lizenztexte unter `usr/share/doc/spruce/`. Es wird erst veröffentlicht, wenn
+    `NOTICE.txt` und `THIRD-PARTY-NOTICES.txt` auch Avalonia und die Linux-Bibliotheken nennen.
 
 ## Wo du zuerst nachsiehst
 

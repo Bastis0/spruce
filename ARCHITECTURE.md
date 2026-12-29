@@ -76,7 +76,7 @@ um jeden Preis.* Dieses Handbuch ist Teil des Produkts, nicht Beiwerk.
 | Android-Aufnahme | nicht benötigt |
 | MSI-Paket, Gruppenrichtlinien, Mehrbenutzer-Verwaltung | Einzelplatz-Werkzeug |
 | Automatisches Erkennen sensibler Daten | nicht benötigt; **manuelles** Unkenntlichmachen ist dagegen Pflicht |
-| Linux/macOS | „schön, aber kein Muss"; die Bildschirmaufnahme wäre ohnehin nicht portierbar |
+| macOS | nicht benötigt (Linux entsteht seit 12/2026 als `src/Spruce.Linux`, siehe `docs/superpowers/specs/2026-12-29-spruce-linux-design.md`) |
 | Übernahme des Screenpresso-Altbestands | der Besitzer startet bewusst leer |
 | Titel und Schlagworte für Aufnahmen | der Zeitstempel im Dateinamen ist der einzige Bezeichner; Pflege lohnt nicht |
 | UI Automation zur Erkennung einzelner Bedienelemente | zu langsam für „Zehntelsekunde", bei Browsern unzuverlässig; erkannt werden nur (Kind-)Fenster über Win32 |
@@ -174,7 +174,7 @@ aktiver Arbeitsbereich), `SingleInstance.cs` (eine Instanz pro EXE-Ordner), `App
 
 | Pfad | Zweck |
 |---|---|
-| `Spruce.slnx` | Lösung (neues XML-Format der .NET-10-SDK) mit den vier Projekten |
+| `Spruce.slnx` | Lösung (neues XML-Format der .NET-10-SDK) mit den sechs Projekten |
 | `README.md` | Projektbeschreibung: was, wie starten, Tasten, Fehlersuche |
 | `KI-Anleitung.md` | Einstieg für neue Mitwirkende, Mensch oder KI: Einrichten, Überblick, Regeln, erste Änderung |
 | `CHANGELOG.md` | Änderungen je Version |
@@ -187,6 +187,9 @@ aktiver Arbeitsbereich), `SingleInstance.cs` (eine Instanz pro EXE-Ordner), `App
 | `docs/ERWEITERN.md` | die Rezepte zum Erweitern (Werkzeug, Effekt, Hotkey, Einstellung, Arbeitsbereich-Befehl) und der Testaufbau |
 | `build/notices/wuffs-LICENSE.txt` | Lizenzhinweis zu Wuffs, der in den NuGet-Paketen fehlt; Baustein für `THIRD-PARTY-NOTICES.txt` |
 | `build/publish.ps1` | erzeugt `publish/Spruce.exe` und das Download-Paket `dist/Spruce_v.<Version>.zip` |
+| `src/Spruce.Linux/`, `tests/Spruce.Linux.Tests/` | Linux-Fassung (Avalonia), im Aufbau; `AppLocation.cs` bestimmt den Ordner für `SpruceData/` |
+| `build/appimage.sh`, `build/linux/` | baut `dist/Spruce_v.<Version>-x86_64.AppImage` |
+| `docs/linux/` | Messergebnisse zur Linux-Fassung |
 | `docs/superpowers/specs/2026-11-13-spruce-design.md` | Design-Dokument (Absicht, Ziele; Autorität für das *Warum*) |
 | `docs/preview/*.png` | Vorschaubilder der Oberflächen (aus den `--debug-render-*`-Schaltern), des Hinweises (`hinweis.png`) und des Symbols (`icon.png`) |
 | `Website/` | öffentliche Produktseite: `index.html` (Kurzbeschreibung), `anleitung.html` (Anwenderhandbuch), `stil.css`, `handbuch-druck.css` (Druck- und PDF-Gestaltung des Handbuchs), `icon.png`/`favicon.ico` (aus `src/Spruce.App/Assets/spruce.ico`), `screenshots/*.png` (aus den `--debug-render-*`-Schaltern). Reine statische Dateien, ohne Abhängigkeiten aus dem Netz — Ordner auf einen Webserver kopieren, fertig. |
