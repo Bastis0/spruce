@@ -1,3 +1,26 @@
+# Handprüfliste Linux, Phase 4 (Arbeitsbereich, Einstellungen, Info), Version 1.4.0
+
+Vorher das alte Spruce über „Beenden“ schließen, AppImage starten, im Info-Fenster die Version 1.4.0 prüfen.
+
+## Arbeitsbereich
+- [ ] Linksklick aufs Symbol öffnet ihn, ein zweiter Klick schließt ihn wieder. Eine neue Aufnahme erscheint sofort.
+- [ ] Vorschauen ziehen: in Writer und in den Dateimanager (auch mehrere markierte).
+- [ ] Rechtsklick-Menü und die Aufklapper öffnen sich am richtigen Platz. „Im Dateimanager zeigen“ markiert die Datei.
+- [ ] „Neue Aufnahme“: das Fenster ist nicht im Bild und kommt danach wieder.
+- [ ] Löschen (`Entf`): Rückfrage im Fenster, danach liegt das Bild im Papierkorb von Dolphin. Alle drei Dateien
+      (PNG, `.src.png`, `.json`) wiederherstellen: es ist wieder da und noch bearbeitbar.
+- [ ] Ein im Editor offenes Bild lässt sich weder umbenennen noch löschen.
+- [ ] Ein Bilder-Paar von Windows (PNG, `.spruce\<Name>.src.png`, `.spruce\<Name>.json`) in denselben Arbeitsbereich
+      kopieren: es erscheint, Doppelklick öffnet es mit allen Beschriftungen. Umgekehrt ein Linux-Paar unter Windows.
+
+## Einstellungen
+- [ ] „Einrichten“ und „Entfernen“: die Liste zeigt danach, was das System vergeben hat.
+- [ ] In den Systemeinstellungen bei Spruce eine Taste für „Arbeitsbereich öffnen“ und „Farbe aufnehmen“ vergeben: beide wirken.
+- [ ] Autostart ankreuzen, ab- und anmelden: Spruce läuft. Haken entfernen: läuft nicht mehr.
+- [ ] Autostart an, AppImage umbenennen, einmal von Hand starten, neu anmelden: Spruce läuft.
+- [ ] Pipette im Farbaufklapper der Darstellung: Farbe vom Bildschirm landet in den Einstellungen.
+- [ ] Arbeitsbereich anlegen und aktivieren: neue Aufnahmen landen dort, das offene Fenster wechselt mit.
+
 # Handprüfliste Linux, Phase 3 (Editor)
 
 Vorher: ein noch laufendes älteres Spruce über das Menü „Beenden“ schließen (sonst meldet sich nur die alte Fassung).

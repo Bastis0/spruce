@@ -8,6 +8,17 @@ Einstellungen unter „System".
 > Die Versionen bis 1.2.2 entstanden vor der Veröffentlichung auf GitHub; für sie gibt es hier keine Tags und keine
 > Historie. Tags beginnen mit der ersten hier veröffentlichten Version.
 
+## Linux 1.4.0 – 2026-12-29
+
+Nur die Linux-Fassung (Testfassung, noch nicht veröffentlicht).
+
+### Neu
+- **Arbeitsbereich-Fenster** (Linksklick aufs Symbol oder Menü): Vorschauen nach Tagen, Suche, Mehrfachauswahl,
+  Kopieren, Umbenennen, Löschen in den Papierkorb, Ziehen in andere Programme, Arbeitsbereich wechseln.
+- **Einstellungen:** Tasten, Verzögerung, Arbeitsbereiche, Farbe und Strichstärke, Vorschaugröße, Autostart.
+- **Info-Fenster.**
+- „Arbeitsbereich öffnen“ und „Farbe aufnehmen“ lassen sich als globale Tasten belegen (einmal „Einrichten“ klicken).
+
 ## Linux 1.3.1 – 2026-12-29
 
 Nur die Linux-Fassung (Testfassung, noch nicht veröffentlicht; Version in `src/Spruce.Linux/Spruce.Linux.csproj`).
