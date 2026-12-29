@@ -72,3 +72,4 @@ deshalb läuft der X11-Helfer dauerhaft mit (Befehle über Standardeingabe). Ers
 - Linksklick aufs Symbol im Infobereich kam an.
 - **Aufgabe 1 bestanden.** Folge für Aufgabe 3: ein dauerhaft laufender X11-Helfer für Überlagerung und
   Zwischenablage; beim Start vorwärmen, damit auch die erste Aufnahme schnell ist.
+- Einfügen in Writer (auch nach dem Beenden) und `Esc`: laut Bastian in Ordnung.
