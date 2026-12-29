@@ -62,8 +62,9 @@ public sealed class PortalScreenSourceTests : IDisposable
         var dead = Path.Combine(runtime, $"spruce-shot-{int.MaxValue}-abc.png");
         var deadClip = Path.Combine(runtime, $"spruce-clip-{int.MaxValue}.png");
         var alive = Path.Combine(runtime, $"spruce-shot-{Environment.ProcessId}-abc.png");
+        var deadRaw = Path.Combine(runtime, $"spruce-shot-{int.MaxValue}-abc.raw"); // the whole screen, unencoded
         var other = Path.Combine(runtime, "anderes.png");
-        foreach (var file in new[] { dead, deadClip, alive, other }) File.WriteAllText(file, "x");
+        foreach (var file in new[] { dead, deadClip, deadRaw, alive, other }) File.WriteAllText(file, "x");
 
         RuntimeFiles.SweepStale(runtime);
 

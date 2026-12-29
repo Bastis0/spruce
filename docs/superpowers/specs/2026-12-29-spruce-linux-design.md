@@ -53,8 +53,11 @@ Bastian hat Avalonia gewählt; `spruce-rs` ist lokal gelöscht.
 
 ## 4. Verhalten unter Linux
 
-**Aufnahme.** Portal `Screenshot` ohne Dialog, ganzes Bild; die vom Portal in `~/Bilder` angelegte Datei wird nach
-dem Lesen gelöscht. Danach je Monitor eine Vollbild-Überlagerung mit dem eingefrorenen Bild. Arten: Bereich, ganzer
+**Aufnahme.** Unter KDE zuerst direkt über KWin (`org.kde.KWin.ScreenShot2.CaptureWorkspace`): Rohpixel aller Monitore
+in höchster Auflösung mit Mauszeiger, wie sie auch das KDE-Portal liefert, aber ohne PNG-Umweg. (Geändert am
+2026-12-29: Das Portal brauchte bei drei Monitoren 0,7 bis 3 s, der direkte Weg unter 0,3 s. Auf KWin 6.8.4 ist der
+Aufruf ohne Freigabe möglich; ob andere Versionen ihn verweigern, ist ungeprüft.) Sonst, und bei jedem Fehler, Portal
+`Screenshot` ohne Dialog, ganzes Bild; die vom Portal in `~/Bilder` angelegte Datei wird nach dem Lesen gelöscht. Danach je Monitor eine Vollbild-Überlagerung mit dem eingefrorenen Bild. Arten: Bereich, ganzer
 Bildschirm, letzter Bereich, verzögert, Farbe aufnehmen.
 
 **Freigabe zur Aufnahme.** Das System merkt sich die Erlaubnis je App-Kennung (im Versuch steht für

@@ -6,6 +6,7 @@ using Avalonia.Threading;
 using SkiaSharp;
 using Spruce.Core.Geometry;
 using Spruce.Core.Rendering;
+using Spruce.Linux.Platform;
 using PixelRect = Spruce.Core.Geometry.PixelRect;
 using PixelPoint = Spruce.Core.Geometry.PixelPoint;
 
@@ -75,13 +76,14 @@ internal sealed class HelperServer
     private async Task<string?> PickAsync(string path, Task<string?> nextLine)
     {
         if (await SelectAsync(path, nextLine, pickColor: true) is not { } at) return null;
-        using var picture = SKBitmap.Decode(path) ?? throw new IOException("Bild nicht lesbar: " + path);
+        using var picture = RawShot.Load(path);
         return PixelColor.HexAt(picture, at.X, at.Y);
     }
 
     private async Task<PixelRect?> SelectAsync(string path, Task<string?> nextLine, bool pickColor = false)
     {
-        using var decoded = SKBitmap.Decode(path) ?? throw new IOException("Bild nicht lesbar: " + path);
+        using var decoded = RawShot.Load(path);
+        decoded.SetImmutable(); // so the image shares the pixels instead of copying a whole desktop
         using var shot = SKImage.FromBitmap(decoded);
         var screens = clipboardOwner.Screens.All;
         if (screens.Count == 0) throw new InvalidOperationException("Kein Bildschirm gemeldet");

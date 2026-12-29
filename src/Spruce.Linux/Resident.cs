@@ -22,7 +22,7 @@ internal sealed class Resident : IGlobalKeys, IDisposable
     private readonly string? appImage = Environment.GetEnvironmentVariable("APPIMAGE") is { Length: > 0 } a ? a : null;
     private readonly SharedSettings settings;
     private readonly HelperClient helper;
-    private readonly PortalScreenSource screen;
+    private readonly FallbackScreenSource screen;
     private readonly Notifier notifier = new();
     private readonly GlobalHotkeys hotkeys;
     private readonly EditorWindows editors;
@@ -47,7 +47,7 @@ internal sealed class Resident : IGlobalKeys, IDisposable
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { AppLog.Error("Aktiven Arbeitsbereich prüfen", ex); }
         helper = new HelperClient(
             () => new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!, "--helper"), TimeSpan.FromSeconds(5));
-        screen = new PortalScreenSource(runtimeDir);
+        screen = new FallbackScreenSource(new KWinScreenSource(runtimeDir), new PortalScreenSource(runtimeDir));
         hotkeys = new GlobalHotkeys(DesktopEntry.UserApplications, settings,
             (source, delayed, edit) => Dispatcher.UIThread.Post(() => Capture(source, delayed, withEditor: edit)))
         {

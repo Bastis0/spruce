@@ -8,6 +8,15 @@ Einstellungen unter „System".
 > Die Versionen bis 1.2.2 entstanden vor der Veröffentlichung auf GitHub; für sie gibt es hier keine Tags und keine
 > Historie. Tags beginnen mit der ersten hier veröffentlichten Version.
 
+## Linux 1.4.3 – 2026-12-29
+
+Nur die Linux-Fassung.
+
+### Behoben
+- Unter KDE dauert es nach der Aufnahmetaste nicht mehr mehrere Sekunden, bis die Auswahl möglich ist. Spruce holt das
+  Bild direkt bei KWin, statt das System-Portal erst eine PNG-Datei aller Monitore schreiben zu lassen. Verweigert
+  KWin den Aufruf oder läuft ein anderer Desktop, wird wie bisher das Portal benutzt.
+
 ## Linux 1.4.2 – 2026-12-29
 
 Nur die Linux-Fassung.

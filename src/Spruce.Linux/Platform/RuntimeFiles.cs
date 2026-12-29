@@ -13,8 +13,9 @@ public static class RuntimeFiles
     private static void Delete(string runtimeDir, Func<int, bool> mine)
     {
         if (!Directory.Exists(runtimeDir)) return;
-        foreach (var path in Directory.GetFiles(runtimeDir, "spruce-*.png"))
+        foreach (var path in Directory.GetFiles(runtimeDir, "spruce-*"))
         {
+            if (Path.GetExtension(path) is not (".png" or ".raw")) continue;
             var parts = Path.GetFileNameWithoutExtension(path).Split('-');
             if (parts.Length >= 3 && parts[1] is "shot" or "clip" && int.TryParse(parts[2], out var id) && mine(id))
                 PortalScreenSource.TryDelete(path);

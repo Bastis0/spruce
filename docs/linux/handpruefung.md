@@ -2,6 +2,16 @@
 
 Vorher das alte Spruce über „Beenden“ schließen, AppImage starten, im Info-Fenster die Version 1.4.2 prüfen.
 
+## Aufnahme direkt über KWin (1.4.3)
+Vorher das alte Spruce über „Beenden“ schließen.
+
+- [ ] `Druck` mit allen Monitoren: Die Abdunkelung kommt nach höchstens etwa einer Sekunde.
+- [ ] Jeder Monitor zeigt sein eigenes Bild, Farben richtig (Rot ist rot, Blau ist blau), scharf wie bisher.
+- [ ] Ein offenes Spruce-Fenster (Arbeitsbereich oder Editor) ist mit auf der Aufnahme.
+- [ ] Bereich über zwei Monitore aufnehmen und in Writer einfügen: Inhalt stimmt.
+- [ ] „Farbe vom Bildschirm aufnehmen“ liefert die richtige Farbe.
+- [ ] In `SpruceData/spruce.log` steht nicht „weiter über das Portal“.
+
 ## Arbeitsbereich
 - [x] Linksklick aufs Symbol öffnet ihn, ein zweiter Klick schließt ihn wieder. Eine neue Aufnahme erscheint sofort.
 - [x] Vorschauen ziehen: in Writer und in den Dateimanager (auch mehrere markierte).
