@@ -30,6 +30,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <AvaloniaResource Include="Assets\Fonts\selawk.ttf" />
+    <EmbeddedResource Include="Assets\Fonts\selawk.ttf" LogicalName="selawk.ttf" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="Spruce.Linux.Tests" />
   </ItemGroup>
 

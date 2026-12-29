@@ -9,13 +9,16 @@ namespace Spruce.Core.Rendering.Painters;
 static class TextLayout
 {
     const string DefaultFamily = "Segoe UI";
-    static readonly ConcurrentDictionary<string, SKTypeface> Typefaces = new();
+    static readonly ConcurrentDictionary<string, SKTypeface> Typefaces = new(StringComparer.OrdinalIgnoreCase);
+
+    internal static void Substitute(string family, SKTypeface typeface) => Typefaces[family] = typeface;
+
+    internal static SKTypeface Resolve(string family) => Typefaces.GetOrAdd(family, n => SKTypeface.FromFamilyName(n) ?? SKTypeface.Default);
 
     public static SKFont CreateFont(string? family, double size)
     {
         var name = string.IsNullOrWhiteSpace(family) ? DefaultFamily : family;
-        var typeface = Typefaces.GetOrAdd(name, n => SKTypeface.FromFamilyName(n) ?? SKTypeface.Default);
-        return new SKFont(typeface, (float)Math.Max(size, 1)) { Subpixel = true };
+        return new SKFont(Resolve(name), (float)Math.Max(size, 1)) { Subpixel = true };
     }
 
     /// <summary>Splits on explicit newlines, then wraps on word boundaries at <paramref name="maxWidth"/>; overlong words break by character.</summary>

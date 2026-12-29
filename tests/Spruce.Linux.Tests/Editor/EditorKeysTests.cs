@@ -15,6 +15,7 @@ public sealed class EditorKeysTests : IDisposable
         public List<string> Calls { get; } = [];
         public bool IsToolGestureActive { get; set; }
         public bool SpaceHeld { get; set; }
+        public bool IsTextEditing { get; set; }
         public bool CancelToolGesture() => false;
         public void Run(EditorCommand command) => Calls.Add(command.ToString());
         public void Escape() => Calls.Add("escape");
@@ -63,6 +64,16 @@ public sealed class EditorKeysTests : IDisposable
         Assert.True(Press(Key.S, KeyModifiers.Control, typing: true));
 
         Assert.Equal(["Save"], view.Calls);
+    }
+
+    [Fact]
+    public void StrgEingabe_InDerTexteingabe_GehoertDemText_NichtDemFenster()
+    {
+        view.IsTextEditing = true;
+
+        Assert.False(Press(Key.Enter, KeyModifiers.Control, typing: true));
+
+        Assert.Empty(view.Calls);
     }
 
     [Fact]

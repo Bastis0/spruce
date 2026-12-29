@@ -84,6 +84,8 @@
                             </ContextMenu>
                         </ed:CanvasView.ContextMenu>
                     </ed:CanvasView>
+                    <!-- in-place text editor: same coordinates as the canvas, scrolls with it -->
+                    <Canvas x:Name="OverlayLayer" />
                 </Panel>
             </ScrollViewer>
 

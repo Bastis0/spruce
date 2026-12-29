@@ -99,6 +99,7 @@
         <Setter Property="MinWidth" Value="0" />
         <Setter Property="MinHeight" Value="24" />
         <Setter Property="Padding" Value="4,2" />
+        <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
     <Style Selector="ComboBox">

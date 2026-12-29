@@ -8,6 +8,9 @@ public interface IEditorView
     bool IsToolGestureActive { get; }
     bool SpaceHeld { get; set; }
 
+    /// <summary>The in-place text editor of a text or callout box is open.</summary>
+    bool IsTextEditing { get; }
+
     /// <summary>True when a drag in progress was abandoned.</summary>
     bool CancelToolGesture();
 
@@ -30,6 +33,7 @@ public static class EditorKeys
         // these work even while a text box has the focus
         if (command is { } early && EditorShortcuts.WorksWhileTyping(early))
         {
+            if (early == EditorCommand.Commit && view.IsTextEditing) return false; // Ctrl+Enter finishes the text, it does not close the editor
             view.Run(early);
             return true;
         }

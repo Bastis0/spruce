@@ -25,7 +25,7 @@ internal static class EditorDebugRender
     private const int Width = 1100;
     private const int Height = 720;
 
-    public static void Run(string output, double scale = 1, int width = Width)
+    public static void Run(string output, double scale = 1, int width = Width, string variant = "")
     {
         var root = Path.Combine(Path.GetTempPath(), "spruce-render-" + Guid.NewGuid().ToString("N"));
         try
@@ -36,11 +36,14 @@ internal static class EditorDebugRender
 
             var (window, vm) = Open(layout, shared, BuildDocument(), width);
             vm.Select(["rect"]);
-            vm.Grid.Visible = true;
+            vm.Grid.Visible = variant.Length == 0;
             Layout(window, width);
             window.Surface.ApplyDpi(scale);
             window.Surface.FlushRender();
             Layout(window, width);
+            Prepare(vm, variant);
+            Layout(window, width);
+            window.Surface.FlushRender();
             using var target = new RenderTargetBitmap(new PixelSize((int)Math.Round(width * scale), (int)Math.Round(Height * scale)), new Vector(96 * scale, 96 * scale));
             target.Render(Layout(window, width));
             target.Save(output, new PngBitmapEncoderOptions());
@@ -49,6 +52,55 @@ internal static class EditorDebugRender
         {
             try { Directory.Delete(root, true); }
             catch (IOException) { }
+        }
+    }
+
+    /// <summary>The state each variant of the switch shows.</summary>
+    private static void Prepare(EditorViewModel vm, string variant)
+    {
+        switch (variant)
+        {
+            case "text": // the in-place text editor, open over the text box
+                vm.Select(["text"]);
+                vm.RequestTextEdit("text", false);
+                break;
+            case "step":
+                vm.Mutate(d => ((StepObject)d.Objects.First(o => o.Id == "s3")).ContinueAt = 5);
+                vm.Select(["s3"]);
+                break;
+            case "crop":
+                vm.ClearSelection();
+                vm.BeginCrop();
+                Drag(vm, (60, 40), (520, 360));
+                break;
+            case "polygon":
+                vm.ActiveTool = vm.Tools.First(t => t.Id == "polygon");
+                foreach (var (x, y) in new[] { (380.0, 60.0), (520.0, 90.0), (470.0, 180.0) })
+                    Click(vm, x, y);
+                vm.CanvasMode?.OnMove(new Spruce.Core.Geometry.Point(360, 150));
+                break;
+        }
+    }
+
+    private static void Drag(EditorViewModel vm, (double X, double Y) from, (double X, double Y) to)
+    {
+        vm.CanvasMode?.OnPress(new Spruce.Core.Geometry.Point(from.X, from.Y));
+        vm.CanvasMode?.OnMove(new Spruce.Core.Geometry.Point(to.X, to.Y));
+        vm.CanvasMode?.OnRelease(new Spruce.Core.Geometry.Point(to.X, to.Y));
+    }
+
+    private static void Click(EditorViewModel vm, double x, double y)
+    {
+        var p = new Spruce.Core.Geometry.Point(x, y);
+        if (vm.CanvasMode is { } mode)
+        {
+            mode.OnPress(p);
+            mode.OnRelease(p);
+        }
+        else
+        {
+            vm.ActiveTool.OnPress(vm, p);
+            vm.ActiveTool.OnRelease(vm, p);
         }
     }
 

@@ -20,6 +20,7 @@ public partial class EditorWindow : Window, IEditorView, IEditorHandle
 {
     private readonly EditorViewModel? model;
     private readonly SharedSettings? shared;
+    private TextEditOverlay? textEditor;
     private Size normalSize;
     private bool forceClose;
 
@@ -38,6 +39,9 @@ public partial class EditorWindow : Window, IEditorView, IEditorHandle
         ToolList.ItemTemplate = new FuncDataTemplate<ITool>((tool, _) => ToolIcon(tool), supportsRecycling: false);
         ToolList.AddHandler(PointerPressedEvent, OnToolPressed, RoutingStrategies.Tunnel);
         Surface.Attach(viewModel, Scroller);
+        textEditor = new TextEditOverlay(viewModel, Surface, OverlayLayer);
+        // a click anywhere outside the text editor (also on the toolbar and the property bar) finishes the text first
+        AddHandler(PointerPressedEvent, (_, e) => { if (textEditor.IsOpen && !textEditor.Contains(e.Source)) textEditor.Commit(); }, RoutingStrategies.Tunnel);
         GridToggle.IsChecked = viewModel.Grid.Visible;
         GridToggle.IsCheckedChanged += (_, _) => viewModel.Grid.Visible = GridToggle.IsChecked == true;
         viewModel.Grid.PropertyChanged += OnGridChanged;
@@ -133,6 +137,7 @@ public partial class EditorWindow : Window, IEditorView, IEditorHandle
     /// <summary>Half-typed input (hex colour, number and zoom boxes) reaches the model when its box loses the focus.</summary>
     public void FlushInput()
     {
+        textEditor?.Commit();
         if (FocusManager?.GetFocusedElement() is TextBox) Surface.Focus();
     }
 
@@ -205,6 +210,8 @@ public partial class EditorWindow : Window, IEditorView, IEditorHandle
     }
 
     public bool IsToolGestureActive => Surface.IsToolGestureActive;
+
+    public bool IsTextEditing => textEditor?.IsOpen == true;
 
     public bool SpaceHeld
     {

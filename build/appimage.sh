@@ -17,6 +17,7 @@ cp "$root/build/linux/de.mertinkat.spruce.desktop" "$appdir/"
 cp "$root/docs/preview/icon.png" "$appdir/spruce.png"
 mkdir -p "$appdir/usr/share/doc/spruce"
 cp "$root/LICENSE.txt" "$root/NOTICE.txt" "$root/THIRD-PARTY-NOTICES.txt" "$appdir/usr/share/doc/spruce/"
+cp "$root/src/Spruce.Linux/Assets/Fonts/Selawik-LICENSE.txt" "$appdir/usr/share/doc/spruce/"
 chmod -R a+rX "$appdir"
 
 mkdir -p "$root/dist"
