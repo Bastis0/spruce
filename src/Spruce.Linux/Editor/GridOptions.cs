@@ -72,7 +72,8 @@ public sealed class GridOptions : INotifyPropertyChanged
 
     /// <summary>
     /// The point a drawing aid hands to a tool: snapped to the nearest grid intersection when snapping is on and the tool
-    /// draws (the selection tool never snaps) and Alt is not held; otherwise unchanged. The one place snapping happens.
+    /// draws and Alt is not held; otherwise unchanged. The canvas feeds the selection tool unsnapped points (hit tests must
+    /// be exact); it asks here itself for the corner it moves and the edge it drags.
     /// </summary>
     public Spruce.Core.Geometry.Point PointForTool(Spruce.Core.Geometry.Point p, bool toolSnaps, KeyModifiers modifiers) =>
         Snap && toolSnaps && (modifiers & KeyModifiers.Alt) == 0 ? GridGeometry.Snap(p, Spacing) : p;

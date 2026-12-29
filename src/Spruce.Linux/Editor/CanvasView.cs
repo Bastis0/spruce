@@ -275,7 +275,7 @@ public sealed class CanvasView : Control
 
     /// <summary>
     /// The image point a tool or canvas mode receives: <see cref="ToImage"/>, then snapped to the grid when snapping is on,
-    /// the receiver draws and Alt is not held (<see cref="GridOptions.PointForTool"/>). The one place snapping happens.
+    /// the receiver draws and Alt is not held (<see cref="GridOptions.PointForTool"/>). Moving and resizing snap in SelectTool.
     /// </summary>
     private CorePoint ToToolPoint(Point view, bool receiverSnaps) =>
         vm is null ? ToImage(view) : vm.Grid.PointForTool(ToImage(view), receiverSnaps, EditorInput.Modifiers);

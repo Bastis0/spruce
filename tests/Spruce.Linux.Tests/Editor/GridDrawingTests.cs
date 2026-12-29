@@ -200,7 +200,7 @@ public sealed class GridDrawingTests : IDisposable
     }
 
     [Fact]
-    public void DieAuswahlRastetNie_AuchBeiEingeschaltetemEinrasten()
+    public void DerZeigerDerAuswahl_KommtUngerastetAn_DasWerkzeugRastetSelbst()
     {
         OnSta(() =>
         {
@@ -212,7 +212,7 @@ public sealed class GridDrawingTests : IDisposable
     }
 
     [Fact]
-    public void BeimVerschiebenMitDerAuswahl_RastetNichtsEin()
+    public void BeimVerschiebenMitDerAuswahl_RastetDieEckeEin()
     {
         OnSta(() =>
         {
@@ -225,8 +225,8 @@ public sealed class GridDrawingTests : IDisposable
             vm.ActiveTool.OnRelease(vm, Fed(113, 133));
 
             var bounds = ((RectObject)vm.Document.Objects[0]).Bounds;
-            Assert.Equal(113, bounds.X);
-            Assert.Equal(113, bounds.Y);
+            Assert.Equal(120, bounds.X); // 113 by the pointer, the next line of the grid is at 120
+            Assert.Equal(120, bounds.Y);
         });
     }
 
@@ -343,6 +343,88 @@ public sealed class GridDrawingTests : IDisposable
         ArrowObject a => (a.From, a.To),
         _ => throw new InvalidOperationException(o.GetType().Name),
     };
+
+    // ---- moving and resizing snap too (Linux; asked for on 2026-12-29) -----------------------------------
+
+    private void DragSelection(double fromX, double fromY, double toX, double toY, KeyModifiers held = KeyModifiers.None)
+    {
+        var select = vm.Tools.First(t => t.Id == EditorViewModel.SelectToolId);
+        using (EditorInput.Fake(held))
+        {
+            select.OnPress(vm, new CorePoint(fromX, fromY));
+            select.OnDrag(vm, new CorePoint(toX, toY));
+            select.OnRelease(vm, new CorePoint(toX, toY));
+        }
+    }
+
+    private T Added<T>(T obj) where T : AnnotationObject
+    {
+        vm.Mutate(d => d.Objects.Add(obj));
+        vm.Select([obj.Id]);
+        return obj;
+    }
+
+    private static Spruce.Core.Geometry.Rect Box(double x, double y, double w, double h) => new(x, y, w, h);
+
+    [Fact]
+    public void Verschieben_SetztDieEckeAufsRaster_DieGroesseBleibt()
+    {
+        vm.Grid.Snap = true;
+        var rect = Added(new RectObject { Id = "r", Bounds = Box(103, 107, 90, 50) });
+
+        DragSelection(125, 107, 162, 130);
+
+        Assert.Equal(Box(140, 140, 90, 50), rect.Bounds); // 140/130 would be where the pointer alone takes it
+    }
+
+    [Theory]
+    [InlineData(false, KeyModifiers.None)]
+    [InlineData(true, KeyModifiers.Alt)]
+    public void Verschieben_OhneRasten_FolgtDerMausGenau(bool snap, KeyModifiers held)
+    {
+        vm.Grid.Snap = snap;
+        var rect = Added(new RectObject { Id = "r", Bounds = Box(103, 107, 90, 50) });
+
+        DragSelection(125, 107, 162, 130, held);
+
+        Assert.Equal(Box(140, 130, 90, 50), rect.Bounds);
+    }
+
+    [Fact]
+    public void Verschieben_MehrererObjekte_BehaeltDieAbstaende()
+    {
+        vm.Grid.Snap = true;
+        var rect = Added(new RectObject { Id = "r", Bounds = Box(103, 107, 90, 50) });
+        var other = Added(new RectObject { Id = "s", Bounds = Box(311, 213, 40, 40) });
+        vm.Select(["r", "s"]);
+
+        DragSelection(125, 107, 162, 130);
+
+        Assert.Equal(Box(140, 140, 90, 50), rect.Bounds);
+        Assert.Equal(Box(348, 246, 40, 40), other.Bounds);
+    }
+
+    [Fact]
+    public void Verschieben_EinerSchrittnummer_SetztDieMitteAufsRaster()
+    {
+        vm.Grid.Snap = true;
+        var step = Added(new StepObject { Id = "n", At = new CorePoint(103, 107), Size = 32 });
+
+        DragSelection(103, 107, 151, 138);
+
+        Assert.Equal(new CorePoint(160, 140), step.At);
+    }
+
+    [Fact]
+    public void GroesseAendern_SetztDieGezogeneEckeAufsRaster()
+    {
+        vm.Grid.Snap = true;
+        var rect = Added(new RectObject { Id = "r", Bounds = Box(100, 100, 90, 50) });
+
+        DragSelection(190, 150, 233, 188); // the lower right corner
+
+        Assert.Equal(Box(100, 100, 140, 80), rect.Bounds);
+    }
 }
 
 public sealed class GridOptionsTests

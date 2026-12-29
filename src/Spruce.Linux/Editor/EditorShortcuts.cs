@@ -30,8 +30,9 @@ public enum EditorCommand
 
 /// <summary>
 /// The editor's key combinations with modifiers (and F12), in one table so a test can check them against Spruce's own
-/// global hotkeys: a global hotkey always wins, so an editor shortcut equal to one of them would never arrive (that is why
-/// "Speichern unter" is F12 and not Ctrl+Shift+S, the fallback of the quick capture). Modifiers must match exactly.
+/// global hotkeys: a global hotkey always wins, so an editor shortcut equal to one of them would never arrive.
+/// "Speichern unter" is F12 as on Windows, and here also Ctrl+Shift+S: F12 often belongs to a drop-down terminal, and
+/// Spruce's global keys use Print on Linux. Modifiers must match exactly.
 /// Plain letters, Delete, the arrow keys, Esc and Space are handled directly by <see cref="EditorWindow"/>.
 /// </summary>
 public static class EditorShortcuts
@@ -41,6 +42,7 @@ public static class EditorShortcuts
         (KeyModifiers.Control, Key.Enter, EditorCommand.Commit),
         (KeyModifiers.Control, Key.S, EditorCommand.Save),
         (KeyModifiers.None, Key.F12, EditorCommand.SaveAs),
+        (KeyModifiers.Control | KeyModifiers.Shift, Key.S, EditorCommand.SaveAs),
         (KeyModifiers.Control, Key.Z, EditorCommand.Undo),
         (KeyModifiers.Control | KeyModifiers.Shift, Key.Z, EditorCommand.Redo),
         (KeyModifiers.Control, Key.Y, EditorCommand.Redo),

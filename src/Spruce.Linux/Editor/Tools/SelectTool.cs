@@ -18,11 +18,12 @@ public sealed class SelectTool() : ToolBase(EditorViewModel.SelectToolId, "Auswa
 
     private Mode mode;
     private Point start;
-    private Point last;
     private bool dragging;
     private AnnotationObject? target;
     private Handle handle;
     private HashSet<string> bandBase = [];
+    private Point moveOrigin;
+    private double movedX, movedY;
     private long lastPressTick;
     private string? lastPressId;
     private Point lastPressPoint;
@@ -35,7 +36,7 @@ public sealed class SelectTool() : ToolBase(EditorViewModel.SelectToolId, "Auswa
     {
         mode = Mode.None;
         dragging = false;
-        start = last = p;
+        start = p;
         var additive = (EditorInput.Modifiers & (KeyModifiers.Shift | KeyModifiers.Control)) != 0;
 
         if (vm.SelectedObjects is [var single])
@@ -93,10 +94,13 @@ public sealed class SelectTool() : ToolBase(EditorViewModel.SelectToolId, "Auswa
                     if (DragGeometry.Distance(p, start) * vm.ViewScale < DragStartPixels) return;
                     dragging = true;
                 }
-                var dx = p.X - last.X;
-                var dy = p.Y - last.Y;
+                // where the selection's corner should be: as far from its start as the pointer is, on the grid if snapping
+                var wanted = vm.Grid.PointForTool(new Point(moveOrigin.X + p.X - start.X, moveOrigin.Y + p.Y - start.Y), true, EditorInput.Modifiers);
+                var dx = wanted.X - moveOrigin.X - movedX;
+                var dy = wanted.Y - moveOrigin.Y - movedY;
                 if (dx == 0 && dy == 0) return;
-                last = p;
+                movedX += dx;
+                movedY += dy;
                 vm.Mutate(d =>
                 {
                     var ids = vm.SelectedIds.ToHashSet();
@@ -107,14 +111,16 @@ public sealed class SelectTool() : ToolBase(EditorViewModel.SelectToolId, "Auswa
             case Mode.Resize when target is not null:
                 vm.Mutate(_ =>
                 {
-                    ObjectResize.Apply(target, handle, p);
+                    // the dragged edge lands on the grid; turning, a turned object and a step's size do not
+                    var snaps = handle != Handle.Rotate && target is not StepObject && HitTesting.RotationOf(target) == 0;
+                    ObjectResize.Apply(target, handle, vm.Grid.PointForTool(p, snaps, EditorInput.Modifiers));
                     if (handle == Handle.Rotate && (EditorInput.Modifiers & KeyModifiers.Shift) != 0)
                         target.RotationDegrees = Math.Round(target.RotationDegrees / RotateSnapDegrees) * RotateSnapDegrees;
                 });
                 break;
 
             case Mode.ResizeSource when target is MagnifierObject m:
-                vm.Mutate(_ => ObjectResize.ApplySource(m, handle, p));
+                vm.Mutate(_ => ObjectResize.ApplySource(m, handle, vm.Grid.PointForTool(p, true, EditorInput.Modifiers)));
                 break;
 
             case Mode.Band:
@@ -153,9 +159,22 @@ public sealed class SelectTool() : ToolBase(EditorViewModel.SelectToolId, "Auswa
         mode = newMode;
         target = obj;
         handle = grip;
+        if (newMode == Mode.Move) (moveOrigin, movedX, movedY) = (CornerOf(vm.SelectedObjects), 0, 0);
         vm.BeginGesture();
     }
 
+
+    /// <summary>
+    /// The point of a selection that snaps to the grid: the upper left corner of the objects' frames (without stroke width
+    /// or arrow heads); a step number counts with its centre, where it was placed.
+    /// </summary>
+    private static Point CornerOf(IEnumerable<AnnotationObject> objects)
+    {
+        var corners = objects.Select(o => o is StepObject s ? s.At : TopLeft(HitTesting.FrameOf(o))).ToList();
+        return corners.Count == 0 ? default : new Point(corners.Min(c => c.X), corners.Min(c => c.Y));
+
+        static Point TopLeft(Rect frame) => new(frame.X, frame.Y);
+    }
 
     private static bool Intersects(Rect a, Rect b) =>
         a.X <= b.X + b.W && b.X <= a.X + a.W && a.Y <= b.Y + b.H && b.Y <= a.Y + a.H;

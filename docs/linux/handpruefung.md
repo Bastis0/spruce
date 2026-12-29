@@ -28,11 +28,16 @@ eingerichtet waren: erst dabei kommt `Strg+Druck` dazu).
       in der Zwischenablage, ein Hinweis nennt ihn.
 
 ## Große Aufnahme und Aufklapper
-- [ ] Ganzen Schreibtisch (alle Monitore) aufnehmen, im Editor ein Objekt ziehen: es folgt flüssig; nach dem
+- [x] Ganzen Schreibtisch (alle Monitore) aufnehmen, im Editor ein Objekt ziehen: es folgt flüssig; nach dem
       Loslassen darf das Bild kurz brauchen.
-- [ ] Liste oder Aufklapper öffnen, `Esc`: nur er schließt, der Editor bleibt. Pfeiltasten verschieben dabei nichts.
-- [ ] „Speichern unter“ (Menü „Bild“) mit einem Namen ohne Endung, den es schon als `.png` gibt: nichts wird
+- [x] Liste oder Aufklapper öffnen, `Esc`: nur er schließt, der Editor bleibt. Pfeiltasten verschieben dabei nichts.
+- [x] „Speichern unter“ (Menü „Bild“) mit einem Namen ohne Endung, den es schon als `.png` gibt: nichts wird
       überschrieben.
+      Den Punkt besser mit dem Punkt Speichern zusammen fassen. Im Standard Speichern mit Pulldown Menü, so das man bei Speichern noch Speichern unter auswählen kann
+      
+## Nachbesserungen
+- [ ] `Strg+Umschalt+S` öffnet „Speichern unter“.
+- [ ] Mit „Am Raster einrasten“: verschieben und an einer Ecke ziehen rastet ein; `Alt` setzt aus.
 
 ## Ergebnis
 - [x] „✓ Übernehmen“ (`Strg+Eingabe`), dann `Strg+V` in Writer: das fertige Bild mit allen Beschriftungen.
