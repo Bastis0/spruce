@@ -60,7 +60,8 @@ registriert wirklich kurz Hotkeys.
 8. **UI-Texte Deutsch, Bezeichner Englisch.** Kommentare im Code Englisch (wie bestehend).
 9. **Warnungsfreier Build.** Keine veralteten SkiaSharp-Aufrufe (`SKSamplingOptions` statt `SKFilterQuality`;
    `DrawText` mit `SKTextAlign`), keine neuen NuGet-Pakete ohne Absprache.
-10. **Format-Regel:** Schritt-Nummern werden **nie gespeichert** (abgeleitet aus der Reihenfolge); neue optionale
+10. **Format-Regel:** Schritt-Nummern werden **nie gespeichert** (abgeleitet aus der Reihenfolge; gespeichert werden nur der
+    Startwert `numberingStart` und bewusste Sprünge `continueAt`, [`ARCHITECTURE.md` 5.6](ARCHITECTURE.md#56-nummern-werden-abgeleitet-nie-gespeichert)); neue optionale
     JSON-Felder brauchen keine neue Formatnummer; geänderte Bedeutung schon ([`ARCHITECTURE.md` 5.5](ARCHITECTURE.md#55-die-formatnummer)).
 11. **Koordinaten:** Annotationen liegen im Raum des *zugeschnittenen* Bildes in Bildpixeln; Bildschirm-
     koordinaten existieren nur in `Spruce.App/Capture/`. Keine Skalierungsfaktoren auf Annotationen ([Kapitel 6](ARCHITECTURE.md#6-koordinatenräume)).

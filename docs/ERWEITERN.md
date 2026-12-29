@@ -159,8 +159,8 @@ CrossObject cross => cross.Bounds,
 Objekte mit anderer Form (zwei Endpunkte wie `ArrowObject`, Punktliste wie `FreehandObject`, Zeiger wie
 `CalloutObject`) brauchen eigene Zweige in `Hits`, `HandlesOf`, `FrameOf` und ggf. `BoundsOf`; nimm das
 ähnlichste bestehende Objekt als Vorlage. Typen, die sich **nicht** drehen (Unkenntlich, Störer, Lupe, Schritt),
-bleiben aus `CanRotate` heraus. Typen, die nur verschoben, nicht in der Größe geändert werden (Schritt,
-Freihand), stehen in `ObjectEditabilityTests` in der Liste `MoveOnly` — ein neuer Typ ohne Größengriffe muss dort
+bleiben aus `CanRotate` heraus. Typen, die nur verschoben, nicht in der Größe geändert werden
+(Freihand), stehen in `ObjectEditabilityTests` in der Liste `MoveOnly` — ein neuer Typ ohne Größengriffe muss dort
 eingetragen werden.
 
 **Schritt 5 — Größenänderung (`ObjectResize.Apply`).** Ein `case`; ohne ihn lassen sich die Griffe zwar greifen,

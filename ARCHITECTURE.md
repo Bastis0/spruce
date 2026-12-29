@@ -189,7 +189,7 @@ aktiver Arbeitsbereich), `SingleInstance.cs` (eine Instanz pro EXE-Ordner), `App
 | `build/publish.ps1` | erzeugt `publish/Spruce.exe` und das Download-Paket `dist/Spruce_v.<Version>.zip` |
 | `docs/superpowers/specs/2026-11-13-spruce-design.md` | Design-Dokument (Absicht, Ziele; Autorität für das *Warum*) |
 | `docs/preview/*.png` | Vorschaubilder der Oberflächen (aus den `--debug-render-*`-Schaltern), des Hinweises (`hinweis.png`) und des Symbols (`icon.png`) |
-| `Website/` | öffentliche Produktseite: `index.html` (Kurzbeschreibung), `anleitung.html` (Funktionsanleitung), `stil.css`, `icon.png`/`favicon.ico` (aus `src/Spruce.App/Assets/spruce.ico`), `screenshots/*.png` (aus den `--debug-render-*`-Schaltern). Reine statische Dateien, ohne Abhängigkeiten aus dem Netz — Ordner auf einen Webserver kopieren, fertig. |
+| `Website/` | öffentliche Produktseite: `index.html` (Kurzbeschreibung), `anleitung.html` (Anwenderhandbuch), `stil.css`, `handbuch-druck.css` (Druck- und PDF-Gestaltung des Handbuchs), `icon.png`/`favicon.ico` (aus `src/Spruce.App/Assets/spruce.ico`), `screenshots/*.png` (aus den `--debug-render-*`-Schaltern). Reine statische Dateien, ohne Abhängigkeiten aus dem Netz — Ordner auf einen Webserver kopieren, fertig. |
 | `.claude/launch.json` | Startbefehl `website` für die Vorschau der Seite (`python -m http.server 8777 --directory Website`) |
 | `publish/`, `dist/`, `SpruceData/`, `bin/`, `obj/`, `.superpowers/` | von Git ignoriert |
 
@@ -686,7 +686,7 @@ Welche davon ein Typ **wirklich** nutzt, steht als `[Capabilities(...)]` an der 
 | `rect` | `RectObject` | `bounds`, `fill` (`#RRGGBB` oder `null`), `cornerRadius` | `fill: null` = nur Rahmen |
 | `ellipse` | `EllipseObject` | `bounds`, `fill` (oder `null`) | |
 | `freehand` | `FreehandObject` | `points` (Liste von Punkten), `closed` | `closed: true` setzt das Polygon-Werkzeug (gerade Kanten, Schlusskante vom letzten zum ersten Punkt, nur Umriss – keine Füllung); das Freihand-Werkzeug lässt es `false` |
-| `step` | `StepObject` | `at` (Mittelpunkt), `size`, `fill`, `textColor` | **keine Nummer gespeichert** (5.6) |
+| `step` | `StepObject` | `at` (Mittelpunkt), `size` (Durchmesser, im Editor 16–96), `fill`, `textColor`, `continueAt` (nur wenn gesetzt) | **keine Nummer gespeichert** (5.6) |
 | `text` | `TextObject` | `bounds`, `text`, `fontFamily`, `fontSize`, `background`, `borderColor` | `background`/`borderColor` dürfen `null` sein; `borderColor` setzt der Regler „Rahmen" der Eigenschaften-Leiste („kein" = `null`) |
 | `callout` | `CalloutObject` | `bounds`, `text`, `tail` (Zeigerspitze), `fontSize`, `fill` | Sprechblase hat immer eine Füllung |
 | `highlight` | `HighlightObject` | `bounds` | Vorgabe `opacity` 0,4 (halbtransparenter Marker) |
@@ -712,7 +712,13 @@ Die angezeigte Schritt-Nummer ergibt sich aus der Position des `step`-Objekts un
 in `objects` plus `numberingStart` (`StepNumbering.Assign`, Ergebnis in `RenderContext.StepNumbers`).
 Folge: Löscht man Schritt 2 von 5, rücken 3–5 nach; ein eingefügter Schritt nimmt die Position seines
 Platzes ein; die Reihenfolge lässt sich ändern, ohne Zahlen zu korrigieren. Die Reihenfolge ändern „Schritt früher/später" (`StepOrder.Move`) und das Feld „Nummer" (`StepOrder.MoveToNumber`): Schritte tauschen
-nur untereinander die Plätze, alle anderen Objekte bleiben, wo sie in der Liste stehen. **Es gibt kein Feld `number`;**
+nur untereinander die Plätze, alle anderen Objekte bleiben, wo sie in der Liste stehen.
+
+**Sprünge (`continueAt`, Feld „Weiter mit"):** Trägt ein Schritt `continueAt: 5`, zählt die Folge ab ihm mit 5 weiter
+(1, 2, 3, **5**, 6 …), etwa weil die 4 schon in einem anderen Bild steckt. Der Sprung gehört zur **Stelle in der Folge**, nicht zum
+Schritt: Umsortieren und Ebenenwechsel lassen ihn dort (`StepOrder.KeepJumps`), beim Löschen übernimmt ihn der nächste Schritt
+(`StepOrder.Remove`), eine Kopie (`Strg+D`) bekommt ihn nicht. Doppelte Nummern sind damit möglich und erlaubt. Eine ältere
+Spruce-Fassung ignoriert das Feld, zeigt also durchgehende Nummern, und verliert es beim Speichern. **Es gibt kein Feld `number`;**
 ein solches in einer Datei wird ignoriert. Objekt-`id`s müssen eindeutig bleiben (Schritte mit gleicher `id`
 würden sich in der Abbildung überschreiben).
 
@@ -931,6 +937,11 @@ gültige hält. Die Gliederung: [Plattform](#plattform-und-auslieferung) · [Dat
 - **R18 · Klick auf einen vorhandenen Schritt wählt/verschiebt ihn**, statt einen neuen zu setzen. *Grund:* beim Zugreifen nach einer
   vorhandenen Nummer soll nicht ungewollt eine neue entstehen (der Bauleiter übernahm diese Lesart des Implementierers). *Kostet:* auf eine vorhandene Nummer lässt sich keine zweite setzen
   (daneben klicken und verschieben, oder `Strg+D`).
+- **Größe eines Schritts: vier Eckgriffe oder Regler „Größe"** (`StepObject.MinSize`–`MaxSize`). Der Mittelpunkt bleibt beim Ziehen
+  stehen, damit die Nummer weiter auf ihre Stelle zeigt. Mit aktivem Schritt-Werkzeug übernimmt der nächste Schritt die gezogene
+  Größe (wie beim Regler), mit dem Auswahl-Werkzeug nicht. *Kostet:* nahe an den Griffen des gewählten Schritts lässt sich kein
+  neuer setzen. Die Reichweite der Griffe ist auf einen Anteil der Größe begrenzt (`HitTesting.HandleAt`), sonst ließe sich ein
+  kleiner Schritt in verkleinerter Ansicht nicht mehr verschieben.
 - **R22 · Polygon ist ein geschlossenes `FreehandObject`, ohne Füllung.** *Entschieden:* das Polygon-Werkzeug (`P`) erzeugt
   `FreehandObject` mit `closed: true`; der Maler zeichnet gerade Kanten und die Schlusskante, nur Umriss. *Grund:* kein neuer
   Typ, kein Format-, Maler-, Treffertest-Eingriff, alte Dateien laden unverändert. *Kostet:* **keine gefüllten Polygone**;
@@ -1126,7 +1137,7 @@ beenden den Prozess selbst und verwenden nie `SpruceData/` des Nutzers. Aufruf m
 |---|---|
 | `--debug-render-editor <aus.png> [Skalierung]` | Editor mit je einem Objekt jedes Typs (und einem Polygon), Pfeil-Werkzeug aktiv, 1100×720. Optional ein Monitor-Maßstab zum Emulieren, z. B. `1.5` (150 %): prüft „100 % = ein Gerätepixel" |
 | `--debug-render-editor-effects <aus.png>` | wie oben, Effekte-Seitenleiste offen (Schatten-Rahmen, Ecken, Rand, Wasserzeichen) |
-| `--debug-render-editor-step <aus.png>` | wie oben, Schritt 2 gewählt: die Eigenschaften-Leiste zeigt das Feld „Nummer" |
+| `--debug-render-editor-step <aus.png>` | wie oben, dritter Schritt gewählt (vergrößert, zählt mit 5 weiter): Eckgriffe, Felder „Nummer" und „Weiter mit" |
 | `--debug-render-editor-text <aus.png>` | wie oben, ein Text gewählt: die Leiste zeigt „Farbe · Füllung · Rahmen · Schrift …" |
 | `--debug-render-editor-grid <aus.png> [Breite]` | wie oben mit Raster (Abstand 20, Sichtbarkeit 30 %) und einem waagerechten Pfeil; optionale Fensterbreite (z. B. `940` = Mindestbreite, prüft die Werkzeugleiste). Schreibt zusätzlich `<aus>-popup.png` (das Klappfeld des Raster-Knopfs) |
 | `--debug-render-toast <aus.png>` | der kleine Hinweis über einer nachgestellten Taskleiste |
@@ -1318,7 +1329,7 @@ Programm gehalten wird. Schritt 4 zeigt, was bei dir gilt; in diesem Rundgang he
 | 17 | Pfeil, Linie, Rechteck, Ellipse, Freihand je einmal ziehen (`Umschalt` beim Pfeil rastet auf 15°, `Strg` legt ihn waagerecht/senkrecht, beim Rechteck/Ellipse = quadratisch). `Esc` mitten im Ziehen. | Objekte entstehen live, werden ausgewählt; `Esc` bricht ohne Rückgängig-Stufe ab. | Nichts entsteht: `DragTool`-Ziehschwelle; unsichtbares Objekt: `IsDegenerate`. |
 | 18 | **Polygon** (`P`): Klick = Ecke, Maus bewegen, Doppelklick / `Eingabe` / Klick auf die erste Ecke schließt; `Rücktaste` nimmt die letzte Ecke zurück; `Esc` verwirft. Dann `Eingabe` mit nur 2 Ecken. | Ein Vorschau-Segment folgt der Maus (`Umschalt` rastet auf 15°); das Polygon hat scharfe Ecken und **keine Füllung**. Mit 2 Ecken: Meldung „Ein Polygon braucht mindestens drei Ecken …", das Polygon bleibt stehen. Mit mindestens drei Ecken in Arbeit schließt `Strg+S` das Polygon zuerst. | Doppelklick auf die erste Ecke startet ein neues Polygon: `PolygonTool`. Umschalt-Rasten fehlt: von Hand zu prüfen (nicht testbar). |
 | 18a | **Raster:** Knopf „Raster" (oder `Strg+R`) in der oberen Leiste → Raster erscheint; ▾ daneben: **Abstand** und **Sichtbarkeit** ändern, „Am Raster einrasten" an; dann mit **Linie/Pfeil** ziehen, einmal mit gehaltener `Strg` (exakt waagerecht/senkrecht, auch vor `Umschalt`), einmal mit gehaltener `Alt` (rastet dann nicht ein), und beim Polygon mit `Strg` die nächste Kante; Einrasten wieder aus, mit der **Auswahl** ein Objekt verschieben; Zoom ändern; Bild speichern und in Word einfügen; Editor schließen und neu öffnen. | Das Raster bleibt am Bild haften (Zoom/Scrollen), die Linien sind scharf, dünn und zurückhaltend; mit Einrasten beginnen und enden Linien/Polygon-Ecken auf Rasterpunkten (ein Rückgängig-Schritt), die Auswahl rastet nie; bei sehr kleinem Zoom verschwindet das Raster; **das Raster steht nie im gespeicherten/kopierten Bild**; Einstellungen gelten in allen offenen Editor-Fenstern und bleiben nach dem Neustart. | Raster im PNG: Verstoß (nur `CanvasView.DrawGrid` darf zeichnen). Linien unscharf: `GridGeometry.CrispLine`/Zoom bei 150 %. `Alt` öffnet ein Menü: `EditorWindow.OnPreviewKeyUp`. Einstellung geht verloren: `GridOptions.Flush` (nicht von Hand prüfbar: Maus-Modifikatoren, nur dies hier). |
-| 19 | **Schritt** (`N`) dreimal setzen; Schritt 2 löschen; im Feld „Beginnen bei" 5 eintragen; einen Schritt wählen, im Feld „Nummer" eine andere Zahl eintippen; Rechtsklick → „Schritt früher/später" bzw. `Strg+Alt+↑/↓`. | Die Zahlen laufen fortlaufend; nach dem Löschen rücken die späteren nach; „Beginnen bei" verschiebt alle; „Nummer" bzw. früher/später verschiebt den Schritt in der Folge (**eine** Rückgängig-Stufe). | Lücken/falsche Zahlen: `StepNumbering`/`StepOrder`. Tastenkürzel ohne Wirkung (AltGr): Grafiktreiber nutzt `Strg+Alt+Pfeil` (11.3). |
+| 19 | **Schritt** (`N`) dreimal setzen; Schritt 2 löschen; im Feld „Beginnen bei" 5 eintragen; einen Schritt wählen, im Feld „Nummer" eine andere Zahl eintippen; Rechtsklick → „Schritt früher/später" bzw. `Strg+Alt+↑/↓`. Den vierten Schritt wählen, bei „Weiter mit" 5 eintragen, noch einen setzen; das Feld wieder leeren. Einen gewählten Schritt an einem Eckgriff größer ziehen, danach daneben den nächsten setzen; `Esc` während des Ziehens. | Die Zahlen laufen fortlaufend; nach dem Löschen rücken die späteren nach; „Beginnen bei" verschiebt alle; „Nummer" bzw. früher/später verschiebt den Schritt in der Folge (**eine** Rückgängig-Stufe). „Weiter mit" 5 ergibt 1, 2, 3, 5, 6; leer zählt wieder durchgehend. Beim Ziehen am Griff bleibt der Mittelpunkt stehen, der Regler „Größe" läuft mit, der nächste Schritt bekommt dieselbe Größe; `Esc` stellt die alte her. | Lücken/falsche Zahlen: `StepNumbering`/`StepOrder`. Tastenkürzel ohne Wirkung (AltGr): Grafiktreiber nutzt `Strg+Alt+Pfeil` (11.3). |
 | 20 | **Text** (`T`) und **Sprechblase** (`B`) setzen: tippen, `Eingabe` = neue Zeile, `Strg+Eingabe` oder Klick daneben = fertig, `Esc` = abbrechen. Beim Text die Farbe „Rahmen" wählen (auch „kein"). | Eingabe direkt im Bild; Rahmen und Hintergrund folgen der Wahl. | Eingabefeld springt/verrutscht: `TextEditOverlay` (bei 150 %: `ViewScale`). |
 | 21 | **Hervorhebung** (`H`), **Unkenntlich** (`U`, verpixeln und weichzeichnen), **Störer** (`S`), **Lupe** (`M`). | Marker gelb und halbtransparent; Unkenntlich verändert nur den Bereich; der Störer deckt **vollständig** ab; bei der Lupe lassen sich Quell- und Zielrahmen verschieben. | Störer durchscheinend: Sicherheitsmangel (Kapitel 8). |
 | 22 | Auswahl (`V`): Griffe, Drehgriff, mehrere Objekte wählen, Ebenen (`Strg+Bild↑/↓`; mit `Umschalt` ganz nach vorn/hinten), `Strg+Z` / `Strg+Y`, Kontextmenü, Zoom (`Strg+Mausrad`, `Strg+0` einpassen, **`Strg+1` = 100 %**), Verschieben mit `Leertaste` oder Mittelmaustaste. | **Bei 100 % ist jedes Bildpixel genau ein Bildschirmpixel** (auf dem 150 %-Monitor **nicht** vergrößert, scharf). Zieht man das Fenster auf einen Monitor mit anderer Skalierung, passt sich die Ansicht an. Treffer und Griffe sind überall gleich leicht zu greifen. | Bild bei 100 % vergrößert: `CanvasView.ApplyDpi`/`ViewScale`. Griffe schwer zu treffen: Toleranzen (`HandleTolerance`). |

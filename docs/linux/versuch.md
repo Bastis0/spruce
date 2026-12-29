@@ -11,7 +11,7 @@ System: CachyOS, KDE Plasma, Wayland; beim Versuch nur eDP-1 angeschlossen (3000
 | Kern und Tests unter Linux | 623 von 637 grün. 14 erwartete Fehlschläge: Windows-Pfade (5), Dateisperren (5), erlaubte Namenszeichen (4) |
 | Avalonia 12.2.2 mit SkiaSharp 4.156.0 | zeichnet (Bildschirm-unabhängig und im AppImage) |
 | Aufnahme über das Portal (`interactive=false`) | 3000×1877 in etwa 0,4 s, auch aus dem AppImage und ohne App-Kennung |
-| Überlagerung (XWayland) | 1875×1173 logisch, Faktor 1,6 |
+| Überlagerung | XWayland meldet Skalierung 1 (vermutlich unscharf). Mit `UseWayland()` (`SPRUCE_WAYLAND=1`) Skalierung 1,6 |
 | Ziehen, Zuschnitt, Zwischenablage, Infobereich, zweiter Start | **noch nicht geprüft** (Handprüfung) |
 | Globale Taste (Portal `GlobalShortcuts`) | Ohne App-Kennung landet sie unter dem startenden Terminal. Mit `.desktop`-Datei richtige Zuordnung; **eine wirksame Taste ist noch nicht nachgewiesen** |
 | Mehrere Monitore | **noch nicht geprüft** |
@@ -22,3 +22,8 @@ System: CachyOS, KDE Plasma, Wayland; beim Versuch nur eDP-1 angeschlossen (3000
 - `SpruceData` liegt neben der AppImage-Datei (`$APPIMAGE`).
 - Die Portal-Aufnahme legt eine Datei in `~/Bilder` ab; Spruce muss sie nach dem Lesen löschen.
 - `WorkspaceRegistry.NameProblem` braucht eine feste Liste der unter Windows verbotenen Zeichen.
+
+## Frühere KWin-Messung (01.12.2026, aus `spruce-rs`, drei Monitore 2560×1440 @1, 3440×1440 @1, eDP @1,6)
+- `CaptureWorkspace(native-resolution)` liefert ein Bild in der höchsten Skalierung aller Monitore (12600×2512);
+  Monitore mit Skalierung 1 werden hochgerechnet. Ob das Portal sich genauso verhält, ist zu prüfen.
+- `CaptureScreen` je Monitor wäre der KWin-Weg zu echten Pixeln; ein KWin-Skript liefert Fensterrahmen in rund 2 ms.
