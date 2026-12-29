@@ -9,9 +9,12 @@ public sealed class GlobalHotkeys(string applicationsDir, Action<CaptureSource, 
 {
     private const string Delayed = "delayed";
 
+    /// <summary>An XKB key name, as the portal expects it. The same default as on Windows.</summary>
+    internal const string CaptureTrigger = "Print";
+
     private static readonly (string Id, string Description, string? Trigger)[] Shortcuts =
     [
-        ("capture", "Spruce: Bereich aufnehmen", "CTRL+SHIFT+s"),
+        ("capture", "Spruce: Bereich aufnehmen", CaptureTrigger),
         ("fullscreen", "Spruce: Ganzer Bildschirm", null),
         ("lastregion", "Spruce: Letzter Bereich", null),
         (Delayed, "Spruce: Verzögerte Aufnahme", null),

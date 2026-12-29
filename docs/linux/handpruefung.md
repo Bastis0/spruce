@@ -17,7 +17,7 @@ Fehler stehen in `SpruceData/spruce.log` neben dem AppImage.
 
 ## Globale Tasten
 - [x] „Globale Tasten einrichten“: Rückfragen des Systems nur jetzt; Hinweis „Globale Tasten eingerichtet“.
-- [x] `Strg+Umschalt+S`: Überlagerung, ziehen, `Strg+V` in Writer. `Esc` wirkt sofort.
+- [ ] `Druck`: Überlagerung, ziehen, `Strg+V` in Writer. `Esc` wirkt sofort.
 - [x] Beenden, neu starten: **keine** Rückfrage, die Taste wirkt weiter.
 - [x] AppImage in einen anderen Ordner verschieben, starten, Taste prüfen.
 - [x] „Globale Tasten entfernen“: Taste wirkt nicht mehr, Hinweis „Globale Tasten entfernt“. Danach öffnet sich das Menü beim ersten Rechtsklick.

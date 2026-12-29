@@ -96,6 +96,7 @@ nirgendwo anders hin, sondern meldet es per Hinweis und auf der Fehlerausgabe.
 | Mauszeiger mit aufnehmen | entfällt (das Screenshot-Portal hat dafür keine Option) |
 | Pfeiltasten in der Aufnahme | bewegen ein gezeichnetes Fadenkreuz, nicht den echten Zeiger |
 | Tasten frei belegen | Spruce schlägt vor, das System entscheidet |
+| Vorgabe `Druck` für die Aufnahme | dieselbe Vorgabe als Vorschlag beim Einrichten; hält schon ein anderes Programm die Taste, entscheidet der Benutzer im Fenster des Systems |
 | Druck-Taste freigeben (Option) | entfällt; Umlegen in den Systemeinstellungen |
 | Arbeitsbereich öffnet in der Ecke | normales Fenster |
 

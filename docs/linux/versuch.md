@@ -90,3 +90,9 @@ deshalb läuft der X11-Helfer dauerhaft mit (Befehle über Standardeingabe). Ers
 - Danach im System gesehen: Desktop-Datei neu geschrieben (14:10), bei KDE ist `capture` angelegt, aber **ohne aktive
   Taste** (Vorschlag `Strg+Umschalt+S` nur als Vorgabe). Offen: ob das nach „Entfernen“ und erneutem „Einrichten“
   passiert.
+
+### Nachbesserungen nach Bastians Test (29.12.2026)
+- KDE speichert eine Taste nur, wenn sein Fenster sie beim Bestätigen enthält; ohne Taste meldet Spruce jetzt keinen Erfolg.
+- Das Menü am Symbol öffnete sich nach Änderungen erst beim zweiten Versuch: Es wird nach dem Start nicht mehr geändert.
+  Danach laut Bastian alles wie gewünscht, `Strg+Umschalt+S` wirkte.
+- Auf Bastians Wunsch ist der Vorschlag jetzt `Druck` (bei ihm von keinem Programm belegt).

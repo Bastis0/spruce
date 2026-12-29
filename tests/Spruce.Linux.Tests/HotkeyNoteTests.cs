@@ -11,3 +11,13 @@ public class HotkeyNoteTests
     public void Hinweis_SagtWasWirklichGilt(string? trigger, string text, bool isError) =>
         Assert.Equal((text, isError), GlobalHotkeys.SetUpNote(trigger));
 }
+
+public class HotkeyProposalTests
+{
+    [Fact]
+    public void AlsErstes_WirdDieDruckTasteVorgeschlagen_WieUnterWindows()
+    {
+        Assert.Equal(0x2Cu, new Spruce.Core.Settings.AppSettings().CaptureQuick.VirtualKey); // Print Screen there
+        Assert.Equal("Print", GlobalHotkeys.CaptureTrigger);
+    }
+}
