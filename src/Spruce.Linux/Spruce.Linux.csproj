@@ -26,6 +26,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <AvaloniaResource Include="..\Spruce.App\Assets\spruce.ico" Link="Assets\spruce.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Spruce.Core\Spruce.Core.csproj" />
   </ItemGroup>
 

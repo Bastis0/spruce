@@ -53,6 +53,53 @@ public sealed class Portal : IDisposable
         return null;
     }
 
+    /// <summary>Opens a shortcut session and binds. The session lives as long as this connection.</summary>
+    public async Task<bool> BindShortcutsAsync(
+        IReadOnlyList<(string Id, string Description, string? Trigger)> shortcuts, Action<string> activated)
+    {
+        const string iface = "org.freedesktop.portal.GlobalShortcuts";
+        var (code, results) = await RequestAsync(iface, "CreateSession", "a{sv}", token => (ref MessageWriter w) =>
+            w.WriteDictionary(new Dictionary<string, VariantValue>
+            {
+                ["handle_token"] = VariantValue.String(token),
+                ["session_handle_token"] = VariantValue.String(token + "session"),
+            }), TimeSpan.FromSeconds(30));
+        if (code != 0) return false;
+        var session = results["session_handle"].GetString();
+
+        await connection.AddMatchAsync(
+            new MatchRule { Type = MessageType.Signal, Sender = Bus, Interface = iface, Member = "Activated", Path = Root },
+            static (Message message, object? _) =>
+            {
+                var reader = message.GetBodyReader();
+                return (reader.ReadObjectPath().ToString(), reader.ReadString());
+            },
+            (Notification<(string Session, string Id)> note) =>
+            {
+                if (note.HasValue && note.Value.Session == session) activated(note.Value.Id);
+            },
+            emitOnCapturedContext: false,
+            ObserverFlags.None);
+
+        (code, _) = await RequestAsync(iface, "BindShortcuts", "oa(sa{sv})sa{sv}", token => (ref MessageWriter w) =>
+        {
+            w.WriteObjectPath(session);
+            var array = w.WriteArrayStart(DBusType.Struct);
+            foreach (var (id, description, trigger) in shortcuts)
+            {
+                var values = new Dictionary<string, VariantValue> { ["description"] = VariantValue.String(description) };
+                if (trigger is not null) values["preferred_trigger"] = VariantValue.String(trigger);
+                w.WriteStructureStart();
+                w.WriteString(id);
+                w.WriteDictionary(values);
+            }
+            w.WriteArrayEnd(array);
+            w.WriteString("");
+            w.WriteDictionary(new Dictionary<string, VariantValue> { ["handle_token"] = VariantValue.String(token) });
+        }, TimeSpan.FromMinutes(10)); // the desktop may show its own dialog
+        return code == 0;
+    }
+
     private Task CallAsync(string iface, string member, string signature, Body body) =>
         connection.CallMethodAsync(Message(iface, member, signature, body));
 

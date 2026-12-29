@@ -76,6 +76,8 @@ internal sealed class HelperServer
         var screens = clipboardOwner.Screens.All;
         var bounds = screens.Select(s => new PixelRect(s.Bounds.X, s.Bounds.Y, s.Bounds.Width, s.Bounds.Height)).ToList();
 
+        AppLog.Write("Überlagerung auf " + string.Join(", ", bounds.Select(b => $"{b.X},{b.Y} {b.W}×{b.H}")));
+
         // asynchronously: the windows must not be closed from inside their own pointer or key handler
         var chosen = new TaskCompletionSource<PixelRect?>(TaskCreationOptions.RunContinuationsAsynchronously);
         var windows = new List<Window>();

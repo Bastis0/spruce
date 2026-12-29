@@ -67,7 +67,9 @@ public sealed class CaptureFlow(
     private async Task<bool> CaptureAsync(CaptureSource source)
     {
         var settings = settingsStore.Load();
+        var clock = System.Diagnostics.Stopwatch.StartNew();
         using var shot = await screen.CaptureAsync();
+        AppLog.Write($"Bildschirmaufnahme nach {clock.ElapsedMilliseconds} ms");
         if (shot is null)
         {
             notifier.Show(Failed, isError: true);

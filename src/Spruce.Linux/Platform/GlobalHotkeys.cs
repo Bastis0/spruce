@@ -1,0 +1,126 @@
+using System.Diagnostics;
+using Spruce.Linux.Capture;
+using Tmds.DBus.Protocol;
+
+namespace Spruce.Linux.Platform;
+
+/// <summary>Global shortcuts through the portal. The desktop decides the keys; we only propose one.</summary>
+public sealed class GlobalHotkeys(string applicationsDir, Action<CaptureSource, bool> activated) : IDisposable
+{
+    private const string Delayed = "delayed";
+
+    private static readonly (string Id, string Description, string? Trigger)[] Shortcuts =
+    [
+        ("capture", "Spruce: Bereich aufnehmen", "CTRL+SHIFT+s"),
+        ("fullscreen", "Spruce: Ganzer Bildschirm", null),
+        ("lastregion", "Spruce: Letzter Bereich", null),
+        (Delayed, "Spruce: Verzögerte Aufnahme", null),
+    ];
+
+    private Portal? portal;
+
+    public bool Installed => DesktopEntry.Exists(applicationsDir);
+
+    /// <summary>At start: only for a user who has set the shortcuts up, and only under our own id.</summary>
+    public async Task ResumeAsync()
+    {
+        if (Installed && !await BindAsync()) AppLog.Write("Globale Tasten: nicht gebunden.");
+    }
+
+    /// <summary>After the user's click. <paramref name="probe"/> takes and discards a picture, so the desktop asks now.</summary>
+    public async Task<bool> SetUpAsync(string appImage, Func<Task> probe)
+    {
+        DesktopEntry.Install(applicationsDir, appImage);
+        RefreshDesktopDatabase();
+        await probe();
+        if (await BindAsync()) return true;
+        await RemoveAsync();
+        return false;
+    }
+
+    /// <summary>Takes back everything: the key assignment, the screenshot permission and the desktop file.</summary>
+    public async Task RemoveAsync()
+    {
+        Dispose();
+        using var bus = new DBusConnection(DBusAddress.Session!);
+        await bus.ConnectAsync();
+        foreach (var (id, _, _) in Shortcuts) // KDE keeps the keys otherwise
+            await TryCallAsync(bus, "org.kde.kglobalaccel", "/kglobalaccel", "org.kde.KGlobalAccel", "unregister", "ss",
+                Portal.AppId, id);
+        await TryCallAsync(bus, "org.freedesktop.impl.portal.PermissionStore", "/org/freedesktop/impl/portal/PermissionStore",
+            "org.freedesktop.impl.portal.PermissionStore", "DeletePermission", "sss", "screenshot", "screenshot", Portal.AppId);
+        DesktopEntry.Remove(applicationsDir);
+        RefreshDesktopDatabase();
+    }
+
+    private async Task<bool> BindAsync()
+    {
+        Dispose();
+        try
+        {
+            // a freshly written desktop file may not be known yet; each try needs its own connection
+            for (var attempt = 0; attempt < 6; attempt++)
+            {
+                var fresh = new Portal();
+                await fresh.ConnectAsync();
+                if (fresh.Registered)
+                {
+                    portal = fresh;
+                    return await fresh.BindShortcutsAsync(Shortcuts, Activated);
+                }
+                fresh.Dispose();
+                await Task.Delay(500);
+            }
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error("Globale Tasten", ex);
+        }
+        return false;
+    }
+
+    private void Activated(string id)
+    {
+        switch (id)
+        {
+            case "capture": activated(CaptureSource.Region, false); break;
+            case "fullscreen": activated(CaptureSource.FullScreen, false); break;
+            case "lastregion": activated(CaptureSource.LastRegion, false); break;
+            case Delayed: activated(CaptureSource.Region, true); break;
+        }
+    }
+
+    private static async Task TryCallAsync(DBusConnection bus, string destination, string path, string iface, string member,
+        string signature, params string[] arguments)
+    {
+        try
+        {
+            var writer = bus.GetMessageWriter();
+            writer.WriteMethodCallHeader(destination, path, iface, member, signature);
+            foreach (var argument in arguments) writer.WriteString(argument);
+            var message = writer.CreateMessage();
+            writer.Dispose();
+            await bus.CallMethodAsync(message);
+        }
+        catch (DBusExceptionBase ex)
+        {
+            AppLog.Write($"{member} {string.Join(' ', arguments)}: {ex.Message}"); // not KDE, or nothing to remove
+        }
+    }
+
+    private static void RefreshDesktopDatabase()
+    {
+        try
+        {
+            using var process = Process.Start(new ProcessStartInfo("kbuildsycoca6") { RedirectStandardError = true });
+            process?.WaitForExit(10_000);
+        }
+        catch (System.ComponentModel.Win32Exception) { /* not KDE */ }
+    }
+
+    public void Dispose()
+    {
+        portal?.Dispose();
+        portal = null;
+    }
+}

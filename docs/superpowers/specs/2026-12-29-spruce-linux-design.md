@@ -89,6 +89,7 @@ nirgendwo anders hin, sondern meldet es per Hinweis und auf der Fehlerausgabe.
 
 | Funktion | Linux |
 |---|---|
+| „Ganzer Bildschirm“ nimmt den Monitor unter dem Zeiger | nimmt alle Monitore zusammen (Wayland nennt die Zeigerposition nicht); ein einzelner Monitor: in der Auswahl klicken oder `Eingabe` |
 | Auswahl über zwei Monitore ziehen | entfällt; eine Auswahl bleibt auf einem Monitor |
 | Fenster unter dem Zeiger umranden, Mausrad | entfällt; nur Bereich und Bildschirm |
 | „Aktives Fenster aufnehmen“ | entfällt in der ersten Fassung; später nachrüstbar (neuere Portalfassung oder KWin) |

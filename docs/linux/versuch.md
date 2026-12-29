@@ -73,3 +73,12 @@ deshalb läuft der X11-Helfer dauerhaft mit (Befehle über Standardeingabe). Ers
 - **Aufgabe 1 bestanden.** Folge für Aufgabe 3: ein dauerhaft laufender X11-Helfer für Überlagerung und
   Zwischenablage; beim Start vorwärmen, damit auch die erste Aufnahme schnell ist.
 - Einfügen in Writer (auch nach dem Beenden) und `Esc`: laut Bastian in Ordnung.
+
+## Phase 2, Aufgaben 2–8: echte App (29.12.2026, automatisch)
+- eDP-1: Aufnahme „Letzter Bereich“ speichert, Zwischenablage bitgenau mit Dateiverweis; Portaldatei und Laufzeitbilder
+  danach weg. Menü am Symbol vorhanden („einrichten“ ohne AppImage grau), Menüklick nimmt auf, „Beenden“ lässt nichts zurück.
+- Zwei gleichzeitige Starts: eine Instanz, der zweite öffnet die Auswahl. Portalaufnahme 0,26 s, erste Überlagerung 0,47 s.
+- Bild dekodieren: 3000×1877 31 ms, 12600×2512 145 ms (künstliches Bild; App und Helfer dekodieren je einmal).
+- Verschachteltes KWin, echter Helfer: Überlagerung auf drei Monitoren bleibt stehen (kein Selbstabbruch), nach
+  Abschalten eines Monitors sieht der laufende Helfer zwei.
+- Ungeprüft: Ziehen, Tasten und `Esc` mit echtem Zeiger im neuen Helfer, globale Tasten, Hinweis sichtbar: `handpruefung.md`.

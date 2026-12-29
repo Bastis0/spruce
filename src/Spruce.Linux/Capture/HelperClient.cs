@@ -19,9 +19,11 @@ public sealed class HelperClient(Func<ProcessStartInfo> command, TimeSpan readyT
     /// <summary>The picked rectangle in image pixels; null when the user cancelled. Throws when the helper failed.</summary>
     public Task<PixelRect?> SelectAsync(string imagePath) => Exchange<PixelRect?>(async helper =>
     {
+        var clock = Stopwatch.StartNew();
         await helper.StandardInput.WriteLineAsync("show " + imagePath);
         // the deadline only covers getting visible: the user may take as long as they like to choose
         if (await NextAnswer(helper, readyTimeout) != "ready") throw new IOException("Überlagerung wurde nicht sichtbar");
+        AppLog.Write($"Überlagerung sichtbar nach {clock.ElapsedMilliseconds} ms");
         var answer = await NextAnswer(helper, Timeout.InfiniteTimeSpan);
         if (!OverlayProtocol.TryRead(answer, out var selection)) throw new IOException("Unverständliche Antwort: " + answer);
         return selection;
