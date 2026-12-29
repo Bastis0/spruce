@@ -39,6 +39,7 @@ dotnet test tests/Spruce.Linux.Tests
 src/Spruce.Linux/bin/Debug/net10.0/spruce --debug-render-overlay /tmp/overlay.png [pick]     # pick = Farbwahl
 #   --debug-render-editor[-text|-step|-crop|-polygon|-effects|-grid|-pipette] /tmp/editor.png [1.5 [940]]   (Editorfenster, Skalierung, Breite;
 #       prüft auch, dass bloßes Auswählen nichts ändert)
+#       Handprüfliste: docs/linux/handpruefung.md
 bash build/appimage.sh                                    # dist/Spruce_v.<Version>-x86_64.AppImage (braucht appimagetool)
 ```
 

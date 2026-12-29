@@ -1,3 +1,34 @@
+# Handprüfliste Linux, Phase 3 (Editor)
+
+Vorher: ein noch laufendes älteres Spruce über das Menü „Beenden“ schließen (sonst meldet sich nur die alte Fassung).
+AppImage in einen leeren Ordner legen, starten, im Menü „Globale Tasten einrichten“ (auch wenn sie schon einmal
+eingerichtet waren: erst dabei kommt `Strg+Druck` dazu).
+
+## Fenster und Ablauf
+- [ ] `Strg+Druck` und Menü „Aufnahme mit Editor“: Überlagerung, ziehen, der Editor kommt nach vorn und hat den Fokus.
+- [ ] Jeder Knopf zeigt beim Überfahren seinen Namen; Menü „Bild“ und die Aufklapper (Farbe, Raster) öffnen sich am Knopf.
+- [ ] Fenster schmal ziehen: die Werkzeugleiste bricht um, nichts verschwindet.
+- [ ] Ungespeichert schließen (✕): Rückfrage „Speichern/Verwerfen“ im Fenster. Ebenso bei „Beenden“ im Menü.
+- [ ] „Speichern unter“ (`F12`): Dateidialog des Systems, Datei liegt danach dort.
+
+## Werkzeuge (jedes einmal zeichnen, verschieben, ändern, `Strg+Z`)
+- [ ] Auswählen, Pfeil, Linie, Rechteck, Ellipse, Freihand, Polygon (mehrere Klicks, Doppelklick schließt ab).
+- [ ] Nummerierte Schritte (Nummern rücken beim Löschen nach), Text, Sprechblase: tippen, Umlaute, Zeilenumbruch,
+      Klick daneben übernimmt, `Esc` beendet.
+- [ ] Hervorheben, Unkenntlich machen, Schwärzen, Lupe.
+- [ ] Zuschneiden (Rahmen ziehen, `Eingabe`, `Esc`), Raster mit Einrasten (`Alt` setzt aus), Zoom (`Strg`+Mausrad),
+      Verschieben mit Leertaste.
+- [ ] Bildeffekte (`G`): Vorschau folgt, Wasserzeichen-Text, Breite ändern, Drehen, Zurücksetzen.
+- [ ] Farbe aus dem Bild (`I`) und „Farbe vom Bildschirm aufnehmen …“ (Menü „Bild“ und Infobereich): der Wert liegt
+      in der Zwischenablage, ein Hinweis nennt ihn.
+
+## Ergebnis
+- [ ] „✓ Übernehmen“ (`Strg+Eingabe`), dann `Strg+V` in Writer: das fertige Bild mit allen Beschriftungen.
+- [ ] `Strg+C` im Editor, in Writer einfügen.
+- [ ] Unter `SpruceData/` liegen PNG, `.src.png` und `.json`; das Original ist ohne Beschriftungen.
+- [ ] Ein Bilder-Paar von Windows (PNG, `.src.png`, `.json`) in denselben Arbeitsbereich kopieren. Öffnen geht hier
+      erst mit dem Arbeitsbereich-Fenster (Phase 4) und ist deshalb noch nicht prüfbar.
+
 # Handprüfliste Linux, Phase 2
 
 Prüft, was ohne Maus, Tastatur und Augen nicht geht. AppImage in einen leeren Ordner legen und von dort starten.
