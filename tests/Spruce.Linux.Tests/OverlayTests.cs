@@ -69,6 +69,18 @@ public class OverlayTests
         Assert.Equal(new PixelRect(100, 0, 11, 2), s.Active);
     }
 
+    [Fact]
+    public void LoslassenNachPfeiltasten_BehaeltDieVerschobeneStelle()
+    {
+        var s = State();
+        s.Press(new PixelPoint(200, 100));
+        s.Move(new PixelPoint(300, 200));
+        s.Nudge(5, 0);
+
+        // the mouse has not moved, so its old position must not undo the arrow keys
+        Assert.Equal(new PixelRect(200, 100, 106, 101), s.Release(new PixelPoint(300, 200)));
+    }
+
     [Theory]
     [InlineData("cancel")]
     [InlineData("select -5 7 30 40")]

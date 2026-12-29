@@ -6,6 +6,7 @@ namespace Spruce.Linux.Capture;
 public sealed class OverlayState(PixelRect part)
 {
     private PixelPoint? start;
+    private PixelPoint? pointer;
 
     public PixelRect Part => part;
     public PixelPoint Cursor { get; private set; } = new(part.X + part.W / 2, part.Y + part.H / 2);
@@ -22,7 +23,13 @@ public sealed class OverlayState(PixelRect part)
         }
     }
 
-    public void Move(PixelPoint p) => Cursor = PixelRectMath.Clamp(p, part);
+    /// <summary>The mouse is at <paramref name="p"/>. An unchanged position is ignored, so it cannot undo the arrow keys.</summary>
+    public void Move(PixelPoint p)
+    {
+        if (p == pointer) return;
+        pointer = p;
+        Cursor = PixelRectMath.Clamp(p, part);
+    }
 
     public void Press(PixelPoint p)
     {
@@ -38,5 +45,5 @@ public sealed class OverlayState(PixelRect part)
         return chosen;
     }
 
-    public void Nudge(int dx, int dy) => Move(new PixelPoint(Cursor.X + dx, Cursor.Y + dy));
+    public void Nudge(int dx, int dy) => Cursor = PixelRectMath.Clamp(new PixelPoint(Cursor.X + dx, Cursor.Y + dy), part);
 }
