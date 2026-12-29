@@ -2,9 +2,11 @@
   <Folder Name="/src/">
     <Project Path="src/Spruce.App/Spruce.App.csproj" />
     <Project Path="src/Spruce.Core/Spruce.Core.csproj" />
+    <Project Path="src/Spruce.Linux/Spruce.Linux.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Spruce.App.Tests/Spruce.App.Tests.csproj" />
     <Project Path="tests/Spruce.Core.Tests/Spruce.Core.Tests.csproj" />
+    <Project Path="tests/Spruce.Linux.Tests/Spruce.Linux.Tests.csproj" />
   </Folder>
 </Solution>
