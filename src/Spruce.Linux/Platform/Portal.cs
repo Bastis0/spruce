@@ -1,0 +1,99 @@
+using Tmds.DBus.Protocol;
+
+namespace Spruce.Linux.Platform;
+
+/// <summary>One connection to xdg-desktop-portal. The application id is announced before anything else is called on it.</summary>
+public sealed class Portal : IDisposable
+{
+    public const string AppId = "de.mertinkat.spruce";
+    private const string Bus = "org.freedesktop.portal.Desktop", Root = "/org/freedesktop/portal/desktop";
+
+    private delegate void Body(ref MessageWriter writer);
+
+    private readonly DBusConnection connection = new(DBusAddress.Session!);
+    private string sender = "";
+    private int requests;
+
+    /// <summary>Whether the desktop accepted the application id; it does so only with the desktop file installed.</summary>
+    public bool Registered { get; private set; }
+
+    public async Task ConnectAsync()
+    {
+        await connection.ConnectAsync();
+        sender = connection.UniqueName!.TrimStart(':').Replace('.', '_');
+        try
+        {
+            await CallAsync("org.freedesktop.host.portal.Registry", "Register", "sa{sv}", (ref MessageWriter w) =>
+            {
+                w.WriteString(AppId);
+                w.WriteDictionary(new Dictionary<string, VariantValue>());
+            });
+            Registered = true;
+        }
+        catch (DBusExceptionBase ex)
+        {
+            AppLog.Write("Portal: App-Kennung nicht angenommen: " + ex.Message);
+        }
+    }
+
+    /// <summary>The picture the desktop wrote, or null when it was refused.</summary>
+    public async Task<Uri?> ScreenshotAsync()
+    {
+        var (code, results) = await RequestAsync("org.freedesktop.portal.Screenshot", "Screenshot", "sa{sv}", token => (ref MessageWriter w) =>
+        {
+            w.WriteString("");
+            w.WriteDictionary(new Dictionary<string, VariantValue>
+            {
+                ["handle_token"] = VariantValue.String(token),
+                ["interactive"] = VariantValue.Bool(false),
+            });
+        }, TimeSpan.FromSeconds(60));
+        if (code == 0 && results.TryGetValue("uri", out var uri)) return new Uri(uri.GetString());
+        AppLog.Write($"Screenshot-Portal: Antwort {code}");
+        return null;
+    }
+
+    private Task CallAsync(string iface, string member, string signature, Body body) =>
+        connection.CallMethodAsync(Message(iface, member, signature, body));
+
+    private MessageBuffer Message(string iface, string member, string signature, Body body)
+    {
+        var writer = connection.GetMessageWriter();
+        writer.WriteMethodCallHeader(Bus, Root, iface, member, signature);
+        body(ref writer);
+        var message = writer.CreateMessage();
+        writer.Dispose();
+        return message;
+    }
+
+    /// <summary>A portal request: the answer arrives as a signal on an object named after our token.</summary>
+    private async Task<(uint Code, Dictionary<string, VariantValue> Results)> RequestAsync(
+        string iface, string member, string signature, Func<string, Body> body, TimeSpan timeout)
+    {
+        var token = $"spruce{Environment.ProcessId}_{Interlocked.Increment(ref requests)}";
+        var answer = new TaskCompletionSource<(uint, Dictionary<string, VariantValue>)>();
+        using var match = await connection.AddMatchAsync(
+            new MatchRule
+            {
+                Type = MessageType.Signal, Interface = "org.freedesktop.portal.Request", Member = "Response",
+                Path = $"{Root}/request/{sender}/{token}",
+            },
+            static (Message message, object? _) =>
+            {
+                var reader = message.GetBodyReader();
+                var code = reader.ReadUInt32();
+                return (code, reader.ReadDictionaryOfStringToVariantValue());
+            },
+            (Notification<(uint, Dictionary<string, VariantValue>)> note) =>
+            {
+                if (note.HasValue) answer.TrySetResult(note.Value);
+                else if (note.Exception is { } error) answer.TrySetException(error);
+            },
+            emitOnCapturedContext: false,
+            ObserverFlags.None);
+        await CallAsync(iface, member, signature, body(token));
+        return await answer.Task.WaitAsync(timeout);
+    }
+
+    public void Dispose() => connection.Dispose();
+}
