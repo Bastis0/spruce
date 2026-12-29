@@ -3,27 +3,31 @@
 Vorher das alte Spruce über „Beenden“ schließen, AppImage starten, im Info-Fenster die Version 1.4.2 prüfen.
 
 ## Arbeitsbereich
-- [ ] Linksklick aufs Symbol öffnet ihn, ein zweiter Klick schließt ihn wieder. Eine neue Aufnahme erscheint sofort.
-- [ ] Vorschauen ziehen: in Writer und in den Dateimanager (auch mehrere markierte).
-- [ ] Rechtsklick-Menü und die Aufklapper öffnen sich am richtigen Platz. „Im Dateimanager zeigen“ markiert die Datei.
-- [ ] „Neue Aufnahme“: das Fenster ist nicht im Bild. Nach einer Aufnahme bleibt es zu, nach `Esc` kommt es wieder.
-- [ ] `Entf`, dann `Enter` (bricht ab): Pfeiltasten und `Entf` wirken ohne Klick weiter.
-- [ ] Spruce beenden, den aktiven Arbeitsbereich im Dateimanager umbenennen, starten: „Standard“ ist aktiv.
-- [ ] Nach dem Ab- und Anmelden (mit Autostart) wirken die globalen Tasten.
-- [ ] Löschen (`Entf`): Rückfrage im Fenster, danach liegt das Bild im Papierkorb von Dolphin. Alle drei Dateien
+- [x] Linksklick aufs Symbol öffnet ihn, ein zweiter Klick schließt ihn wieder. Eine neue Aufnahme erscheint sofort.
+- [x] Vorschauen ziehen: in Writer und in den Dateimanager (auch mehrere markierte).
+- [x] Rechtsklick-Menü und die Aufklapper öffnen sich am richtigen Platz. „Im Dateimanager zeigen“ markiert die Datei.
+- [x] „Neue Aufnahme“: das Fenster ist nicht im Bild. Nach einer Aufnahme bleibt es zu, nach `Esc` kommt es wieder.
+- [x] `Entf`, dann `Enter` (bricht ab): Pfeiltasten und `Entf` wirken ohne Klick weiter.
+- [x] Spruce beenden, den aktiven Arbeitsbereich im Dateimanager umbenennen, starten: „Standard“ ist aktiv.
+- [x] Nach dem Ab- und Anmelden (mit Autostart) wirken die globalen Tasten.
+- [o] Löschen (`Entf`): Rückfrage im Fenster, danach liegt das Bild im Papierkorb von Dolphin. Alle drei Dateien
       (PNG, `.src.png`, `.json`) wiederherstellen: es ist wieder da und noch bearbeitbar.
-- [ ] Ein im Editor offenes Bild lässt sich weder umbenennen noch löschen.
-- [ ] Ein Bilder-Paar von Windows (PNG, `.spruce\<Name>.src.png`, `.spruce\<Name>.json`) in denselben Arbeitsbereich
+      Es wird nur die PNG gelöscht
+      Nachgeprüft: `.src.png` und `.json` gibt es erst, wenn ein Bild im Editor gespeichert wurde. Eine unbearbeitete
+      Aufnahme ist nur die PNG; bei einer bearbeiteten wandern alle drei in den Papierkorb.
+- [ ] Ein im Editor gespeichertes Bild löschen, im Papierkorb alle drei wiederherstellen: es ist noch bearbeitbar.
+- [x] Ein im Editor offenes Bild lässt sich weder umbenennen noch löschen.
+- [x] Ein Bilder-Paar von Windows (PNG, `.spruce\<Name>.src.png`, `.spruce\<Name>.json`) in denselben Arbeitsbereich
       kopieren: es erscheint, Doppelklick öffnet es mit allen Beschriftungen. Umgekehrt ein Linux-Paar unter Windows.
 
 ## Einstellungen
-- [ ] „Entfernen“ und danach wieder „Einrichten“: die Liste zeigt jeweils, was das System vergeben hat.
-- [ ] In den Systemeinstellungen bei Spruce eine Taste für „Arbeitsbereich öffnen“ und „Farbe aufnehmen“ vergeben: beide wirken.
-- [ ] Danach zurück zu Spruce (Fenster anklicken): die Liste zeigt die neuen Tasten.
-- [ ] Autostart ankreuzen, ab- und anmelden: Spruce läuft. Haken entfernen: läuft nicht mehr.
-- [ ] Autostart an, AppImage umbenennen, einmal von Hand starten, neu anmelden: Spruce läuft.
-- [ ] Pipette im Farbaufklapper der Darstellung: Farbe vom Bildschirm landet in den Einstellungen.
-- [ ] Arbeitsbereich anlegen und aktivieren: neue Aufnahmen landen dort, das offene Fenster wechselt mit.
+- [x] „Entfernen“ und danach wieder „Einrichten“: die Liste zeigt jeweils, was das System vergeben hat.
+- [x] In den Systemeinstellungen bei Spruce eine Taste für „Arbeitsbereich öffnen“ und „Farbe aufnehmen“ vergeben: beide wirken.
+- [x] Danach zurück zu Spruce (Fenster anklicken): die Liste zeigt die neuen Tasten.
+- [x] Autostart ankreuzen, ab- und anmelden: Spruce läuft. Haken entfernen: läuft nicht mehr.
+- [x] Autostart an, AppImage umbenennen, einmal von Hand starten, neu anmelden: Spruce läuft.
+- [x] Pipette im Farbaufklapper der Darstellung: Farbe vom Bildschirm landet in den Einstellungen.
+- [X] Arbeitsbereich anlegen und aktivieren: neue Aufnahmen landen dort, das offene Fenster wechselt mit.
 
 # Handprüfliste Linux, Phase 3 (Editor)
 
