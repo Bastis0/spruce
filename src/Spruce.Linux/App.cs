@@ -67,6 +67,8 @@ internal sealed class App(string[] args) : Application
                             options is [_, var state] ? state : "");
                     else if (args is ["--debug-render-info", var infoOutput])
                         Info.InfoDebugRender.Run(infoOutput);
+                    else if (args is ["--debug-render-manual", var manualOutput, .. var chapter])
+                        Manual.ManualDebugRender.Run(manualOutput, chapter is [var number] ? int.Parse(number) : 0);
                     else if (args is ["--debug-render-settings", var settingsOutput, .. var zoom])
                         Settings.SettingsDebugRender.Run(settingsOutput,
                             zoom is [var z] ? double.Parse(z, System.Globalization.CultureInfo.InvariantCulture) : 1);

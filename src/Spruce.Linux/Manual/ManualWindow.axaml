@@ -1,0 +1,50 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Spruce.Linux.Manual.ManualWindow"
+        Icon="/Assets/spruce.ico" Title="Spruce — Handbuch" Width="900" Height="640" MinWidth="640" MinHeight="420"
+        WindowStartupLocation="CenterScreen">
+    <Window.Styles>
+        <Style Selector="ListBox.nav ListBoxItem">
+            <Setter Property="Padding" Value="12,8" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Margin" Value="0,0,0,2" />
+        </Style>
+        <Style Selector="ListBox.nav ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource AccentSelectedFillBrush}" />
+        </Style>
+        <Style Selector="SelectableTextBlock">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="LineHeight" Value="19" />
+        </Style>
+        <Style Selector="SelectableTextBlock.page">
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="LineHeight" Value="28" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+        <Style Selector="SelectableTextBlock.title">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,12,0,0" />
+        </Style>
+    </Window.Styles>
+
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="0,1,0,0" Padding="16,10">
+            <Button Name="CloseButton" HorizontalAlignment="Right" Content="Schließen" IsCancel="True" MinWidth="92" />
+        </Border>
+        <Border DockPanel.Dock="Left" Width="268" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="0,0,1,0">
+            <ListBox Name="Nav" Classes="nav" Background="Transparent" Margin="8,14,8,8">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel />
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+            </ListBox>
+        </Border>
+        <ScrollViewer Name="Scroll" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Name="Page" Margin="24,20" Spacing="8" />
+        </ScrollViewer>
+    </DockPanel>
+</Window>

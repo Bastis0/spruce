@@ -20,7 +20,10 @@
     <DockPanel>
         <Border DockPanel.Dock="Bottom" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
                 BorderThickness="0,1,0,0" Padding="16,10">
-            <Button Name="CloseButton" HorizontalAlignment="Right" Content="Schließen" IsCancel="True" IsDefault="True" MinWidth="92" />
+            <DockPanel LastChildFill="False">
+                <Button Name="ManualButton" DockPanel.Dock="Left" Content="Handbuch" MinWidth="92" />
+                <Button Name="CloseButton" DockPanel.Dock="Right" Content="Schließen" IsCancel="True" IsDefault="True" MinWidth="92" />
+            </DockPanel>
         </Border>
 
         <StackPanel Margin="24,22">

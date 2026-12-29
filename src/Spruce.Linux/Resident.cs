@@ -7,6 +7,7 @@ using Spruce.Core.Settings;
 using Spruce.Core.Storage;
 using Spruce.Linux.Capture;
 using Spruce.Linux.Info;
+using Spruce.Linux.Manual;
 using Spruce.Linux.Editor;
 using Spruce.Linux.Platform;
 using Spruce.Linux.Settings;
@@ -33,6 +34,7 @@ internal sealed class Resident : IGlobalKeys, IDisposable
     private DateTime? workspaceOpenedByClick;
     private SettingsWindow? settingsWindow;
     private InfoWindow? infoWindow;
+    private ManualWindow? manualWindow;
     private bool configuring;
 
     public Resident(Application application)
@@ -74,6 +76,7 @@ internal sealed class Resident : IGlobalKeys, IDisposable
             remove: () => _ = Configure(RemoveKeys),
             openWorkspace: ShowWorkspace,
             openSettings: ShowSettings,
+            showManual: ShowManual,
             showInfo: ShowInfo,
             iconClicked: ToggleWorkspaceFromIcon,
             quit: () => desktop.TryShutdown());
@@ -179,13 +182,32 @@ internal sealed class Resident : IGlobalKeys, IDisposable
         }
     }
 
+    private void ShowManual()
+    {
+        try
+        {
+            if (manualWindow is null)
+            {
+                var window = new ManualWindow();
+                window.Closed += (_, _) => manualWindow = null;
+                manualWindow = window;
+            }
+            manualWindow.Bring();
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error("Das Handbuch konnte nicht geöffnet werden", ex);
+            manualWindow = null;
+        }
+    }
+
     private void ShowInfo()
     {
         try
         {
             if (infoWindow is null)
             {
-                var window = new InfoWindow();
+                var window = new InfoWindow(ShowManual);
                 window.Closed += (_, _) => infoWindow = null;
                 infoWindow = window;
             }

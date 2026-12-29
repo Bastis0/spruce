@@ -121,3 +121,13 @@ Fehler stehen in `SpruceData/spruce.log` neben dem AppImage.
 ## Drei Monitore (falls angeschlossen)
 - [x] Jeder Monitor zeigt seinen eigenen Inhalt, scharf und an der richtigen Stelle.
 - [x] Ausschnitt auf jedem Monitor trifft genau; `Esc` wirkt auf dem Monitor unter der Maus.
+
+## Ab 1.5.0: Handbuch und neues Startprogramm
+
+- [ ] Das AppImage startet per Doppelklick, `SpruceData/` liegt neben der Datei.
+- [ ] Aufnahme und globale Tasten wirken wie bisher.
+- [ ] „Spruce beim Anmelden starten“: nach Ab- und Anmelden läuft Spruce.
+- [ ] Menü am Symbol, „Handbuch“: Das Fenster öffnet sich; ein zweiter Klick holt dasselbe nach vorn.
+- [ ] Info-Fenster, Knopf „Handbuch“: dasselbe Fenster.
+- [ ] Kapitel anklicken, mit Pfeiltasten wechseln, rollen, Text markieren und mit Strg+C kopieren. Esc schließt.
+- [ ] Lesbar auch auf dem Monitor mit Skalierung (Laptop).

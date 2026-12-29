@@ -12,6 +12,8 @@ Spruce muss nicht installiert werden.
 2. Machen Sie sie ausführbar: im Dateimanager unter „Eigenschaften“, oder im Terminal mit `chmod +x Spruce_v.*.AppImage`.
 3. Starten Sie sie. Es öffnet sich kein Fenster. Im Infobereich erscheint das Spruce-Symbol.
 
+Dieses Handbuch öffnen Sie im Programm über „Handbuch“ im Menü oder im Info-Fenster.
+
 Ein Linksklick auf das Symbol öffnet den Arbeitsbereich mit Ihren Aufnahmen, ein weiterer schließt ihn. Ein Rechtsklick öffnet das Menü. Dort beenden Sie Spruce auch.
 
 Beim ersten Start legt Spruce neben der AppImage-Datei den Ordner `SpruceData` an. Er enthält alle Aufnahmen und Einstellungen. Zum Umziehen beenden Sie Spruce und kopieren das AppImage zusammen mit `SpruceData`. Die globalen Tasten richten Sie auf dem anderen Rechner neu ein.

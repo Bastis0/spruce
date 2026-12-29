@@ -133,3 +133,27 @@ Infobereich, Einstellungen → „System“ zeigt die neue Version. Danach Spruc
 4  dist\Spruce_v.X.Y.Z.zip: genau 4 Dateien, Version stimmt, Probestart
 5  git tag -a vX.Y.Z · git push origin main --follow-tags · GitHub-Release mit dem ZIP
 ```
+
+## Linux (AppImage)
+
+Die Linux-Fassung hat eigene Versionsnummern und wird getrennt vom Windows-ZIP ausgeliefert.
+
+1. Version in `src/Spruce.Linux/Spruce.Linux.csproj` erhöhen, `CHANGELOG.md` um „Linux X.Y.Z“ ergänzen (ein Commit).
+2. Prüfen und bauen, auf Linux im Repository-Stamm:
+
+   ```
+   dotnet build Spruce.slnx -p:EnableWindowsTargeting=true
+   dotnet test tests/Spruce.Core.Tests
+   dotnet test tests/Spruce.Linux.Tests
+   python3 -B -m unittest discover build/linux
+   bash build/appimage.sh
+   ```
+
+   Bricht `appimage.sh` wegen der Lizenztexte ab, hat sich eine gebündelte Version geändert: Texte nach
+   `build/notices/linux/QUELLEN.md` neu holen, `NOTICE.txt` nachführen, `THIRD-PARTY-NOTICES-Linux.txt` durch die
+   erzeugte Datei unter `dist/` ersetzen. Die Prüfung nie abschwächen.
+3. Handprüfliste `docs/linux/handpruefung.md` mit genau dieser Datei durchgehen.
+4. Der Tag (`linux-vX.Y.Z`) muss im öffentlichen Repository auf genau den Stand zeigen, aus dem das AppImage gebaut
+   ist: Das ist der Quellcode, den die GPL verlangt.
+5. Hochgeladen wird nur, wenn Bastian es entscheidet. Dem Release die Quellarchive von libfuse (LGPL 2.1) und des
+   Startprogramms (type2-runtime, Stand wie in `build/linux/runtime.env`) als Dateien beilegen, nicht nur verlinken.

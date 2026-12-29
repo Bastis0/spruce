@@ -8,6 +8,18 @@ Einstellungen unter „System".
 > Die Versionen bis 1.2.2 entstanden vor der Veröffentlichung auf GitHub; für sie gibt es hier keine Tags und keine
 > Historie. Tags beginnen mit der ersten hier veröffentlichten Version.
 
+## Linux 1.5.0 – 2026-12-29
+
+Nur die Linux-Fassung.
+
+### Neu
+- Handbuch in der App: über „Handbuch“ im Menü am Symbol oder im Info-Fenster. Derselbe Text liegt unter
+  `docs/linux/anleitung.md` und im AppImage unter `usr/share/doc/spruce/`.
+
+### Geändert
+- Das AppImage trägt jetzt die Lizenztexte aller gebündelten Komponenten und ein festgelegtes, per Prüfsumme
+  geprüftes Startprogramm (type2-runtime 20251108) statt dessen, was `appimagetool` gerade mitbringt.
+
 ## Linux 1.4.4 – 2026-12-29
 
 Nur die Linux-Fassung.
