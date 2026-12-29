@@ -52,3 +52,15 @@ Vollbild vor `Show()` ändert nichts. X11 mit Virtual-1 auf 1,6: jedes Fenster a
 Auf den echten drei Monitoren noch nicht bestätigt. Folge nach Plan Task 1 Step 4: Entscheidung von Bastian nötig.
 
 Entscheidung Bastian (29.12.2026): App unter Wayland, Überlagerung als X11-Prozess.
+
+## Phase 2, Aufgabe 1: Zwischenablage (29.12.2026, automatisch gemessen, nur eDP-1)
+| Weg | Ergebnis |
+|---|---|
+| Wayland-App ohne Fenster | nichts kommt an, obwohl Avalonia Erfolg meldet |
+| Wayland-App mit gezeigtem Fenster | Formate angeboten, Bild leer (0 Bytes) |
+| X11-Prozess ohne Fenster (`image/png` + Dateiverweis über `DataFormat.File`) | bitgenau, auch nach Prozessende (KDE übernimmt) |
+
+Haltezeit vor Prozessende: 0 ms reicht nicht, ab 50 ms in je 3 von 3 Läufen erhalten. Ein Dateiverweis als eigenes
+Bytefeld `text/uri-list` bleibt leer. Kaltstart eines Prozesses bis „gesetzt“: rund 0,7 s (ohne AppImage-Einhängen),
+deshalb läuft der X11-Helfer dauerhaft mit (Befehle über Standardeingabe). Erste Überlagerung aus dem Helfer:
+563 ms nach Befehl, plus 273 ms Portalaufnahme. Offen: Prüfung mit Tastendruck durch Bastian (Tastatur, Writer).
