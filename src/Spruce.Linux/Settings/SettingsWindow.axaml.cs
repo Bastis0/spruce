@@ -48,7 +48,7 @@ public partial class SettingsWindow : Window
         // the tray menu may have set up or removed shortcuts meanwhile, the file manager may have added a workspace
         Activated += (_, _) =>
         {
-            viewModel.RefreshHotkeys();
+            _ = viewModel.RefreshKeysAsync();
             viewModel.ReloadWorkspaces();
         };
         Closing += (_, _) =>

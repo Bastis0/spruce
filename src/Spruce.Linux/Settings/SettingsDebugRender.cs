@@ -24,6 +24,7 @@ internal static class SettingsDebugRender
             HotkeyAction.OpenWorkspace => null,
             _ => "",
         };
+        public Task RefreshAsync() => Task.CompletedTask;
         public Task SetUpAsync() => Task.CompletedTask;
         public Task RemoveAsync() => Task.CompletedTask;
     }

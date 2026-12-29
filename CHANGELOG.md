@@ -8,6 +8,14 @@ Einstellungen unter „System".
 > Die Versionen bis 1.2.2 entstanden vor der Veröffentlichung auf GitHub; für sie gibt es hier keine Tags und keine
 > Historie. Tags beginnen mit der ersten hier veröffentlichten Version.
 
+## Linux 1.4.2 – 2026-12-29
+
+Nur die Linux-Fassung.
+
+### Behoben
+- Die Tastenliste in den Einstellungen fragt das System neu, sobald das Fenster nach vorn kommt, und folgt auch dem
+  Einrichten und Entfernen über das Menü.
+
 ## Linux 1.4.1 – 2026-12-29
 
 Nur die Linux-Fassung.

@@ -44,6 +44,12 @@ public sealed class GlobalHotkeys(string applicationsDir, SharedSettings shared,
 
     private Portal? portal;
 
+    /// <summary>Re-reads the keys, which the user may have changed in the system settings.</summary>
+    public async Task RefreshTriggersAsync()
+    {
+        if (portal is { } current) await current.RefreshTriggersAsync();
+    }
+
     public bool Installed => DesktopEntry.Exists(applicationsDir);
 
     /// <summary>At start: only for a user who has set the shortcuts up, and only under our own id.</summary>

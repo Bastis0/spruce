@@ -13,6 +13,9 @@ public interface IGlobalKeys
     /// <summary>The key the desktop reports ("" when it assigned none), null when the action is not set up.</summary>
     string? TriggerOf(HotkeyAction action);
 
+    /// <summary>Asks the desktop again: the keys may have been changed in the system settings.</summary>
+    Task RefreshAsync();
+
     Task SetUpAsync();
 
     Task RemoveAsync();

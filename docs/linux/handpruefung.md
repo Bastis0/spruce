@@ -1,6 +1,6 @@
-# Handprüfliste Linux, Phase 4 (Arbeitsbereich, Einstellungen, Info), Version 1.4.1
+# Handprüfliste Linux, Phase 4 (Arbeitsbereich, Einstellungen, Info), Version 1.4.2
 
-Vorher das alte Spruce über „Beenden“ schließen, AppImage starten, im Info-Fenster die Version 1.4.1 prüfen.
+Vorher das alte Spruce über „Beenden“ schließen, AppImage starten, im Info-Fenster die Version 1.4.2 prüfen.
 
 ## Arbeitsbereich
 - [ ] Linksklick aufs Symbol öffnet ihn, ein zweiter Klick schließt ihn wieder. Eine neue Aufnahme erscheint sofort.
@@ -17,8 +17,9 @@ Vorher das alte Spruce über „Beenden“ schließen, AppImage starten, im Info
       kopieren: es erscheint, Doppelklick öffnet es mit allen Beschriftungen. Umgekehrt ein Linux-Paar unter Windows.
 
 ## Einstellungen
-- [ ] „Einrichten“ und „Entfernen“: die Liste zeigt danach, was das System vergeben hat.
+- [ ] „Entfernen“ und danach wieder „Einrichten“: die Liste zeigt jeweils, was das System vergeben hat.
 - [ ] In den Systemeinstellungen bei Spruce eine Taste für „Arbeitsbereich öffnen“ und „Farbe aufnehmen“ vergeben: beide wirken.
+- [ ] Danach zurück zu Spruce (Fenster anklicken): die Liste zeigt die neuen Tasten.
 - [ ] Autostart ankreuzen, ab- und anmelden: Spruce läuft. Haken entfernen: läuft nicht mehr.
 - [ ] Autostart an, AppImage umbenennen, einmal von Hand starten, neu anmelden: Spruce läuft.
 - [ ] Pipette im Farbaufklapper der Darstellung: Farbe vom Bildschirm landet in den Einstellungen.

@@ -188,6 +188,13 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
 
     public string CaptureDelayText => $"{CaptureDelaySeconds} s";
 
+    public async Task RefreshKeysAsync()
+    {
+        try { await env.Hotkeys.RefreshAsync(); }
+        catch (Exception ex) { AppLog.Error("Globale Tasten lesen", ex); }
+        RefreshHotkeys();
+    }
+
     public Task SetUpKeysAsync() => ChangeKeys(env.Hotkeys.SetUpAsync);
 
     public Task RemoveKeysAsync() => ChangeKeys(env.Hotkeys.RemoveAsync);

@@ -47,6 +47,14 @@ public sealed class SettingsViewModelTests : IDisposable
             return Task.CompletedTask;
         }
 
+        public Action? InSystemSettings { get; set; }
+
+        public Task RefreshAsync()
+        {
+            InSystemSettings?.Invoke();
+            return Task.CompletedTask;
+        }
+
         public Task RemoveAsync()
         {
             Installed = false;
@@ -90,6 +98,18 @@ public sealed class SettingsViewModelTests : IDisposable
 
         await vm.RemoveKeysAsync();
         Assert.All(vm.HotkeyRows, r => Assert.Equal("nicht eingerichtet", r.Key));
+    }
+
+    [Fact]
+    public async Task Tasten_InDenSystemeinstellungenGeaendert_DieListeFolgt()
+    {
+        var vm = Create();
+        await vm.SetUpKeysAsync();
+        keys.InSystemSettings = () => keys.Keys[HotkeyAction.ColorPicker] = "Meta+C";
+
+        await vm.RefreshKeysAsync();
+
+        Assert.Equal("Meta+C", vm.HotkeyRows.Single(r => r.Action == HotkeyAction.ColorPicker).Key);
     }
 
     [Fact]

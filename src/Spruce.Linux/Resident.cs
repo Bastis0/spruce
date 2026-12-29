@@ -214,6 +214,7 @@ internal sealed class Resident : IGlobalKeys, IDisposable
     bool IGlobalKeys.CanSetUp => appImage is not null;
     bool IGlobalKeys.Installed => hotkeys.Installed;
     string? IGlobalKeys.TriggerOf(HotkeyAction action) => hotkeys.TriggerOf(action);
+    Task IGlobalKeys.RefreshAsync() => configuring ? Task.CompletedTask : hotkeys.RefreshTriggersAsync();
     Task IGlobalKeys.SetUpAsync() => Configure(SetUpKeys);
     Task IGlobalKeys.RemoveAsync() => Configure(RemoveKeys);
 
@@ -273,6 +274,7 @@ internal sealed class Resident : IGlobalKeys, IDisposable
         finally
         {
             configuring = false;
+            settingsWindow?.RefreshKeys(); // the tray menu may have changed them under an open window
             AppLog.Write("Globale Tasten: Vorgang beendet.");
         }
     }

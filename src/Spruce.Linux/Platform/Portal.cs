@@ -13,6 +13,7 @@ public sealed class Portal : IDisposable
 
     private readonly DBusConnection connection = new(DBusAddress.Session!);
     private string sender = "";
+    private string? boundSession;
 
     /// <summary>Whether the desktop accepted the application id; it does so only with the desktop file installed.</summary>
     public bool Registered { get; private set; }
@@ -105,7 +106,21 @@ public sealed class Portal : IDisposable
         }, TimeSpan.FromMinutes(10)); // the desktop may show its own dialog
         if (code != 0) return null;
         Triggers = shortcuts.ToDictionary(s => s.Id, s => Trigger(bound, s.Id));
+        boundSession = session;
         return Triggers[shortcuts[0].Id];
+    }
+
+    /// <summary>Asks the desktop for the keys of the bound shortcuts; without a session nothing changes.</summary>
+    public async Task RefreshTriggersAsync()
+    {
+        if (boundSession is null) return;
+        var (code, results) = await RequestAsync("org.freedesktop.portal.GlobalShortcuts", "ListShortcuts", "oa{sv}", token => (ref MessageWriter w) =>
+        {
+            w.WriteObjectPath(boundSession);
+            w.WriteDictionary(new Dictionary<string, VariantValue> { ["handle_token"] = VariantValue.String(token) });
+        }, TimeSpan.FromSeconds(10));
+        if (code != 0 || !results.ContainsKey("shortcuts")) return;
+        Triggers = Triggers.Keys.ToDictionary(id => id, id => Trigger(results, id));
     }
 
     private static string Trigger(Dictionary<string, VariantValue> results, string id)
