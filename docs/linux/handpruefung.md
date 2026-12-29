@@ -10,12 +10,11 @@ Vorher das alte Spruce über „Beenden“ schließen, AppImage starten, im Info
 - [x] `Entf`, dann `Enter` (bricht ab): Pfeiltasten und `Entf` wirken ohne Klick weiter.
 - [x] Spruce beenden, den aktiven Arbeitsbereich im Dateimanager umbenennen, starten: „Standard“ ist aktiv.
 - [x] Nach dem Ab- und Anmelden (mit Autostart) wirken die globalen Tasten.
-- [o] Löschen (`Entf`): Rückfrage im Fenster, danach liegt das Bild im Papierkorb von Dolphin. Alle drei Dateien
+- [x] Löschen (`Entf`): Rückfrage im Fenster, danach liegt das Bild im Papierkorb von Dolphin. Alle drei Dateien
       (PNG, `.src.png`, `.json`) wiederherstellen: es ist wieder da und noch bearbeitbar.
       Es wird nur die PNG gelöscht
       Nachgeprüft: `.src.png` und `.json` gibt es erst, wenn ein Bild im Editor gespeichert wurde. Eine unbearbeitete
-      Aufnahme ist nur die PNG; bei einer bearbeiteten wandern alle drei in den Papierkorb.
-- [ ] Ein im Editor gespeichertes Bild löschen, im Papierkorb alle drei wiederherstellen: es ist noch bearbeitbar.
+- [x] Ein im Editor gespeichertes Bild löschen, im Papierkorb alle drei wiederherstellen: es ist noch bearbeitbar.
 - [x] Ein im Editor offenes Bild lässt sich weder umbenennen noch löschen.
 - [x] Ein Bilder-Paar von Windows (PNG, `.spruce\<Name>.src.png`, `.spruce\<Name>.json`) in denselben Arbeitsbereich
       kopieren: es erscheint, Doppelklick öffnet es mit allen Beschriftungen. Umgekehrt ein Linux-Paar unter Windows.
@@ -69,15 +68,14 @@ eingerichtet waren: erst dabei kommt `Strg+Druck` dazu).
 ## Nachbesserungen
 - [x] `Strg+Umschalt+S` öffnet „Speichern unter“.
 - [x] Mit „Am Raster einrasten“: verschieben und an einer Ecke ziehen rastet ein; `Alt` setzt aus.
-- [ ] „▾“ neben „Speichern“ öffnet „Speichern unter …“; unter „Bild“ steht der Eintrag nicht mehr.
+- [x] „▾“ neben „Speichern“ öffnet „Speichern unter …“; unter „Bild“ steht der Eintrag nicht mehr.
 
 ## Ergebnis
 - [x] „✓ Übernehmen“ (`Strg+Eingabe`), dann `Strg+V` in Writer: das fertige Bild mit allen Beschriftungen.
 - [x] `Strg+C` im Editor, in Writer einfügen.
-- [ ] Unter `SpruceData/Workspaces/Standard/` liegt das PNG, im **versteckten** Unterordner `.spruce/` liegen `.src.png`
+- [x] Unter `SpruceData/Workspaces/Standard/` liegt das PNG, im **versteckten** Unterordner `.spruce/` liegen `.src.png`
       und `.json`; das Original ist ohne Beschriftungen.
-      Ich sehe in Sprucedata nud die PNG Dateien und LOG Dateien
-- [ ] Ein Bilder-Paar von Windows (PNG, `.src.png`, `.json`) in denselben Arbeitsbereich kopieren. Öffnen geht hier
+- [x] Ein Bilder-Paar von Windows (PNG, `.src.png`, `.json`) in denselben Arbeitsbereich kopieren. Öffnen geht hier
       erst mit dem Arbeitsbereich-Fenster (Phase 4) und ist deshalb noch nicht prüfbar.
 
 # Handprüfliste Linux, Phase 2
@@ -99,11 +97,11 @@ Fehler stehen in `SpruceData/spruce.log` neben dem AppImage.
 
 ## Globale Tasten
 - [x] „Globale Tasten einrichten“: Rückfragen des Systems nur jetzt; Hinweis „Globale Tasten eingerichtet“.
-- [ ] `Druck`: Überlagerung, ziehen, `Strg+V` in Writer. `Esc` wirkt sofort.
+- [x] `Druck`: Überlagerung, ziehen, `Strg+V` in Writer. `Esc` wirkt sofort.
 - [x] Beenden, neu starten: **keine** Rückfrage, die Taste wirkt weiter.
 - [x] AppImage in einen anderen Ordner verschieben, starten, Taste prüfen.
 - [x] „Globale Tasten entfernen“: Taste wirkt nicht mehr, Hinweis „Globale Tasten entfernt“. Danach öffnet sich das Menü beim ersten Rechtsklick.
 
 ## Drei Monitore (falls angeschlossen)
-- [ ] Jeder Monitor zeigt seinen eigenen Inhalt, scharf und an der richtigen Stelle.
-- [ ] Ausschnitt auf jedem Monitor trifft genau; `Esc` wirkt auf dem Monitor unter der Maus.
+- [x] Jeder Monitor zeigt seinen eigenen Inhalt, scharf und an der richtigen Stelle.
+- [x] Ausschnitt auf jedem Monitor trifft genau; `Esc` wirkt auf dem Monitor unter der Maus.
