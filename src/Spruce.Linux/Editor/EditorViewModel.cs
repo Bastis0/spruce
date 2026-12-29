@@ -55,6 +55,7 @@ public sealed partial class EditorViewModel : INotifyPropertyChanged, IDisposabl
         this.store = store;
         ImagePath = imagePath;
         this.source = source;
+        source.SetImmutable(); // nothing ever draws into it: painters and the live view then share its pixels
         ReadOnlyReason = readOnlyReason;
         statusMessage = readOnlyReason ?? "";
         session = new EditSession(document, readOnlyReason is not null);
@@ -304,9 +305,27 @@ public sealed partial class EditorViewModel : INotifyPropertyChanged, IDisposabl
     }
 
     /// <summary>Start of a mouse gesture: all <see cref="Mutate"/> calls until <see cref="EndGesture"/> are one undo step.</summary>
-    public void BeginGesture() => session.BeginGesture();
+    public void BeginGesture()
+    {
+        session.BeginGesture();
+        SetGestureActive(true);
+    }
 
-    public void EndGesture() => session.EndGesture();
+    public void EndGesture()
+    {
+        session.EndGesture();
+        SetGestureActive(false);
+    }
+
+    /// <summary>Between <see cref="BeginGesture"/> and its end; the canvas then draws only what is on screen.</summary>
+    public bool IsGestureActive { get; private set; }
+
+    private void SetGestureActive(bool active)
+    {
+        if (IsGestureActive == active) return;
+        IsGestureActive = active;
+        OnChanged(nameof(IsGestureActive));
+    }
 
     /// <summary>Aborts the running gesture (Esc while dragging): the document is as before it, no undo step is left.</summary>
     public void CancelGesture()
@@ -314,6 +333,7 @@ public sealed partial class EditorViewModel : INotifyPropertyChanged, IDisposabl
         if (disposed) return;
         session.CancelGesture();
         AfterChange();
+        SetGestureActive(false);
     }
 
     /// <summary>A new object with the active tool's remembered properties; add it to the document with <see cref="Mutate"/>.</summary>
@@ -456,6 +476,11 @@ public sealed partial class EditorViewModel : INotifyPropertyChanged, IDisposabl
     /// Renders the annotated image WITHOUT the image-wide effects, so canvas coordinates map 1:1 onto it.
     /// Does nothing when the document did not change since the last call, or after the window was closed.
     /// </summary>
+    public void RenderView(SKBitmap target, float scale, float offsetX, float offsetY)
+    {
+        if (!disposed) new SkiaAnnotationRenderer().RenderView(source, Document, target, scale, offsetX, offsetY);
+    }
+
     public void RefreshPreview()
     {
         if (disposed || !previewDirty) return;

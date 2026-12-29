@@ -66,6 +66,10 @@
         <Setter Property="StrokeLineCap" Value="Round" />
         <Setter Property="StrokeJoin" Value="Round" />
     </Style>
+    <!-- the glyph takes the button's colour, not the presenter's: white on the green of an active toggle -->
+    <Style Selector="ToggleButton:checked Path.glyph">
+        <Setter Property="Stroke" Value="White" />
+    </Style>
     <Style Selector="Button.icon, ToggleButton.icon">
         <Setter Property="Width" Value="34" />
         <Setter Property="Height" Value="30" />

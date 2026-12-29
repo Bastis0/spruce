@@ -22,6 +22,12 @@ eingerichtet waren: erst dabei kommt `Strg+Druck` dazu).
 - [ ] Farbe aus dem Bild (`I`) und „Farbe vom Bildschirm aufnehmen …“ (Menü „Bild“ und Infobereich): der Wert liegt
       in der Zwischenablage, ein Hinweis nennt ihn.
 
+## Große Aufnahme und Aufklapper
+- [ ] Ganzen Schreibtisch (alle Monitore) aufnehmen, im Editor ein Objekt ziehen: es folgt flüssig; nach dem
+      Loslassen darf das Bild kurz brauchen.
+- [ ] Liste oder Aufklapper öffnen, `Esc`: nur er schließt, der Editor bleibt. Pfeiltasten verschieben dabei nichts.
+- [ ] „Speichern unter“ mit einem Namen ohne Endung, den es schon als `.png` gibt: nichts wird überschrieben.
+
 ## Ergebnis
 - [ ] „✓ Übernehmen“ (`Strg+Eingabe`), dann `Strg+V` in Writer: das fertige Bild mit allen Beschriftungen.
 - [ ] `Strg+C` im Editor, in Writer einfügen.

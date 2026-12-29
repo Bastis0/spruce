@@ -46,6 +46,35 @@ public sealed class SkiaAnnotationRenderer : IAnnotationRenderer
         using (var image = SKImage.FromBitmap(cropped))
             canvas.DrawImage(image, 0, 0, new SKSamplingOptions());
 
+        PaintObjects(canvas, cropped, doc);
+        return output;
+    }
+
+    /// <summary>
+    /// The same picture, but only the part that fits into <paramref name="target"/>: <paramref name="scale"/> target pixels
+    /// per image pixel, starting <paramref name="offsetX"/>/<paramref name="offsetY"/> target pixels into the scaled
+    /// picture. The cost follows the size of the target, not of the capture (as long as the source is immutable, so that
+    /// painters reading it share its pixels) – for drawing while dragging.
+    /// </summary>
+    public void RenderView(SKBitmap source, AnnotationDocument doc, SKBitmap target, float scale, float offsetX, float offsetY)
+    {
+        using var cropped = new SKBitmap();
+        if (!source.ExtractSubset(cropped, CropArea(source, doc.Crop)))
+            throw new InvalidOperationException("The crop area could not be extracted from the source bitmap.");
+
+        using var canvas = new SKCanvas(target);
+        canvas.Clear(SKColors.Transparent);
+        canvas.Translate(-offsetX, -offsetY);
+        canvas.Scale(scale);
+        using (var pixels = cropped.PeekPixels())
+        using (var image = SKImage.FromPixels(pixels)) // no copy of the whole picture
+            canvas.DrawImage(image, 0, 0, new SKSamplingOptions(scale < 1 ? SKFilterMode.Linear : SKFilterMode.Nearest));
+
+        PaintObjects(canvas, cropped, doc);
+    }
+
+    void PaintObjects(SKCanvas canvas, SKBitmap cropped, AnnotationDocument doc)
+    {
         var ctx = new RenderContext { Source = cropped, StepNumbers = StepNumbering.Assign(doc) };
         foreach (var obj in doc.Objects)
         {
@@ -53,7 +82,6 @@ public sealed class SkiaAnnotationRenderer : IAnnotationRenderer
                 throw new InvalidOperationException($"No painter is registered for {obj.GetType().Name}.");
             painter.Paint(canvas, obj, ctx);
         }
-        return output;
     }
 
     /// <summary>A crop with zero or negative width or height means "not cropped"; the area is clamped to the source.</summary>

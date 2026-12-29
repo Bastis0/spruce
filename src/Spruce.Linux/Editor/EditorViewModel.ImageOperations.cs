@@ -173,6 +173,12 @@ public sealed partial class EditorViewModel
     /// </summary>
     public Func<string, Task<string?>>? RequestSavePath { get; set; }
 
+    /// <summary>Set with the path when the dialog's JPEG type was picked: a name without extension then means JPEG.</summary>
+    public bool RequestedJpeg { get; set; }
+
+    /// <summary>The save dialog is open; the window stays open meanwhile, or the chosen path would be lost.</summary>
+    public bool IsChoosingPath => askingPath;
+
     private bool askingPath;
 
     public ICommand SaveAsCommand => saveAsCommand ??= new RelayCommand(_ => _ = SaveAsAsync());
@@ -186,6 +192,7 @@ public sealed partial class EditorViewModel
         try
         {
             askingPath = true;
+            RequestedJpeg = false;
             path = await RequestSavePath(Id);
         }
         catch (Exception ex)
@@ -198,11 +205,11 @@ public sealed partial class EditorViewModel
         {
             askingPath = false;
         }
-        if (path is not null) ExportTo(path);
+        if (path is not null) ExportTo(path, RequestedJpeg);
     }
 
     /// <summary>Writes the flattened picture (annotations and effects): JPEG (quality 92, white background) for .jpg/.jpeg, otherwise PNG at 96 dpi.</summary>
-    public bool ExportTo(string path)
+    public bool ExportTo(string path, bool jpegChosen = false)
     {
         if (disposed) return false;
         try
@@ -211,10 +218,14 @@ public sealed partial class EditorViewModel
             var jpeg = extension.Equals(".jpg", StringComparison.OrdinalIgnoreCase) || extension.Equals(".jpeg", StringComparison.OrdinalIgnoreCase);
             var png = extension.Equals(".png", StringComparison.OrdinalIgnoreCase);
             var appended = !jpeg && !png;
-            if (appended) path += ".png"; // never PNG bytes under a foreign extension
+            if (appended)
+            {
+                jpeg = jpegChosen;
+                path += jpeg ? ".jpg" : ".png"; // never picture bytes under a foreign extension
+            }
             if (appended && File.Exists(path))
             {
-                StatusMessage = $"{Path.GetFileName(path)} gibt es schon – bitte mit der Endung .png wählen";
+                StatusMessage = $"{Path.GetFileName(path)} gibt es schon – bitte mit der Endung {Path.GetExtension(path)} wählen";
                 return false;
             }
 
@@ -227,7 +238,7 @@ public sealed partial class EditorViewModel
             using var flat = Flatten();
             if (jpeg) JpegExporter.Write(flat, path);
             else PngExporter.Write(flat, path);
-            StatusMessage = appended ? $"Gespeichert unter {path} (Endung .png ergänzt)" : $"Gespeichert unter {path}";
+            StatusMessage = appended ? $"Gespeichert unter {path} (Endung {Path.GetExtension(path)} ergänzt)" : $"Gespeichert unter {path}";
             return true;
         }
         catch (Exception ex)

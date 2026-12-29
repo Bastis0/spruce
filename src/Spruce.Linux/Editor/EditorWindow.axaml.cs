@@ -169,6 +169,12 @@ public partial class EditorWindow : Window, IEditorView, IEditorHandle
 
     private void OnClosing(object? sender, WindowClosingEventArgs e)
     {
+        if (model?.IsChoosingPath == true) // closing now would lose the path the user is choosing
+        {
+            e.Cancel = true;
+            forceClose = false; // the next ✕ asks again
+            return;
+        }
         if (!forceClose) FlushInput(); // typed text counts as a change before we ask
         if (!forceClose && IsDirty)
         {
@@ -196,8 +202,27 @@ public partial class EditorWindow : Window, IEditorView, IEditorHandle
     private void OnKeyDownFirst(object? sender, KeyEventArgs e)
     {
         EditorInput.Current = e.KeyModifiers;
+        if (KeyBelongsToDropDown(e)) return;
         var typing = (e.Source as Visual)?.FindAncestorOfType<TextBox>(includeSelf: true) is not null;
         if (EditorKeys.Handle(Model, this, e.Key, e.KeyModifiers, typing)) e.Handled = true;
+    }
+
+    /// <summary>
+    /// While a list or drop-down is open its keys are its own: they must not move objects or close the editor. Esc closes
+    /// just the drop-down.
+    /// </summary>
+    private bool KeyBelongsToDropDown(KeyEventArgs e)
+    {
+        var lists = this.GetVisualDescendants().OfType<ComboBox>().Where(c => c.IsDropDownOpen).ToList();
+        var flyouts = this.GetVisualDescendants().OfType<Button>().Select(b => b.Flyout).Where(f => f?.IsOpen == true).ToList();
+        if (lists.Count == 0 && flyouts.Count == 0) return false;
+        if (e.Key == Key.Escape)
+        {
+            foreach (var list in lists) list.IsDropDownOpen = false;
+            if (lists.Count == 0) foreach (var flyout in flyouts) flyout!.Hide();
+            e.Handled = true;
+        }
+        return true;
     }
 
     private void OnKeyUpFirst(object? sender, KeyEventArgs e)
@@ -269,20 +294,19 @@ public partial class EditorWindow : Window, IEditorView, IEditorHandle
         if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder))
             folder = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
 
-        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        // Neither a default extension nor patterns: Avalonia would add ".png" after the dialog has asked about the bare
+        // name, and an existing file would be overwritten unasked. ExportTo adds it itself and refuses then.
+        var jpegType = new FilePickerFileType("JPEG-Bild (*.jpg;*.jpeg)") { MimeTypes = ["image/jpeg"] };
+        var result = await StorageProvider.SaveFilePickerWithResultAsync(new FilePickerSaveOptions
         {
             Title = "Bild speichern unter",
-            SuggestedFileName = suggestedName,
+            SuggestedFileName = suggestedName + ".png",
             SuggestedStartLocation = await StorageProvider.TryGetFolderFromPathAsync(folder),
-            DefaultExtension = "png",
             ShowOverwritePrompt = true,
-            FileTypeChoices =
-            [
-                new FilePickerFileType("PNG-Bild (*.png)") { Patterns = ["*.png"] },
-                new FilePickerFileType("JPEG-Bild (*.jpg;*.jpeg)") { Patterns = ["*.jpg", "*.jpeg"] },
-            ],
+            FileTypeChoices = [new FilePickerFileType("PNG-Bild (*.png)") { MimeTypes = ["image/png"] }, jpegType],
         });
-        if (file?.TryGetLocalPath() is not { } path) return null;
+        if (result.File?.TryGetLocalPath() is not { } path) return null;
+        Model.RequestedJpeg = result.SelectedFileType?.Name == jpegType.Name;
 
         if (System.IO.Path.GetDirectoryName(path) is { Length: > 0 } chosen && chosen != settings.LastExportFolder)
         {

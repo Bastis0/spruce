@@ -83,6 +83,7 @@ public sealed class CanvasView : Control
         gridOptions = viewModel.Grid;
         gridOptions.PropertyChanged += OnGridChanged;
         scrollViewer.SizeChanged += OnScrollerSizeChanged;
+        scrollViewer.ScrollChanged += OnScrolled;
         UpdateScaling();
         QueueRender();
     }
@@ -107,12 +108,16 @@ public sealed class CanvasView : Control
         if (gridOptions is not null) gridOptions.PropertyChanged -= OnGridChanged;
         gridOptions = null;
         if (scroller is not null) scroller.SizeChanged -= OnScrollerSizeChanged;
+        if (scroller is not null) scroller.ScrollChanged -= OnScrolled;
         vm = null;
         scroller = null;
         shown?.Dispose();
         shown = null;
         shownFrom = null;
     }
+
+    /// <summary>What is visible changed: the checkerboard and the live frame only cover that part.</summary>
+    private void OnScrolled(object? sender, ScrollChangedEventArgs e) => InvalidateVisual();
 
     // ---- monitor scaling --------------------------------------------------------------------------------
 
@@ -190,6 +195,7 @@ public sealed class CanvasView : Control
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(EditorViewModel.Zoom)) OnZoomChanged();
+        else if (e.PropertyName == nameof(EditorViewModel.IsGestureActive)) QueueRender(); // the whole picture again after a drag
         else if (e.PropertyName is nameof(EditorViewModel.ActiveTool) or nameof(EditorViewModel.CanvasMode)) UpdateCursor();
     }
 
@@ -301,7 +307,7 @@ public sealed class CanvasView : Control
     {
         renderQueued = false;
         if (vm is null) return;
-        vm.RefreshPreview();
+        if (!DrawsLive) vm.RefreshPreview(); // while dragging on a large capture only the visible part is drawn, in Render
         if (vm.ImageWidth != lastImageWidth || vm.ImageHeight != lastImageHeight)
         {
             lastImageWidth = vm.ImageWidth;
@@ -334,13 +340,36 @@ public sealed class CanvasView : Control
         var origin = OriginFor(Scale);
         var rect = new Rect(origin.X, origin.Y, vm.ImageWidth * Scale, vm.ImageHeight * Scale);
         DrawCheckerboard(dc, rect);
-        dc.DrawImage(image, rect);
+        if (DrawsLive) DrawLive(dc, rect);
+        else dc.DrawImage(image, rect);
         dc.DrawRectangle(null, EdgePen, new Rect(rect.X - 0.5, rect.Y - 0.5, rect.Width + 1, rect.Height + 1));
         DrawGrid(dc, origin);
         if (vm.CanvasMode is { } mode)
             mode.Draw(dc, new CanvasDrawContext(ToView, Scale, Bounds.Size, PixelsPerDip));
         else
             SelectionAdorner.Draw(dc, vm.SelectedObjects, vm.RubberBand, ToView, vm.HandleRotateOffset);
+    }
+
+    /// <summary>
+    /// Captures above this many pixels are not rendered as a whole while a gesture runs (a 12600×2512 capture takes over
+    /// half a second per frame); the debug render lowers it to show that path.
+    /// </summary>
+    internal long LiveFrameAbovePixels { get; set; } = 3_000_000;
+
+    private bool DrawsLive => vm is { IsGestureActive: true } && (long)vm.ImageWidth * vm.ImageHeight > LiveFrameAbovePixels;
+
+    /// <summary>The visible part of the picture, rendered at exactly the screen's resolution.</summary>
+    private void DrawLive(DrawingContext dc, Rect rect)
+    {
+        var visible = scroller is { Viewport.Width: > 0 } s ? rect.Intersect(new Rect((Point)s.Offset, s.Viewport)) : rect;
+        var width = (int)Math.Ceiling(visible.Width * PixelsPerDip);
+        var height = (int)Math.Ceiling(visible.Height * PixelsPerDip);
+        if (width <= 0 || height <= 0) return;
+
+        using var frame = new SKBitmap(new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Premul));
+        vm!.RenderView(frame, (float)vm.Zoom, (float)((visible.X - rect.X) * PixelsPerDip), (float)((visible.Y - rect.Y) * PixelsPerDip));
+        using var bitmap = new Bitmap(PixelFormat.Rgba8888, AlphaFormat.Premul, frame.GetPixels(), new PixelSize(width, height), new Vector(96, 96), frame.RowBytes);
+        dc.DrawImage(bitmap, new Rect(visible.X, visible.Y, width / PixelsPerDip, height / PixelsPerDip));
     }
 
     /// <summary>White with grey 8 px squares behind transparent parts; only the visible cells are painted.</summary>

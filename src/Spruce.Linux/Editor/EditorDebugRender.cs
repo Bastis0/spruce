@@ -39,6 +39,7 @@ internal static class EditorDebugRender
             vm.Grid.Visible = variant.Length == 0;
             Layout(window, width);
             window.Surface.ApplyDpi(scale);
+            if (variant == "drag") window.Surface.LiveFrameAbovePixels = 0;
             window.Surface.FlushRender();
             Layout(window, width);
             Prepare(vm, variant);
@@ -100,6 +101,11 @@ internal static class EditorDebugRender
                 vm.ClearSelection();
                 vm.BeginEyedropper(_ => { });
                 vm.CanvasMode?.OnMove(new Spruce.Core.Geometry.Point(190, 100));
+                break;
+            case "drag": // held in the middle of a drag, drawn the way very large captures are
+                vm.ClearSelection();
+                vm.BeginGesture();
+                vm.Mutate(d => d.Objects.OfType<RectObject>().First().Bounds = new Spruce.Core.Geometry.Rect(120, 330, 260, 110));
                 break;
             case "grid": // the grid on, the drop-down of its options laid over the picture
                 vm.Grid.Visible = true;

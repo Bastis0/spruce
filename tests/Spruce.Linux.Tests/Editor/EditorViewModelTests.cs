@@ -125,6 +125,35 @@ public sealed class EditorViewModelTests : IDisposable
     }
 
     [Fact]
+    public void EndeEinerGeste_WirdGemeldet()
+    {
+        using var vm = Load();
+        var changes = new List<bool>();
+        vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(EditorViewModel.IsGestureActive)) changes.Add(vm.IsGestureActive); };
+
+        vm.BeginGesture();
+        vm.EndGesture();
+        vm.BeginGesture();
+        vm.CancelGesture();
+
+        Assert.Equal([true, false, true, false], changes);
+    }
+
+    [Fact]
+    public void JpegGewaehlt_OhneEndung_SchreibtEineJpgDatei()
+    {
+        using var vm = Load();
+        var folder = Path.Combine(root, "export-jpg");
+        Directory.CreateDirectory(folder);
+
+        Assert.True(vm.ExportTo(Path.Combine(folder, "bild"), jpegChosen: true));
+
+        var written = File.ReadAllBytes(Path.Combine(folder, "bild.jpg"));
+        Assert.Equal((byte)0xFF, written[0]);
+        Assert.False(vm.ExportTo(Path.Combine(folder, "bild"), jpegChosen: true)); // the dialog never asked about bild.jpg
+    }
+
+    [Fact]
     public async Task Kopieren_OhneZwischenablage_SagtEs()
     {
         using var vm = Load(new FakeClipboard(Task.FromResult(false)));
