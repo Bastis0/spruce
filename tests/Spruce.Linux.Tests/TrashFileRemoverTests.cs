@@ -66,11 +66,11 @@ public sealed class TrashFileRemoverTests : IDisposable
         if (OperatingSystem.IsWindows()) return;
         var drive = Path.Combine(root, "stick");
         var file = Put("stick/fotos/a.png");
-        var remover = new TrashFileRemover(data, p => p.StartsWith(drive, StringComparison.Ordinal) ? drive : "/", userId: 1234);
+        var remover = OnDrive(drive);
 
         remover.Remove(file);
 
-        var trash = Path.Combine(drive, ".Trash-1234");
+        var trash = Path.Combine(drive, ".Trash-" + Uid);
         Assert.True(File.Exists(Path.Combine(trash, "files", "a.png")));
         Assert.Equal("Path=fotos/a.png", Info(trash, "a.png")[1]);
         Assert.False(Directory.Exists(Path.Combine(data, "Trash")));
@@ -97,5 +97,66 @@ public sealed class TrashFileRemoverTests : IDisposable
 
         var info = Path.Combine(data, "Trash", "info");
         Assert.True(!Directory.Exists(info) || Directory.GetFiles(info).Length == 0);
+    }
+
+    private static int Uid => int.Parse(File.ReadLines("/proc/self/status").First(l => l.StartsWith("Uid:", StringComparison.Ordinal))
+        .Split('\t', StringSplitOptions.RemoveEmptyEntries)[1]);
+
+    private TrashFileRemover OnDrive(string drive, int? userId = null) =>
+        new(data, p => p.StartsWith(drive, StringComparison.Ordinal) ? drive : "/", userId ?? Uid);
+
+    /// <summary>On a foreign drive someone else may have prepared the trash: a link there must never receive the file.</summary>
+    [Theory]
+    [InlineData("")]
+    [InlineData("files")]
+    [InlineData("info")]
+    public void VerknuepfungImLaufwerkPapierkorb_WirdNichtBenutzt(string part)
+    {
+        if (OperatingSystem.IsWindows()) return;
+        var drive = Path.Combine(root, "stick");
+        var file = Put("stick/a.png", "bild");
+        var elsewhere = Path.Combine(root, "fremd");
+        Directory.CreateDirectory(elsewhere);
+        var link = Path.Combine(drive, ".Trash-" + Uid, part).TrimEnd('/');
+        Directory.CreateDirectory(Path.GetDirectoryName(link)!);
+        Directory.CreateSymbolicLink(link, elsewhere);
+
+        Assert.ThrowsAny<IOException>(() => OnDrive(drive).Remove(file));
+
+        Assert.Equal("bild", File.ReadAllText(file));
+        Assert.Empty(Directory.GetFileSystemEntries(elsewhere));
+    }
+
+    [Fact]
+    public void PapierkorbEinesAnderenBenutzers_WirdNichtBenutzt()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        var drive = Path.Combine(root, "stick");
+        var file = Put("stick/a.png", "bild");
+        var other = Uid + 1; // the folder below belongs to us, so for "other" it is foreign
+        Directory.CreateDirectory(Path.Combine(drive, ".Trash-" + other));
+
+        Assert.ThrowsAny<IOException>(() => OnDrive(drive, other).Remove(file));
+
+        Assert.Equal("bild", File.ReadAllText(file));
+    }
+
+    [Fact]
+    public void UnsichererGemeinsamerPapierkorb_FaelltAufDenEigenenZurueck()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        var drive = Path.Combine(root, "stick");
+        var file = Put("stick/a.png", "bild");
+        var shared = Path.Combine(drive, ".Trash");
+        var elsewhere = Path.Combine(root, "fremd");
+        Directory.CreateDirectory(shared);
+        Directory.CreateDirectory(elsewhere);
+        File.SetUnixFileMode(shared, File.GetUnixFileMode(shared) | UnixFileMode.StickyBit);
+        Directory.CreateSymbolicLink(Path.Combine(shared, Uid.ToString()), elsewhere);
+
+        OnDrive(drive).Remove(file);
+
+        Assert.True(File.Exists(Path.Combine(drive, ".Trash-" + Uid, "files", "a.png")));
+        Assert.Empty(Directory.GetFileSystemEntries(elsewhere));
     }
 }

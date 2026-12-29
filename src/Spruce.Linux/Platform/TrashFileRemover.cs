@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Spruce.Core.Storage;
 
 namespace Spruce.Linux.Platform;
@@ -18,18 +19,24 @@ public sealed class TrashFileRemover(string dataHome, Func<string, string>? moun
         var file = RealDirectory(Path.GetFullPath(path));
         var drive = mountPointOf(file);
         var home = drive == mountPointOf(RealDirectory(Path.GetFullPath(dataHome)));
-        var trash = home ? Path.Combine(dataHome, "Trash") : DriveTrash(drive);
-        var files = Path.Combine(trash, "files");
-        var info = Path.Combine(trash, "info");
+        string trash;
         try
         {
-            CreatePrivate(files);
-            CreatePrivate(info);
+            if (home) CreatePrivate(trash = Path.Combine(dataHome, "Trash"));
+            else trash = DriveTrash(drive);
+            if (!home) Require(Prepare(Path.Combine(trash, "files")) && Prepare(Path.Combine(trash, "info")), path);
+            else
+            {
+                CreatePrivate(Path.Combine(trash, "files"));
+                CreatePrivate(Path.Combine(trash, "info"));
+            }
         }
-        catch (UnauthorizedAccessException ex)
+        catch (Exception ex) when (ex is UnauthorizedAccessException or DllNotFoundException or EntryPointNotFoundException)
         {
             throw new IOException($"Kein Papierkorb für \"{path}\".", ex);
         }
+        var files = Path.Combine(trash, "files");
+        var info = Path.Combine(trash, "info");
 
         var (name, record) = Reserve(files, info, Path.GetFileName(file));
         try
@@ -64,15 +71,55 @@ public sealed class TrashFileRemover(string dataHome, Func<string, string>? moun
         }
     }
 
+    /// <summary>
+    /// The trash folder on a foreign drive. Others may write there, so nothing found is trusted: every folder used has
+    /// to be a real directory of our own, never a link.
+    /// </summary>
     private string DriveTrash(string drive)
     {
         var uid = userId ?? CurrentUserId();
         var shared = new DirectoryInfo(Path.Combine(drive, ".Trash"));
         // an administrator's shared trash is only safe as a real directory with the sticky bit
         if (shared.Exists && shared.LinkTarget is null && !OperatingSystem.IsWindows() && (shared.UnixFileMode & UnixFileMode.StickyBit) != 0)
-            return Path.Combine(shared.FullName, uid.ToString());
-        return Path.Combine(drive, ".Trash-" + uid);
+        {
+            var mine = Path.Combine(shared.FullName, uid.ToString());
+            try
+            {
+                if (Prepare(mine)) return mine;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* fall back to our own */ }
+        }
+        var own = Path.Combine(drive, ".Trash-" + uid);
+        Require(Prepare(own), own);
+        return own;
     }
+
+    /// <summary>Creates the folder when missing; true when it is then a real directory owned by us.</summary>
+    private bool Prepare(string directory)
+    {
+        if (new FileInfo(directory).LinkTarget is not null) return false; // before creating: never through a link
+        CreatePrivate(directory);
+        return OwnerOfDirectory(directory) == (userId ?? CurrentUserId());
+    }
+
+    private static void Require(bool safe, string path)
+    {
+        if (!safe) throw new IOException($"Kein sicherer Papierkorb für \"{path}\": Der Ordner gehört nicht uns oder ist eine Verknüpfung.");
+    }
+
+    /// <summary>The owner of a real directory, null for anything else; links are not followed.</summary>
+    private static int? OwnerOfDirectory(string path)
+    {
+        // struct statx has the same layout on every architecture: stx_uid at 20, stx_mode at 28
+        const int currentDirectory = -100, doNotFollow = 0x100;
+        const uint basicStats = 0x7ff;
+        var buffer = new byte[256];
+        if (statx(currentDirectory, path, doNotFollow, basicStats, buffer) != 0) return null;
+        return (BitConverter.ToUInt16(buffer, 28) & 0xF000) == 0x4000 ? (int)BitConverter.ToUInt32(buffer, 20) : null;
+    }
+
+    [DllImport("libc.so.6", SetLastError = true)]
+    private static extern int statx(int directory, [MarshalAs(UnmanagedType.LPUTF8Str)] string path, int flags, uint mask, byte[] buffer);
 
     private static void CreatePrivate(string directory)
     {
