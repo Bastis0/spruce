@@ -170,13 +170,13 @@ internal static class EditorDebugRender
     }
 
     /// <summary>A window that is never shown is not laid out by Avalonia: style it and lay out its template ourselves.</summary>
-    private static Control Layout(EditorWindow window, int width)
+    internal static Control Layout(Window window, int width, int height = Height)
     {
         Dispatcher.UIThread.RunJobs();
         window.ApplyStyling();
         window.ApplyTemplate();
         var root = (Control)window.GetVisualChildren().Single();
-        var size = new Size(width, Height);
+        var size = new Size(width, height);
         // presenters create their children while laying out: go again until nothing new appears
         for (int pass = 0, seen = -1; pass < 10 && seen != root.GetVisualDescendants().Count(); pass++)
         {

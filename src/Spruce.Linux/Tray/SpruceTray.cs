@@ -15,7 +15,7 @@ internal sealed class SpruceTray : IDisposable
     private readonly TrayIcon icon;
 
     public SpruceTray(Application application, bool canSetUp, Action<CaptureSource, bool, bool> capture,
-        Action pickColor, Action setUp, Action remove, Action quit)
+        Action pickColor, Action setUp, Action remove, Action openWorkspace, Action iconClicked, Action quit)
     {
         var setUpItem = Item("Globale Tasten einrichten", setUp);
         setUpItem.IsEnabled = canSetUp; // the desktop file has to point at an AppImage
@@ -28,6 +28,7 @@ internal sealed class SpruceTray : IDisposable
             Item("Letzter Bereich", () => capture(CaptureSource.LastRegion, false, false)),
             Item("Verzögerte Aufnahme", () => capture(CaptureSource.Region, true, false)),
             Item("Farbe vom Bildschirm aufnehmen", pickColor),
+            Item("Arbeitsbereich öffnen", openWorkspace),
             new NativeMenuItemSeparator(),
             setUpItem,
             Item("Globale Tasten entfernen", remove),
@@ -39,8 +40,8 @@ internal sealed class SpruceTray : IDisposable
         icon = new TrayIcon { ToolTipText = "Spruce", Icon = new WindowIcon(stream), Menu = menu };
         icon.Clicked += (_, _) =>
         {
-            AppLog.Write("Linksklick im Infobereich: Aufnahme");
-            capture(CaptureSource.Region, false, false); // until there is a workspace window to open
+            AppLog.Write("Linksklick im Infobereich: Arbeitsbereich");
+            iconClicked();
         };
         TrayIcon.SetIcons(application, [icon]);
     }

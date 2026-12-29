@@ -1,12 +1,15 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
+using Spruce.Core.Geometry;
 using Spruce.Core.Settings;
 using Spruce.Core.Storage;
 using Spruce.Linux.Capture;
 using Spruce.Linux.Editor;
 using Spruce.Linux.Platform;
 using Spruce.Linux.Tray;
+using Spruce.Linux.Workspace;
 
 namespace Spruce.Linux;
 
@@ -21,13 +24,17 @@ internal sealed class Resident : IDisposable
     private readonly Notifier notifier = new();
     private readonly GlobalHotkeys hotkeys;
     private readonly EditorWindows editors;
+    private readonly PathLayout layout;
+    private readonly IClipboardTarget clipboard;
     private SpruceTray? tray;
+    private WorkspaceWindow? workspace;
+    private DateTime? workspaceOpenedByClick;
     private bool configuring;
 
     public Resident(Application application)
     {
         this.application = application;
-        var layout = new PathLayout(AppLocation.ProgramDirectory(appImage, AppContext.BaseDirectory));
+        layout = new PathLayout(AppLocation.ProgramDirectory(appImage, AppContext.BaseDirectory));
         var runtimeDir = Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR") is { Length: > 0 } dir ? dir : layout.DataRoot;
         Directory.CreateDirectory(runtimeDir);
 
@@ -37,7 +44,7 @@ internal sealed class Resident : IDisposable
         screen = new PortalScreenSource(runtimeDir);
         hotkeys = new GlobalHotkeys(DesktopEntry.UserApplications, settings,
             (source, delayed, edit) => Dispatcher.UIThread.Post(() => Capture(source, delayed, withEditor: edit)));
-        var clipboard = new HelperClipboard(helper, runtimeDir);
+        clipboard = new HelperClipboard(helper, runtimeDir);
         editors = new EditorWindows(layout, settings, clipboard);
         EditorLauncher.Notify = text => notifier.Show(text, isError: true);
         EditorLauncher.PickScreenColor = () => PickColor(preDelayMs: 250); // the editor menu is closing
@@ -55,6 +62,8 @@ internal sealed class Resident : IDisposable
             pickColor: () => PickColor(preDelayMs: 300),
             setUp: () => Configure(SetUpAsync),
             remove: () => Configure(RemoveHotkeysAsync),
+            openWorkspace: ShowWorkspace,
+            iconClicked: ToggleWorkspaceFromIcon,
             quit: () => desktop.TryShutdown());
         // asked before any window closes: the first unsaved editor shows its question and nothing else happens
         desktop.ShutdownRequested += (_, e) => { if (!editors.Open.MayExit()) e.Cancel = true; };
@@ -63,6 +72,60 @@ internal sealed class Resident : IDisposable
 
         if (appImage is not null) DesktopEntry.RepairIfStale(DesktopEntry.UserApplications, appImage);
         await hotkeys.ResumeAsync();
+    }
+
+    /// <summary>Left click on the icon: open the collection, or close it when it was just in front.</summary>
+    private void ToggleWorkspaceFromIcon()
+    {
+        var now = DateTime.UtcNow;
+        var action = TrayToggle.Decide(
+            isOpen: workspace is { IsVisible: true },
+            isMinimized: workspace?.WindowState == WindowState.Minimized,
+            isActive: workspace?.IsActive == true,
+            lastDeactivated: workspace?.LastDeactivatedUtc,
+            now,
+            workspaceOpenedByClick,
+            TimeSpan.FromMilliseconds(400));
+        if (action == TrayToggle.Action.Close)
+        {
+            workspaceOpenedByClick = null;
+            workspace?.Close(); // like its own close button: remembers the size
+        }
+        else if (action == TrayToggle.Action.Open)
+        {
+            workspaceOpenedByClick = now;
+            ShowWorkspace();
+        }
+    }
+
+    private void ShowWorkspace()
+    {
+        try
+        {
+            if (workspace is null)
+            {
+                var viewModel = new WorkspaceViewModel(layout, settings, settings.Current.ActiveWorkspace,
+                    name =>
+                    {
+                        settings.Current.ActiveWorkspace = name;
+                        settings.Save();
+                    },
+                    new TrashFileRemover(Path.GetDirectoryName(DesktopEntry.UserApplications)!), clipboard,
+                    new WorkspaceActions((name, id) => editors.Show(name, id), editors.Open.IsOpen, FileManager.Reveal));
+                var window = new WorkspaceWindow(viewModel,
+                    (source, edit) => configuring ? Task.FromResult(false) : Flow.RunAsync(source, withEditor: edit));
+                window.Closed += (_, _) => workspace = null;
+                workspace = window;
+            }
+            workspace.Bring();
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error("Der Arbeitsbereich konnte nicht geöffnet werden", ex);
+            workspace?.Detach();
+            workspace = null;
+            notifier.Show("Der Arbeitsbereich konnte nicht geöffnet werden – Details in spruce.log", isError: true);
+        }
     }
 
     private void Capture(CaptureSource source, bool delayed, int preDelayMs = 0, bool withEditor = false)

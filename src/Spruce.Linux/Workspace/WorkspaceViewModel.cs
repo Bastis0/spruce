@@ -98,6 +98,9 @@ public sealed class WorkspaceViewModel : INotifyPropertyChanged
     /// <summary>The list was re-read and the tiles are in line with it (the window then re-checks which thumbnails are due).</summary>
     public event Action? Refreshed;
 
+    /// <summary>A tile now shows its name box (the window puts the caret there).</summary>
+    public event Action? RenameStarted;
+
     public ObservableCollection<CaptureViewModel> Items { get; } = [];
     public ObservableCollection<string> Workspaces { get; } = [];
 
@@ -446,6 +449,7 @@ public sealed class WorkspaceViewModel : INotifyPropertyChanged
         if (RefuseWhileInEditor([item.Id])) return;
         item.EditText = item.Id;
         item.IsRenaming = true;
+        RenameStarted?.Invoke();
     }
 
     private bool HasSelection() => Items.Any(i => i.IsSelected);
@@ -618,8 +622,12 @@ public sealed class WorkspaceViewModel : INotifyPropertyChanged
             else Items.Insert(i, wanted[i]);
         }
 
+        var sizes = Items.GroupBy(i => i.GroupLabel).ToDictionary(g => g.Key, g => g.Count());
         for (var i = 0; i < Items.Count; i++)
+        {
+            Items[i].GroupCount = sizes[Items[i].GroupLabel];
             Items[i].IsFirstInGroup = i == 0 || Items[i - 1].GroupLabel != Items[i].GroupLabel;
+        }
 
         RaiseCommandStates(); // a selected tile that left the list reports no selection change
         Raise(nameof(CountText));

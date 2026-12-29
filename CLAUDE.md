@@ -39,6 +39,7 @@ dotnet test tests/Spruce.Linux.Tests
 src/Spruce.Linux/bin/Debug/net10.0/spruce --debug-render-overlay /tmp/overlay.png [pick]     # pick = Farbwahl
 #   --debug-render-editor[-text|-step|-crop|-polygon|-effects|-grid|-pipette|-drag] /tmp/editor.png [1.5 [940]]   (Editorfenster, Skalierung, Breite;
 #       prüft auch, dass bloßes Auswählen nichts ändert)
+#   --debug-render-workspace /tmp/sammlung.png [1.5 [confirm|rename|empty|search|large]]   (Arbeitsbereich)
 #       Handprüfliste: docs/linux/handpruefung.md
 # Version: jede Änderung oder Ergänzung, die zum Testen hinausgeht, bekommt eine neue Versionsnummer
 #       (csproj der Linux-Fassung und Abschnitt "Linux x.y.z" in CHANGELOG.md, im selben Commit)
@@ -60,7 +61,9 @@ registriert wirklich kurz Hotkeys.
    Entpack-Zwischenspeicher `%TEMP%\.net\Spruce\…` (Programmcode, keine Daten) und, auf Wunsch des Nutzers, die
    zwei Registrywerte aus Regel 13. **Linux:** `SpruceData/` liegt neben der AppImage-Datei (`$APPIMAGE`,
    `AppLocation`); außerhalb nur die Dateien aus Regel 13 und in `$XDG_RUNTIME_DIR` Sperrdatei, Socket und kurzlebige
-   Bilder (Modus 0600, sofort gelöscht; Reste beendeter Prozesse räumt `RuntimeFiles` beim Start weg).
+   Bilder (Modus 0600, sofort gelöscht; Reste beendeter Prozesse räumt `RuntimeFiles` beim Start weg). Gelöschte Aufnahmen gehen
+   in den Papierkorb nach freedesktop.org (`TrashFileRemover`: `$XDG_DATA_HOME/Trash` bzw. `.Trash-$uid` auf dem
+   Laufwerk der Datei); geht das nicht, bleibt die Datei stehen.
 3. **Kein Netzwerk, keine Telemetrie, keine Update-Prüfung.** Nie.
 4. **Nichts ungefragt mitten auf dem Bildschirm** (das ist der Grund für den Nachbau): **keine ungefragten Dialoge,
    nie ein Meldungsfenster (`MessageBox`), keine Popups.** Fehler gehen in `SpruceData/spruce.log`, Rückmeldungen

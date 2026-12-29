@@ -1,0 +1,226 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ws="using:Spruce.Linux.Workspace"
+        x:Class="Spruce.Linux.Workspace.WorkspaceWindow" x:DataType="ws:WorkspaceViewModel"
+        Icon="/Assets/spruce.ico" Title="Spruce — Arbeitsbereich" Width="960" Height="640" MinWidth="900" MinHeight="320">
+    <Window.Styles>
+        <Style Selector="Button.tool">
+            <Setter Property="Padding" Value="7,3" />
+            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="Margin" Value="0,0,5,0" />
+        </Style>
+        <Style Selector="Button.tool.symbol">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Width" Value="32" />
+        </Style>
+        <Style Selector="Button.preset">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+            <Setter Property="Padding" Value="6,2" />
+            <Setter Property="MinHeight" Value="22" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.preset.current">
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="StackPanel.row Path">
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.tile">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="5" />
+            <Setter Property="Margin" Value="2" />
+        </Style>
+        <Style Selector="Border.tile:pointerover">
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+        </Style>
+        <Style Selector="Border.tile.selected">
+            <Setter Property="Background" Value="{StaticResource AccentSelectedFillBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <!-- toolbar -->
+        <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="0,0,0,1" Padding="10,7">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                <StackPanel Orientation="Horizontal">
+                    <Button Name="NewCaptureButton" Classes="primary" Padding="9,3" MinHeight="30" Margin="0,0,10,0" ToolTip.Tip="Neue Aufnahme">
+                        <StackPanel Classes="row" Orientation="Horizontal">
+                            <Viewbox Width="14" Height="14" Margin="0,0,7,0"><Canvas Width="24" Height="24"><Path Classes="glyph" Data="M12,4 V20 M4,12 H20" /></Canvas></Viewbox>
+                            <TextBlock VerticalAlignment="Center" Text="Neue Aufnahme" />
+                            <Viewbox Width="10" Height="10" Margin="8,1,0,0"><Canvas Width="24" Height="24"><Path Classes="glyph" Data="M5,9 L12,16 L19,9" /></Canvas></Viewbox>
+                        </StackPanel>
+                        <Button.Flyout>
+                            <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                                <MenuItem Header="Bereich" Command="{Binding NewCaptureCommand}" CommandParameter="Region" />
+                                <MenuItem Header="Bereich mit Editor" Command="{Binding NewCaptureCommand}" CommandParameter="RegionEditor" />
+                                <MenuItem Header="Ganzer Bildschirm" Command="{Binding NewCaptureCommand}" CommandParameter="FullScreen" />
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+                    <Button Classes="tool" Command="{Binding EditCommand}" ToolTip.Tip="Im Editor öffnen (Eingabe)">
+                        <StackPanel Classes="row" Orientation="Horizontal">
+                            <Viewbox Width="14" Height="14" Margin="0,0,7,0"><Canvas Width="24" Height="24"><Path Classes="glyph" Data="M4,20 L5,15 L16,4 L20,8 L9,19 Z M14,6 L18,10" /></Canvas></Viewbox>
+                            <TextBlock VerticalAlignment="Center" Text="Bearbeiten" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="tool" Command="{Binding CopyCommand}" ToolTip.Tip="In die Zwischenablage kopieren (Strg+C)">
+                        <StackPanel Classes="row" Orientation="Horizontal">
+                            <Viewbox Width="14" Height="14" Margin="0,0,7,0"><Canvas Width="24" Height="24"><Path Classes="glyph" Data="M9,8 H20 V21 H9 Z M5,16 H4 V3 H15 V4" /></Canvas></Viewbox>
+                            <TextBlock VerticalAlignment="Center" Text="Kopieren" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="tool symbol" Command="{Binding DuplicateCommand}" ToolTip.Tip="Kopie anlegen, z. B. für eine zweite Variante (Strg+D)">
+                        <StackPanel Classes="row" Orientation="Horizontal">
+                            <Viewbox Width="14" Height="14"><Canvas Width="24" Height="24"><Path Classes="glyph" Data="M8,8 H21 V21 H8 Z M16,4 H3 V16 M14.5,11 V18 M11,14.5 H18" /></Canvas></Viewbox>
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="tool symbol" Command="{Binding RenameCommand}" ToolTip.Tip="Umbenennen (F2)">
+                        <StackPanel Classes="row" Orientation="Horizontal">
+                            <Viewbox Width="14" Height="14"><Canvas Width="24" Height="24"><Path Classes="glyph" Data="M13,7 H3 V17 H13 M17,7 H21 V17 H17 M15,4 V20 M12.5,4 H17.5 M12.5,20 H17.5" /></Canvas></Viewbox>
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="tool" Command="{Binding DeleteCommand}" ToolTip.Tip="Löschen (Entf)">
+                        <StackPanel Classes="row" Orientation="Horizontal">
+                            <Viewbox Width="14" Height="14" Margin="0,0,7,0"><Canvas Width="24" Height="24"><Path Classes="glyph" Data="M4,6 H20 M9,6 V3 H15 V6 M6,6 L7,21 H17 L18,6 M10,10 V17 M14,10 V17" /></Canvas></Viewbox>
+                            <TextBlock VerticalAlignment="Center" Text="Löschen" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="tool symbol" Command="{Binding RevealCommand}" ToolTip.Tip="Im Dateimanager zeigen">
+                        <StackPanel Classes="row" Orientation="Horizontal">
+                            <Viewbox Width="14" Height="14"><Canvas Width="24" Height="24"><Path Classes="glyph" Data="M3,19 V5 H9 L12,8 H21 V19 Z" /></Canvas></Viewbox>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <ComboBox Grid.Column="2" Width="130" Height="28" Margin="0,0,8,0" ItemsSource="{Binding Workspaces}"
+                          SelectedItem="{Binding SelectedWorkspace, Mode=TwoWay}" IsVisible="{Binding ShowWorkspaceSelector}"
+                          ToolTip.Tip="Arbeitsbereich" />
+                <TextBox Name="SearchBox" Grid.Column="3" Width="150" Height="28" PlaceholderText="Suchen …"
+                         Text="{Binding SearchText, Mode=TwoWay}" ToolTip.Tip="Suchen nach Name oder Datum (Strg+F)">
+                    <TextBox.InnerLeftContent>
+                        <Viewbox Width="12" Height="12" Margin="6,0,0,0"><Canvas Width="24" Height="24">
+                            <Path Stroke="{StaticResource TextMutedBrush}" StrokeThickness="2.2" Data="M10,3 A7,7 0 1 1 9.99,3 M15,15 L21,21" />
+                        </Canvas></Viewbox>
+                    </TextBox.InnerLeftContent>
+                </TextBox>
+            </Grid>
+        </Border>
+
+        <!-- captures, grouped by day -->
+        <Grid Grid.Row="1">
+            <ScrollViewer Name="Scroll" Focusable="True" Background="{StaticResource BackgroundBrush}"
+                          HorizontalScrollBarVisibility="Disabled">
+                <ScrollViewer.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="Bearbeiten" Command="{Binding EditCommand}" InputGesture="Enter" />
+                        <MenuItem Header="Kopieren" Command="{Binding CopyCommand}" InputGesture="Ctrl+C" />
+                        <MenuItem Header="Duplizieren" Command="{Binding DuplicateCommand}" InputGesture="Ctrl+D" />
+                        <MenuItem Header="Umbenennen" Command="{Binding RenameCommand}" InputGesture="F2" />
+                        <MenuItem Header="Löschen" Command="{Binding DeleteCommand}" InputGesture="Delete" />
+                        <Separator />
+                        <MenuItem Header="Im Dateimanager zeigen" Command="{Binding RevealCommand}" />
+                    </ContextMenu>
+                </ScrollViewer.ContextMenu>
+                <!-- lines of tiles; only the visible lines exist -->
+                <ItemsControl Name="Tiles" Margin="8,0,8,8">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <VirtualizingStackPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="ws:TileRow">
+                            <StackPanel>
+                                <StackPanel Height="40" Orientation="Horizontal" Margin="6,0,0,0" IsVisible="{Binding HasHeader}">
+                                    <TextBlock Text="{Binding Header}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Bottom" Margin="0,0,0,4" />
+                                    <TextBlock Text="{Binding Count}" Margin="10,0,0,5" Foreground="{StaticResource TextMutedBrush}"
+                                               VerticalAlignment="Bottom" />
+                                </StackPanel>
+                                <ItemsControl ItemsSource="{Binding Tiles}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="ws:CaptureViewModel">
+                                        <Border Classes="tile" Classes.selected="{Binding IsSelected}">
+                                            <ToolTip.Tip>
+                                                <TextBlock Text="{Binding ToolTipText}" />
+                                            </ToolTip.Tip>
+                                            <StackPanel Width="{Binding $parent[Window].((ws:WorkspaceViewModel)DataContext).ThumbWidth}">
+                                                <Border Background="#E6E9E7" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                                                        Height="{Binding $parent[Window].((ws:WorkspaceViewModel)DataContext).ThumbHeight}">
+                                                    <Panel>
+                                                        <Viewbox Width="24" Height="24" IsVisible="{Binding Thumbnail, Converter={x:Static ObjectConverters.IsNull}}">
+                                                            <Canvas Width="24" Height="24">
+                                                                <Path Stroke="{StaticResource TextMutedBrush}" StrokeThickness="1.5" Opacity="0.5"
+                                                                      Data="M3,4 H21 V20 H3 Z M3,17 L9,11 L14,16 L17,13 L21,17" />
+                                                            </Canvas>
+                                                        </Viewbox>
+                                                        <Image Source="{Binding Thumbnail}" Stretch="Uniform" Margin="2"
+                                                               RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                                        <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,5,0" Width="20" Height="20"
+                                                                CornerRadius="10" Background="{StaticResource AccentBrush}" IsVisible="{Binding HasSidecar}"
+                                                                ToolTip.Tip="Bearbeitet, weiter editierbar">
+                                                            <Viewbox Width="11" Height="11"><Canvas Width="24" Height="24">
+                                                                <Path Stroke="White" StrokeThickness="2.4" Data="M4,20 L5,15 L16,4 L20,8 L9,19 Z" />
+                                                            </Canvas></Viewbox>
+                                                        </Border>
+                                                    </Panel>
+                                                </Border>
+                                                <TextBlock Text="{Binding Caption}" Margin="0,5,0,0" HorizontalAlignment="Center" FontSize="11"
+                                                           Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis"
+                                                           IsVisible="{Binding !IsRenaming}" />
+                                                <TextBox Name="RenameBox" SelectionForegroundBrush="White" Text="{Binding EditText, Mode=TwoWay}" Margin="0,3,0,0" FontSize="11"
+                                                         Padding="2,1" MinHeight="20" IsVisible="{Binding IsRenaming}" />
+                                            </StackPanel>
+                                        </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+            <TextBlock Text="{Binding EmptyText}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="14"
+                       Foreground="{StaticResource TextMutedBrush}" IsHitTestVisible="False" IsVisible="{Binding IsEmpty}" />
+        </Grid>
+
+        <!-- status bar -->
+        <Border Grid.Row="2" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="0,1,0,0" Padding="12,5">
+            <Grid ColumnDefinitions="*,Auto">
+                <Panel VerticalAlignment="Center">
+                    <DockPanel IsVisible="{Binding !ConfirmingDelete}">
+                        <TextBlock DockPanel.Dock="Left" Text="{Binding CountText}" VerticalAlignment="Center"
+                                   Foreground="{StaticResource TextMutedBrush}" />
+                        <TextBlock Text="{Binding Message}" Margin="18,0,8,0" VerticalAlignment="Center" FontWeight="SemiBold"
+                                   Foreground="{StaticResource AccentBrush}" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                    <StackPanel Name="ConfirmBar" Orientation="Horizontal" IsVisible="{Binding ConfirmingDelete}">
+                        <TextBlock Text="{Binding DeleteQuestion}" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,12,0" />
+                        <Button Content="Löschen" Classes="primary" Command="{Binding ConfirmDeleteCommand}" MinHeight="24" Padding="12,2" Margin="0,0,6,0" />
+                        <Button Name="CancelDeleteButton" Content="Abbrechen" Command="{Binding CancelDeleteCommand}" MinHeight="24" Padding="12,2" />
+                    </StackPanel>
+                </Panel>
+                <StackPanel Name="Presets" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Classes="preset" Content="Klein" Tag="Small" />
+                    <Button Classes="preset" Content="Mittel" Tag="Medium" />
+                    <Button Classes="preset" Content="Groß" Tag="Large" />
+                    <Button Classes="preset" Content="Sehr groß" Tag="ExtraLarge" />
+                    <TextBlock Text="Größe" Margin="14,0,8,0" VerticalAlignment="Center" Foreground="{StaticResource TextMutedBrush}" />
+                    <Slider Name="SizeSlider" Width="150" Minimum="60" Maximum="400" SmallChange="10" LargeChange="40" ToolTip.Tip="Vorschaugröße" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

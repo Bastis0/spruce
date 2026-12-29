@@ -22,6 +22,7 @@ public sealed partial class CaptureViewModel : INotifyPropertyChanged
     private bool isSelected;
     private bool isRenaming;
     private bool isFirstInGroup;
+    private int groupCount;
     public bool IsBusy { get; set; }
     private string editText = "";
 
@@ -53,6 +54,18 @@ public sealed partial class CaptureViewModel : INotifyPropertyChanged
             if (isFirstInGroup == value) return;
             isFirstInGroup = value;
             Raise(nameof(IsFirstInGroup));
+        }
+    }
+
+    /// <summary>How many tiles the group has; only read on its first tile.</summary>
+    public int GroupCount
+    {
+        get => groupCount;
+        set
+        {
+            if (groupCount == value) return;
+            groupCount = value;
+            Raise(nameof(GroupCount));
         }
     }
 
