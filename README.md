@@ -27,8 +27,9 @@ keine Cloud. Der Code soll klein genug bleiben, dass ein Mensch oder eine KI ihn
 
 ## Selbst bauen
 
-**Linux:** Eine Fassung als AppImage entsteht gerade (`src/Spruce.Linux`); sie kann bisher aufnehmen, speichern und in die Zwischenablage legen (noch kein Editor, kein
-Arbeitsbereich) und ist nicht veröffentlicht.
+**Linux:** Eine Fassung als AppImage (`src/Spruce.Linux`) kann aufnehmen, im Editor beschriften und Arbeitsbereiche
+verwalten. Geprüft ist sie nur unter KDE Plasma mit Wayland, veröffentlicht ist sie noch nicht.
+Handbuch: [`docs/linux/anleitung.md`](docs/linux/anleitung.md). Bauen: `bash build/appimage.sh`.
 
 Voraussetzung: Windows 10/11, [.NET-10-SDK](https://dotnet.microsoft.com/download/dotnet/10.0) und für das Paket
 PowerShell 7 (`pwsh`). Im Repository-Stamm:
