@@ -13,14 +13,14 @@ public sealed class HelperClientTests : IDisposable
 
     private int starts;
 
-    private HelperClient Client(string script, int readyMs = 2000) => new(() =>
+    private HelperClient Client(string script, int readyMs = 2000, int silenceMs = 15000) => new(() =>
     {
         starts++;
         var info = new ProcessStartInfo("sh");
         info.ArgumentList.Add("-c");
         info.ArgumentList.Add(script);
         return info;
-    }, TimeSpan.FromMilliseconds(readyMs));
+    }, TimeSpan.FromMilliseconds(readyMs), TimeSpan.FromMilliseconds(silenceMs));
 
     private const string Answers = """
         while read -r cmd rest; do
@@ -83,6 +83,27 @@ public sealed class HelperClientTests : IDisposable
     {
         if (OperatingSystem.IsWindows()) return;
         using var client = Client("read x; echo @ready; sleep 0.6; echo '@select 0 0 5 5'; read y", readyMs: 200);
+
+        Assert.Equal(new PixelRect(0, 0, 5, 5), await client.SelectAsync("x"));
+    }
+
+    [Fact]
+    public async Task HaengtDerHelferNachReady_WirdErBeendet()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        using var client = Client("read x; echo @ready; sleep 30", silenceMs: 400);
+        var clock = Stopwatch.StartNew();
+
+        await Assert.ThrowsAnyAsync<Exception>(() => client.SelectAsync("x"));
+
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(10));
+    }
+
+    [Fact]
+    public async Task SolangeErSichMeldet_DarfDieAuswahlDauern()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        using var client = Client("read x; echo @ready; for i in 1 2 3 4 5 6; do sleep 0.2; echo @alive; done; echo '@select 0 0 5 5'; read y", silenceMs: 700);
 
         Assert.Equal(new PixelRect(0, 0, 5, 5), await client.SelectAsync("x"));
     }

@@ -26,6 +26,9 @@ public sealed class AppSettings
     public int CaptureDelaySeconds { get; set; } = 3;
     public PixelRect? LastRegion { get; set; }
 
+    /// <summary>Linux: the size of the whole-desktop picture <see cref="LastRegion"/> was chosen in (at 0,0); another screen layout means other numbers.</summary>
+    public PixelRect? LastRegionPicture { get; set; }
+
     /// <summary>Folder of the last "Speichern unter …"; null until the first export (the Pictures folder is offered then).</summary>
     public string? LastExportFolder { get; set; }
     public WorkspaceWindowBounds? WorkspaceWindowBounds { get; set; }

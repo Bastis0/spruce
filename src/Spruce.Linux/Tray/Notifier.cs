@@ -12,7 +12,10 @@ public sealed class Notifier : INotifier
     private uint id;
     private long visibleUntil;
 
-    public async void Show(string text, bool isError)
+    public void Show(string text, bool isError) => _ = ShowAsync(text, isError);
+
+    /// <summary>Never throws.</summary>
+    public async Task ShowAsync(string text, bool isError)
     {
         try
         {

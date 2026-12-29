@@ -13,7 +13,28 @@ internal sealed class App(string[] args) : Application
     /// <summary>Raised by a second start; may come before the app is ready.</summary>
     public PendingRequest CaptureRequests { get; } = new();
 
+    private IClassicDesktopStyleApplicationLifetime? Desktop => ApplicationLifetime as IClassicDesktopStyleApplicationLifetime;
+
     public override void Initialize() => Styles.Add(new FluentTheme());
+
+    /// <summary>A signal asks to end: leave in order. From any thread.</summary>
+    public void RequestExit() => Dispatcher.UIThread.Post(() => Desktop?.Shutdown());
+
+    /// <summary>As the Windows app: log, and keep running where possible, rather than vanish with unsaved work.</summary>
+    private static void LogUnhandled()
+    {
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => AppLog.Write("FEHLER Unbehandelter Fehler: " + e.ExceptionObject);
+        TaskScheduler.UnobservedTaskException += (_, e) =>
+        {
+            AppLog.Error("Unbeobachteter Fehler in einer Aufgabe", e.Exception);
+            e.SetObserved();
+        };
+        Dispatcher.UIThread.UnhandledException += (_, e) =>
+        {
+            AppLog.Error("Unbehandelter Fehler im Oberflächenthread", e.Exception);
+            e.Handled = true;
+        };
+    }
 
     public override void OnFrameworkInitializationCompleted()
     {
@@ -37,6 +58,7 @@ internal sealed class App(string[] args) : Application
                     {
                         resident = new Resident(this);
                         desktop.Exit += (_, _) => resident.Dispose();
+                        LogUnhandled();
                         await resident.StartAsync(desktop, CaptureRequests, captureNow: args.Contains("--capture"));
                         return; // stays until "Beenden"
                     }

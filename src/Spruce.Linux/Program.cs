@@ -23,7 +23,10 @@ internal static class Program
         var folder = AppLocation.ProgramDirectory(Environment.GetEnvironmentVariable("APPIMAGE"), AppContext.BaseDirectory);
         if (!helper && !AppLocation.IsWritable(folder))
         {
-            Console.Error.WriteLine($"Spruce kann in diesem Ordner nicht schreiben: {folder}");
+            var message = "Spruce kann in diesem Ordner nicht schreiben: " + folder;
+            Console.Error.WriteLine(message);
+            // started by double-click nobody reads standard error
+            new Tray.Notifier().ShowAsync(message, isError: true).Wait(TimeSpan.FromSeconds(3));
             return 1;
         }
 
@@ -43,11 +46,22 @@ internal static class Program
             // a killed Spruce must not leave pictures of the screen behind: now for itself, at the next start for the rest
             RuntimeFiles.SweepStale(runtimeDir);
             foreach (var signal in new[] { PosixSignal.SIGTERM, PosixSignal.SIGINT, PosixSignal.SIGHUP })
-                signals.Add(PosixSignalRegistration.Create(signal, _ => RuntimeFiles.DeleteOwn(runtimeDir)));
+                signals.Add(PosixSignalRegistration.Create(signal, context =>
+                {
+                    context.Cancel = true;
+                    RuntimeFiles.DeleteOwn(runtimeDir);
+                    app.RequestExit();
+                    // a program that cannot end in order (stuck interface) ends anyway
+                    _ = Task.Delay(TimeSpan.FromSeconds(5)).ContinueWith(_ => Environment.Exit(0), TaskScheduler.Default);
+                }));
         }
 
         using (instance)
-            return BuildApp(app, x11: helper).StartWithClassicDesktopLifetime(args, ShutdownMode.OnExplicitShutdown);
+        {
+            var code = BuildApp(app, x11: helper).StartWithClassicDesktopLifetime(args, ShutdownMode.OnExplicitShutdown);
+            foreach (var registration in signals) registration.Dispose(); // also keeps them alive until here
+            return code;
+        }
     }
 
     private static AppBuilder BuildApp(App app, bool x11)

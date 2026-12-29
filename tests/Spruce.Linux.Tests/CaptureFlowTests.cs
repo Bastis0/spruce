@@ -65,7 +65,7 @@ public sealed class CaptureFlowTests : IDisposable
         fake.Temp = temp;
         layout = new PathLayout(temp);
         settings = new SettingsStore(layout);
-        flow = new CaptureFlow(layout, settings, fake, fake.Select, fake, fake);
+        flow = new CaptureFlow(layout, new SharedSettings(settings), fake, fake.Select, fake, fake);
     }
 
     public void Dispose() => Directory.Delete(temp, recursive: true);
@@ -168,7 +168,7 @@ public sealed class CaptureFlowTests : IDisposable
     [Fact]
     public async Task Verzoegert_ZaehltHerunter_UndBlendetDenHinweisErstKurzVorDerAufnahmeAus()
     {
-        var delayed = new CaptureFlow(layout, settings, fake, fake.Select, fake, fake,
+        var delayed = new CaptureFlow(layout, new SharedSettings(settings), fake, fake.Select, fake, fake,
             seconds => fake.Order.Add("noch " + seconds));
 
         Assert.True(await delayed.RunAsync(CaptureSource.FullScreen, delaySeconds: 2));
@@ -179,7 +179,7 @@ public sealed class CaptureFlowTests : IDisposable
     [Fact]
     public async Task HelferScheitert_MeldetFehlschlag()
     {
-        var broken = new CaptureFlow(layout, settings, fake,
+        var broken = new CaptureFlow(layout, new SharedSettings(settings), fake,
             _ => throw new IOException("kein XWayland"), fake, fake);
 
         Assert.False(await broken.RunAsync(CaptureSource.Region));
@@ -198,5 +198,30 @@ public sealed class CaptureFlowTests : IDisposable
 
         Assert.Equal((width, height), Size(Assert.Single(fake.Copies).Png));
         Assert.Equal(asked, fake.Selections);
+    }
+
+    [Theory]
+    [InlineData(100, 80, 0)] // same screen layout as when it was chosen
+    [InlineData(160, 80, 1)] // docked or undocked since then: the numbers would point somewhere else
+    public async Task LetzterBereich_GiltNurFuerDieselbeBildschirmanordnung(int width, int height, int asked)
+    {
+        settings.Save(new AppSettings { LastRegion = new PixelRect(5, 5, 20, 20), LastRegionPicture = new PixelRect(0, 0, width, height) });
+
+        Assert.True(await flow.RunAsync(CaptureSource.LastRegion));
+
+        Assert.Equal(asked, fake.Selections);
+    }
+
+    [Fact]
+    public async Task Einstellungen_HabenEinenBesitzer()
+    {
+        var shared = new SharedSettings(settings);
+        var owner = new CaptureFlow(layout, shared, fake, fake.Select, fake, fake);
+        shared.Current.DefaultStrokeWidth = 11; // as the editor will, before anything was written
+
+        Assert.True(await owner.RunAsync(CaptureSource.Region));
+
+        Assert.Equal(11, settings.Load().DefaultStrokeWidth);
+        Assert.Equal(new PixelRect(0, 0, 100, 80), settings.Load().LastRegionPicture);
     }
 }

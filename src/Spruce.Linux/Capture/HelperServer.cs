@@ -74,6 +74,7 @@ internal sealed class HelperServer
         using var decoded = SKBitmap.Decode(path) ?? throw new IOException("Bild nicht lesbar: " + path);
         using var shot = SKImage.FromBitmap(decoded);
         var screens = clipboardOwner.Screens.All;
+        if (screens.Count == 0) throw new InvalidOperationException("Kein Bildschirm gemeldet");
         var bounds = screens.Select(s => new PixelRect(s.Bounds.X, s.Bounds.Y, s.Bounds.Width, s.Bounds.Height)).ToList();
 
         AppLog.Write("Überlagerung auf " + string.Join(", ", bounds.Select(b => $"{b.X},{b.Y} {b.W}×{b.H}")));
@@ -113,7 +114,11 @@ internal sealed class HelperServer
                 window.WindowState = WindowState.FullScreen;
             }
             Dispatcher.UIThread.Post(() => { visible = true; Answer("ready"); }, DispatcherPriority.Background);
-            return await chosen.Task;
+            // from the UI thread, so a frozen overlay stops saying it
+            var alive = new DispatcherTimer(TimeSpan.FromSeconds(2), DispatcherPriority.Background, (_, _) => Answer("alive"));
+            alive.Start();
+            try { return await chosen.Task; }
+            finally { alive.Stop(); }
         }
         finally
         {

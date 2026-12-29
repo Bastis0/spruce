@@ -33,13 +33,23 @@ public sealed class GlobalHotkeys(string applicationsDir, Action<CaptureSource, 
     /// <summary>After the user's click. <paramref name="probe"/> takes and discards a picture, so the desktop asks now.</summary>
     public async Task<string?> SetUpAsync(string appImage, Func<Task> probe)
     {
-        DesktopEntry.Install(applicationsDir, appImage);
-        RefreshDesktopDatabase();
+        return await SetUpAsync(Installed, () =>
+        {
+            DesktopEntry.Install(applicationsDir, appImage);
+            RefreshDesktopDatabase();
+        }, BindAsync, RemoveAsync, probe);
+    }
+
+    /// <summary>The order of setting up. A refused attempt takes back only what it created itself.</summary>
+    internal static async Task<string?> SetUpAsync(bool existed, Action install, Func<Task<string?>> bind, Func<Task> remove, Func<Task> probe)
+    {
+        install();
         // bind first: it waits until the desktop knows the id, and only then would the probe ask under that id
-        var trigger = await BindAsync();
+        var trigger = await bind();
         if (trigger is null)
         {
-            await RemoveAsync();
+            if (existed) await bind(); // the refused attempt closed the working session
+            else await remove();
             return null;
         }
         await probe();

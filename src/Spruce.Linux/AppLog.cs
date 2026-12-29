@@ -12,7 +12,8 @@ public static class AppLog
     public static void Write(string message)
     {
         var line = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff} {message}";
-        Console.Error.WriteLine(line);
+        try { Console.Error.WriteLine(line); }
+        catch (IOException) { } // the terminal Spruce was started from is gone
         if (path is null) return;
         try
         {

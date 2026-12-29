@@ -25,12 +25,15 @@ public interface INotifier
 
 /// <summary>Capture, save to the workspace, put on the clipboard, say so. As <c>Spruce.App</c>'s flow without the editor.</summary>
 public sealed class CaptureFlow(
-    PathLayout layout, SettingsStore settingsStore, IScreenSource screen,
+    PathLayout layout, SharedSettings shared, IScreenSource screen,
     Func<string, Task<PixelRect?>> select, IClipboardTarget clipboard, INotifier notifier,
     Action<int?>? countdown = null)
 {
     private const string Failed = "Aufnahme fehlgeschlagen – Details in spruce.log";
     private bool running;
+
+    /// <summary>A capture is in progress (from the trigger until the note).</summary>
+    public bool Busy => running;
 
     /// <summary>
     /// Runs one capture; a trigger while one is in progress is ignored. Never throws.
@@ -66,7 +69,7 @@ public sealed class CaptureFlow(
 
     private async Task<bool> CaptureAsync(CaptureSource source)
     {
-        var settings = settingsStore.Load();
+        var settings = shared.Current;
         var clock = System.Diagnostics.Stopwatch.StartNew();
         using var shot = await screen.CaptureAsync();
         AppLog.Write($"Bildschirmaufnahme nach {clock.ElapsedMilliseconds} ms");
@@ -80,7 +83,7 @@ public sealed class CaptureFlow(
         PixelRect? rect = source switch
         {
             CaptureSource.FullScreen => whole, // Wayland does not tell where the pointer is: the whole desktop
-            CaptureSource.LastRegion when settings.LastRegion is { } last => PixelRectMath.Intersect(last, whole),
+            CaptureSource.LastRegion when settings.LastRegion is { } last && (settings.LastRegionPicture ?? whole) == whole => PixelRectMath.Intersect(last, whole),
             _ => null,
         };
         if (rect is null)
@@ -96,7 +99,7 @@ public sealed class CaptureFlow(
         var file = TrySave(png, settings.ActiveWorkspace); // a failed save must not lose the capture
         var copied = await clipboard.SetCaptureAsync(png, file);
 
-        if (source != CaptureSource.FullScreen) Remember(r);
+        if (source != CaptureSource.FullScreen) Remember(r, whole);
         var (text, isError) = Conclude(saved: file is not null, copied);
         notifier.Show(text, isError);
         return file is not null || copied;
@@ -124,13 +127,13 @@ public sealed class CaptureFlow(
         }
     }
 
-    private void Remember(PixelRect region)
+    private void Remember(PixelRect region, PixelRect picture)
     {
         try
         {
-            var settings = settingsStore.Load(); // read again: the choosing may have taken a while
-            settings.LastRegion = region;
-            settingsStore.Save(settings);
+            shared.Current.LastRegion = region;
+            shared.Current.LastRegionPicture = picture;
+            shared.Save();
         }
         catch (Exception ex)
         {

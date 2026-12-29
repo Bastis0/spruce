@@ -151,10 +151,11 @@ public sealed class Portal : IDisposable
             (Notification<(uint, Dictionary<string, VariantValue>)> note) =>
             {
                 if (note.HasValue) answer.TrySetResult(note.Value);
-                else if (note.Exception is { } error) answer.TrySetException(error);
+                else answer.TrySetException(note.Exception ?? new IOException("Verbindung zum Portal beendet"));
             },
             emitOnCapturedContext: false,
-            ObserverFlags.None);
+            // a closed or broken connection must end the wait, not leave capturing blocked until the timeout
+            ObserverFlags.EmitOnConnectionDispose | ObserverFlags.EmitOnConnectionFailed);
         await CallAsync(iface, member, signature, body(token));
         return await answer.Task.WaitAsync(timeout);
     }

@@ -23,9 +23,17 @@ public static class DesktopEntry
 
     public static bool RepairIfStale(string applicationsDir, string appImage)
     {
-        if (!Exists(applicationsDir) || File.ReadAllText(File_(applicationsDir)) == Content(appImage)) return false;
-        Install(applicationsDir, appImage);
-        return true;
+        try
+        {
+            if (!Exists(applicationsDir) || File.ReadAllText(File_(applicationsDir)) == Content(appImage)) return false;
+            Install(applicationsDir, appImage);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            AppLog.Error("Startdatei berichtigen", ex); // a convenience: it must not keep Spruce from starting
+            return false;
+        }
     }
 
     public static void Remove(string applicationsDir)

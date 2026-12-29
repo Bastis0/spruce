@@ -8,7 +8,7 @@ namespace Spruce.Linux.Capture;
 /// The app's side of the resident X11 helper (<see cref="HelperServer"/>): it shows the overlay and owns the clipboard.
 /// Commands go to its standard input, answers start with "@". The helper is started on first use and again after it died.
 /// </summary>
-public sealed class HelperClient(Func<ProcessStartInfo> command, TimeSpan readyTimeout) : IDisposable
+public sealed class HelperClient(Func<ProcessStartInfo> command, TimeSpan readyTimeout, TimeSpan? silence = null) : IDisposable
 {
     private readonly SemaphoreSlim gate = new(1, 1);
     private Process? process;
@@ -24,7 +24,10 @@ public sealed class HelperClient(Func<ProcessStartInfo> command, TimeSpan readyT
         // the deadline only covers getting visible: the user may take as long as they like to choose
         if (await NextAnswer(helper, readyTimeout) != "ready") throw new IOException("Überlagerung wurde nicht sichtbar");
         AppLog.Write($"Überlagerung sichtbar nach {clock.ElapsedMilliseconds} ms");
-        var answer = await NextAnswer(helper, Timeout.InfiniteTimeSpan);
+        // choosing may take as long as the user likes, but the helper says "alive" meanwhile: silence means it hangs
+        string answer;
+        do answer = await NextAnswer(helper, silence ?? TimeSpan.FromSeconds(15));
+        while (answer == "alive");
         if (!OverlayProtocol.TryRead(answer, out var selection)) throw new IOException("Unverständliche Antwort: " + answer);
         return selection;
     });

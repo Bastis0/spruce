@@ -14,7 +14,7 @@ internal sealed class Resident : IDisposable
 {
     private readonly Application application;
     private readonly string? appImage = Environment.GetEnvironmentVariable("APPIMAGE") is { Length: > 0 } a ? a : null;
-    private readonly SettingsStore settings;
+    private readonly SharedSettings settings;
     private readonly HelperClient helper;
     private readonly PortalScreenSource screen;
     private readonly Notifier notifier = new();
@@ -29,7 +29,7 @@ internal sealed class Resident : IDisposable
         var runtimeDir = Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR") is { Length: > 0 } dir ? dir : layout.DataRoot;
         Directory.CreateDirectory(runtimeDir);
 
-        settings = new SettingsStore(layout);
+        settings = new SharedSettings(new SettingsStore(layout));
         helper = new HelperClient(
             () => new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!, "--helper"), TimeSpan.FromSeconds(5));
         screen = new PortalScreenSource(runtimeDir);
@@ -48,7 +48,7 @@ internal sealed class Resident : IDisposable
             capture: (source, delayed) => Capture(source, delayed, preDelayMs: 300), // the menu has to be gone
             setUp: () => Configure(SetUpAsync),
             remove: () => Configure(RemoveHotkeysAsync),
-            quit: () => desktop.Shutdown());
+            quit: () => desktop.TryShutdown()); // an editor with unsaved changes may ask first
         requests.Attach(() => Dispatcher.UIThread.Post(() => Capture(CaptureSource.Region, delayed: false)));
         if (captureNow) Capture(CaptureSource.Region, delayed: false);
 
@@ -56,8 +56,12 @@ internal sealed class Resident : IDisposable
         await hotkeys.ResumeAsync();
     }
 
-    private void Capture(CaptureSource source, bool delayed, int preDelayMs = 0) =>
-        _ = Flow.RunAsync(source, delayed ? settings.Load().CaptureDelaySeconds : 0, preDelayMs);
+    private void Capture(CaptureSource source, bool delayed, int preDelayMs = 0)
+    {
+        // setting up or removing the shortcuts reopens the screenshot connection: not while it is in use
+        if (configuring) AppLog.Write("Aufnahme übergangen: Die globalen Tasten werden gerade geändert.");
+        else _ = Flow.RunAsync(source, delayed ? settings.Current.CaptureDelaySeconds : 0, preDelayMs);
+    }
 
     private async Task SetUpAsync()
     {
@@ -85,6 +89,11 @@ internal sealed class Resident : IDisposable
         if (configuring)
         {
             AppLog.Write("Globale Tasten: Der vorige Vorgang läuft noch (wartet auf ein Fenster des Systems?).");
+            return;
+        }
+        if (Flow.Busy)
+        {
+            notifier.Show("Erst die laufende Aufnahme abschließen", isError: false);
             return;
         }
         configuring = true;
