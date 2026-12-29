@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Spruce
+Comment=Screenshots für Anleitungen
+Exec=spruce
+Icon=spruce
+Categories=Utility;
+Terminal=false
