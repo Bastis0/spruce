@@ -49,7 +49,6 @@ internal sealed class Resident : IDisposable
             setUp: () => Configure(SetUpAsync),
             remove: () => Configure(RemoveHotkeysAsync),
             quit: () => desktop.Shutdown());
-        tray.HotkeysInstalled(hotkeys.Installed);
         requests.Attach(() => Dispatcher.UIThread.Post(() => Capture(CaptureSource.Region, delayed: false)));
         if (captureNow) Capture(CaptureSource.Region, delayed: false);
 
@@ -71,8 +70,14 @@ internal sealed class Resident : IDisposable
 
     private async Task RemoveHotkeysAsync()
     {
+        if (!hotkeys.Installed)
+        {
+            notifier.Show("Globale Tasten sind nicht eingerichtet", isError: false);
+            return;
+        }
         await hotkeys.RemoveAsync();
         screen.Dispose(); // still registered under our id: the next picture would bring the permission back
+        notifier.Show("Globale Tasten entfernt", isError: false);
     }
 
     private async void Configure(Func<Task> change)
@@ -93,7 +98,6 @@ internal sealed class Resident : IDisposable
         {
             configuring = false;
             AppLog.Write("Globale Tasten: Vorgang beendet.");
-            tray?.HotkeysInstalled(hotkeys.Installed);
         }
     }
 

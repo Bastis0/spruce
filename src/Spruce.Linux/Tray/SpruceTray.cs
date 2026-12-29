@@ -5,18 +5,20 @@ using Spruce.Linux.Capture;
 
 namespace Spruce.Linux.Tray;
 
-/// <summary>The icon in the notification area: Spruce's only permanent presence. Lists only what already works.</summary>
+/// <summary>
+/// The icon in the notification area: Spruce's only permanent presence. Lists only what already works.
+/// The menu is never changed once it is exported: Avalonia then renumbers every entry, and under Plasma the next
+/// attempt to open the menu does nothing. That is why both shortcut entries are always there.
+/// </summary>
 internal sealed class SpruceTray : IDisposable
 {
     private readonly TrayIcon icon;
-    private readonly NativeMenuItem setUp, remove;
 
     public SpruceTray(Application application, bool canSetUp, Action<CaptureSource, bool> capture,
         Action setUp, Action remove, Action quit)
     {
-        this.setUp = Item("Globale Tasten einrichten", setUp);
-        this.setUp.IsEnabled = canSetUp; // the desktop file has to point at an AppImage
-        this.remove = Item("Globale Tasten entfernen", remove);
+        var setUpItem = Item("Globale Tasten einrichten", setUp);
+        setUpItem.IsEnabled = canSetUp; // the desktop file has to point at an AppImage
 
         var menu = new NativeMenu
         {
@@ -25,8 +27,8 @@ internal sealed class SpruceTray : IDisposable
             Item("Letzter Bereich", () => capture(CaptureSource.LastRegion, false)),
             Item("Verzögerte Aufnahme", () => capture(CaptureSource.Region, true)),
             new NativeMenuItemSeparator(),
-            this.setUp,
-            this.remove,
+            setUpItem,
+            Item("Globale Tasten entfernen", remove),
             new NativeMenuItemSeparator(),
             Item("Beenden", quit),
         };
@@ -50,12 +52,6 @@ internal sealed class SpruceTray : IDisposable
             action();
         };
         return item;
-    }
-
-    public void HotkeysInstalled(bool installed)
-    {
-        setUp.IsVisible = !installed;
-        remove.IsVisible = installed;
     }
 
     public void Countdown(int? seconds) =>

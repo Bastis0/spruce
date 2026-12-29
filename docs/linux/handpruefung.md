@@ -20,7 +20,7 @@ Fehler stehen in `SpruceData/spruce.log` neben dem AppImage.
 - [x] `Strg+Umschalt+S`: Überlagerung, ziehen, `Strg+V` in Writer. `Esc` wirkt sofort.
 - [x] Beenden, neu starten: **keine** Rückfrage, die Taste wirkt weiter.
 - [x] AppImage in einen anderen Ordner verschieben, starten, Taste prüfen.
-- [x] „Globale Tasten entfernen“: Taste wirkt nicht mehr, Menü bietet wieder „einrichten“.
+- [x] „Globale Tasten entfernen“: Taste wirkt nicht mehr, Hinweis „Globale Tasten entfernt“. Danach öffnet sich das Menü beim ersten Rechtsklick.
 
 ## Drei Monitore (falls angeschlossen)
 - [ ] Jeder Monitor zeigt seinen eigenen Inhalt, scharf und an der richtigen Stelle.
