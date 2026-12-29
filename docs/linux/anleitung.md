@@ -48,7 +48,7 @@ Belegt ein anderes Programm eine Taste, entscheiden Sie im Fenster des Systems, 
 
 ### Tasten ändern
 
-Unter KDE ändern Sie die Tasten direkt in den Einstellungen: auf das Feld neben der Aktion klicken und die neue Kombination drücken. Esc bricht ab, Entf entfernt die Taste. Allein gehen Druck, Pause und F1 bis F24. Zusammen mit Strg, Alt oder der Windows-Taste gehen außerdem Buchstaben, Ziffern (ohne Umschalt), Leertaste, Einfg, Entf, Pos1, Ende und Bild auf und ab. Andere Tasten gehen hier nicht.
+Unter KDE ändern Sie die Tasten direkt in den Einstellungen: auf das Feld neben der Aktion klicken und die neue Kombination drücken. Esc bricht ab, Entf entfernt die Taste. Allein gehen Druck, Pause und F1 bis F24. Zusammen mit Strg, Alt oder der Windows-Taste gehen außerdem Buchstaben, Ziffern (ohne Umschalt), Leertaste, Einfg, Entf, Pos1, Ende und Bild auf und ab. Andere Tasten gehen hier nicht. Alt+Druck ist unter Linux eine Systemtaste (S-Abf) und lässt sich nicht belegen.
 
 Eine Taste, die schon vergeben ist, nimmt Spruce niemandem weg, sondern nennt das Programm. Kommt beim Drücken nichts an, gehört die Kombination einem anderen Programm; das ändern Sie in den Systemeinstellungen unter „Kurzbefehle“.
 
@@ -66,7 +66,7 @@ Sobald die Aufnahme startet, wird das Bild auf allen Monitoren eingefroren und a
 | Eingabe bei gedrückter Maustaste | Übernimmt den markierten Bereich. |
 | Esc, Rechtsklick oder Wechsel in ein anderes Programm | Bricht ab. |
 
-Die Aufnahme wird gespeichert und in die Zwischenablage gelegt, mit Strg+V fügen Sie sie ein. Unter KDE hat sie die echten Bildpunkte des Monitors. Reicht ein Ausschnitt über Monitore mit verschiedener Skalierung, oder ist es der ganze Bildschirm, gilt für alles die größte Skalierung; die kleiner skalierten Monitore erscheinen dann etwas weicher. Ein Hinweis meldet „Aufnahme kopiert“. Fenster werden nicht einzeln erkannt, und „Ganzer Bildschirm“ nimmt immer alle Monitore auf. Unter KDE ist der Mauszeiger mit auf dem Bild.
+Die Aufnahme wird gespeichert und in die Zwischenablage gelegt, mit Strg+V fügen Sie sie ein. Ein Ausschnitt bleibt auf dem Monitor, auf dem Sie beginnen. Unter KDE hat er dessen echte Bildpunkte. Nur beim ganzen Bildschirm gilt für alle Monitore die größte Skalierung; die kleiner skalierten erscheinen dann etwas weicher. Ein Hinweis meldet „Aufnahme kopiert“. Fenster werden nicht einzeln erkannt, und „Ganzer Bildschirm“ nimmt immer alle Monitore auf. Unter KDE ist der Mauszeiger mit auf dem Bild.
 
 ### Weitere Aufnahmearten
 

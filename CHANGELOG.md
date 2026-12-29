@@ -8,6 +8,11 @@ Einstellungen unter „System".
 > Die Versionen bis 1.2.2 entstanden vor der Veröffentlichung auf GitHub; für sie gibt es hier keine Tags und keine
 > Historie. Tags beginnen mit der ersten hier veröffentlichten Version.
 
+## Linux 1.6.2 – 2026-12-29
+
+### Behoben
+- Handbuch: Ein Ausschnitt bleibt auf einem Monitor; Alt+Druck lässt sich nicht belegen.
+
 ## Linux 1.6.1 – 2026-12-29
 
 ### Behoben

@@ -3,20 +3,21 @@
 Vorher das alte Spruce über „Beenden“ schließen, AppImage starten, im Info-Fenster die Version 1.4.2 prüfen.
 
 ## Tasten ändern (1.4.4)
-- [ ] Einstellungen → „Einrichten“ bei schon eingerichteten Tasten: das Fenster des Systems für die Tasten öffnet sich
+- [x] Einstellungen → „Einrichten“ bei schon eingerichteten Tasten: das Fenster des Systems für die Tasten öffnet sich
       (vorne, nicht hinter anderen Fenstern).
-- [ ] Dort eine Taste ändern, zurück zu Spruce: die Liste zeigt sie, die neue Taste wirkt.
-- [ ] Menü am Symbol → „Globale Tasten einrichten“: dasselbe Fenster. (nur bis 1.5.2)
+- [x] Dort eine Taste ändern, zurück zu Spruce: die Liste zeigt sie, die neue Taste wirkt.
+- [x] Menü am Symbol → „Globale Tasten einrichten“: dasselbe Fenster. (nur bis 1.5.2)
 
 ## Aufnahme direkt über KWin (1.4.3)
 Vorher das alte Spruce über „Beenden“ schließen.
 
-- [ ] `Druck` mit allen Monitoren: Die Abdunkelung kommt nach höchstens etwa einer Sekunde.
-- [ ] Jeder Monitor zeigt sein eigenes Bild, Farben richtig (Rot ist rot, Blau ist blau), scharf wie bisher.
-- [ ] Ein offenes Spruce-Fenster (Arbeitsbereich oder Editor) ist mit auf der Aufnahme.
-- [ ] Bereich über zwei Monitore aufnehmen und in Writer einfügen: Inhalt stimmt.
-- [ ] „Farbe vom Bildschirm aufnehmen“ liefert die richtige Farbe.
-- [ ] In `SpruceData/spruce.log` steht nicht „weiter über das Portal“.
+- [x] `Druck` mit allen Monitoren: Die Abdunkelung kommt nach höchstens etwa einer Sekunde.
+- [x] Jeder Monitor zeigt sein eigenes Bild, Farben richtig (Rot ist rot, Blau ist blau), scharf wie bisher.
+- [x] Ein offenes Spruce-Fenster (Arbeitsbereich oder Editor) ist mit auf der Aufnahme.
+- [o] Bereich über zwei Monitore aufnehmen und in Writer einfügen: Inhalt stimmt.
+      Über 2 Monitore kann ich kein Fenster ziehen. Ist aber ok so
+- [x] „Farbe vom Bildschirm aufnehmen“ liefert die richtige Farbe.
+- [x] In `SpruceData/spruce.log` steht nicht „weiter über das Portal“.
 
 ## Arbeitsbereich
 - [x] Linksklick aufs Symbol öffnet ihn, ein zweiter Klick schließt ihn wieder. Eine neue Aufnahme erscheint sofort.
