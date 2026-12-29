@@ -6,7 +6,7 @@ namespace Spruce.App.Editor;
 
 /// <summary>
 /// The bar below the picture: the properties of the selected object or, with nothing selected, the defaults of the active
-/// tool. All values live in the view model; this class only guards the "Beginnen bei" and "Nummer" boxes.
+/// tool. All values live in the view model; this class only guards the "Beginnen bei", "Nummer" and "Weiter mit" boxes.
 /// </summary>
 public partial class PropertyBar : UserControl
 {

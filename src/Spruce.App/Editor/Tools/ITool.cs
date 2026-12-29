@@ -33,6 +33,12 @@ public interface ITool
     /// <summary>True when the points this tool receives snap to the grid (when snapping is on): the shape tools; false for the selection and for strokes that would turn into a staircase (freehand, marker).</summary>
     bool SnapsToGrid { get; }
 
+    /// <summary>
+    /// A press at this (unsnapped) point takes hold of a grip instead of drawing: the canvas then leaves the whole gesture
+    /// unsnapped, as with the selection tool - a snapped point could miss the small grip.
+    /// </summary>
+    bool GrabsGrip(EditorViewModel vm, Point p);
+
     /// <summary>Builds the object whose properties the tool remembers; the next object is a copy of it. Null only when <see cref="DrawsObjects"/> is false.</summary>
     AnnotationObject? CreatePrototype(DefaultSeed seed);
 

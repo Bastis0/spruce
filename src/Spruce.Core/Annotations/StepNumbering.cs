@@ -2,7 +2,8 @@ namespace Spruce.Core.Annotations;
 
 /// <summary>
 /// Step numbers are derived from the order of <see cref="StepObject"/>s in the document,
-/// never stored, so deleting or inserting a step renumbers the rest automatically.
+/// never stored, so deleting or inserting a step renumbers the rest automatically. The count starts at
+/// <see cref="AnnotationDocument.NumberingStart"/> and jumps where a step says so (<see cref="StepObject.ContinueAt"/>).
 /// </summary>
 public static class StepNumbering
 {
@@ -12,7 +13,11 @@ public static class StepNumbering
         var numbers = new Dictionary<string, int>();
         var next = doc.NumberingStart;
         foreach (var step in doc.Objects.OfType<StepObject>())
-            numbers[step.Id] = next++;
+        {
+            var number = step.ContinueAt ?? next;
+            numbers[step.Id] = number;
+            next = number + 1;
+        }
         return numbers;
     }
 }

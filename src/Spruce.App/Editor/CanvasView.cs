@@ -43,6 +43,7 @@ public sealed class CanvasView : FrameworkElement
     private double panStartH;
     private double panStartV;
     private CorePoint lastToolPoint;
+    private bool toolGestureSnaps; // decided at the press, for the whole gesture
     private bool spaceHeld;
 
     public CanvasView()
@@ -400,7 +401,8 @@ public sealed class CanvasView : FrameworkElement
         {
             gesture = Gesture.Tool;
             CaptureMouse();
-            lastToolPoint = ToToolPoint(e.GetPosition(this), vm.ActiveTool.DrawsObjects);
+            toolGestureSnaps = vm.ActiveTool.DrawsObjects && !vm.ActiveTool.GrabsGrip(vm, ToImage(e.GetPosition(this)));
+            lastToolPoint = ToToolPoint(e.GetPosition(this), toolGestureSnaps);
             RunTool(() => vm.ActiveTool.OnPress(vm, lastToolPoint));
             e.Handled = true;
         }
@@ -457,7 +459,7 @@ public sealed class CanvasView : FrameworkElement
         }
         else if (gesture == Gesture.Tool)
         {
-            lastToolPoint = ToToolPoint(e.GetPosition(this), vm.ActiveTool.DrawsObjects);
+            lastToolPoint = ToToolPoint(e.GetPosition(this), toolGestureSnaps);
             RunTool(() => vm.ActiveTool.OnDrag(vm, lastToolPoint));
         }
         else if (vm.CanvasMode is { } mode && gesture is Gesture.Mode or Gesture.None)

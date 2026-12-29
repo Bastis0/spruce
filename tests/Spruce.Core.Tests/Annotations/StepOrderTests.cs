@@ -73,6 +73,54 @@ public class StepOrderTests
         Assert.False(StepOrder.MoveToNumber(doc, "s1", 5));
         Assert.Null(StepOrder.NumberOf(doc, "a"));
     }
+
+    /// <summary>Numbers 1, 2, 5: s3 continues with 5.</summary>
+    private static AnnotationDocument JumpDoc()
+    {
+        var doc = Doc();
+        ((StepObject)doc.Objects[3]).ContinueAt = 5;
+        return doc;
+    }
+
+    private static (string, int)[] Numbers(AnnotationDocument d) => StepNumbering.Assign(d).Select(p => (p.Key, p.Value)).ToArray();
+
+    [Fact]
+    public void Umsortieren_LaesstDenSprungAnSeinerStelle()
+    {
+        var doc = JumpDoc();
+        Assert.Equal(5, StepOrder.NumberOf(doc, "s3"));
+        Assert.True(StepOrder.Move(doc, "s3", -1));
+        Assert.Equal([("s1", 1), ("s3", 2), ("s2", 5)], Numbers(doc));
+        Assert.True(StepOrder.MoveToNumber(doc, "s1", 5));
+        Assert.Equal([("s3", 1), ("s2", 2), ("s1", 5)], Numbers(doc));
+    }
+
+    [Fact]
+    public void AufNummer_InDerLuecke_NimmtDieNaechstgelegene()
+    {
+        var doc = JumpDoc();
+        Assert.False(StepOrder.WouldMoveToNumber(doc, "s3", 4));
+        Assert.True(StepOrder.WouldMoveToNumber(doc, "s1", 4));
+        Assert.True(StepOrder.MoveToNumber(doc, "s1", 4));
+        Assert.Equal([("s2", 1), ("s3", 2), ("s1", 5)], Numbers(doc));
+        Assert.False(StepOrder.CanMove(doc, "s1", +1));
+        Assert.True(StepOrder.CanMove(doc, "s1", -1));
+    }
+
+    [Fact]
+    public void Loeschen_DesSprungs_VererbtIhnAnDenNaechstenSchritt()
+    {
+        var doc = JumpDoc();
+        doc.Objects.Add(new StepObject { Id = "s4" });
+        doc.Objects.Add(new StepObject { Id = "s5" });
+        StepOrder.Remove(doc, new HashSet<string> { "s3", "s4" });
+        Assert.Equal([("s1", 1), ("s2", 2), ("s5", 5)], Numbers(doc));
+
+        ((StepObject)doc.Objects[^1]).ContinueAt = 9;
+        doc.Objects.Insert(3, new StepObject { Id = "x", ContinueAt = 4 });
+        StepOrder.Remove(doc, new HashSet<string> { "x" });
+        Assert.Equal(9, StepOrder.NumberOf(doc, "s5")); // its own jump wins
+    }
 }
 
 public class TextBorderPropertyTests

@@ -133,14 +133,33 @@ public class ObjectResizeTests
         Assert.Equal(new Rect(0, 0, 60, 60), m.SourceBounds);
     }
 
-    [Fact]
-    public void Schritt_LaesstSichNichtSkalieren()
+    [Theory]
+    [InlineData(Handle.TopLeft, 70, 75)]
+    [InlineData(Handle.TopRight, 130, 75)]
+    [InlineData(Handle.BottomRight, 130, 125)]
+    [InlineData(Handle.BottomLeft, 70, 125)]
+    public void Schritt_EckgriffAendertDieGroesse_DerMittelpunktBleibt(Handle handle, double x, double y)
     {
-        var s = new StepObject { At = new Point(10, 10), Size = 32 };
+        var s = new StepObject { At = new Point(100, 100), Size = 32 };
+
+        ObjectResize.Apply(s, handle, new Point(x, y));
+
+        Assert.Equal(new Point(100, 100), s.At); // the step keeps pointing at its spot
+        Assert.Equal(60, s.Size);                // the farther axis counts: 30 px from the center
+    }
+
+    [Fact]
+    public void Schritt_GroesseBleibtInDenGrenzenUndGanzzahlig()
+    {
+        var s = new StepObject { At = new Point(100, 100), Size = 32 };
+
+        ObjectResize.Apply(s, Handle.BottomRight, new Point(500, 500));
+        Assert.Equal(StepObject.MaxSize, s.Size);
 
         ObjectResize.Apply(s, Handle.BottomRight, new Point(100, 100));
+        Assert.Equal(StepObject.MinSize, s.Size);
 
-        Assert.Equal(new Point(10, 10), s.At);
-        Assert.Equal(32, s.Size);
+        ObjectResize.Apply(s, Handle.BottomRight, new Point(120.3, 110));
+        Assert.Equal(41, s.Size);
     }
 }

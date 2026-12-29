@@ -1,0 +1,24 @@
+# Linux-Fassung: Machbarkeitsversuch (29.12.2026)
+
+Entscheidungen: Avalonia/C# mit `Spruce.Core`, Auslieferung als AppImage, Vorlage 1.3.0 plus Schritt-Änderungen
+(Zweig `linux`). Die frühere Rust-Fassung (`spruce-rs`) wurde lokal gelöscht.
+
+System: CachyOS, KDE Plasma, Wayland; beim Versuch nur eDP-1 angeschlossen (3000×1877, Skalierung 1,6).
+.NET SDK 10.0.405 in `~/.dotnet`.
+
+| Prüfpunkt | Ergebnis |
+|---|---|
+| Kern und Tests unter Linux | 623 von 637 grün. 14 erwartete Fehlschläge: Windows-Pfade (5), Dateisperren (5), erlaubte Namenszeichen (4) |
+| Avalonia 12.2.2 mit SkiaSharp 4.156.0 | zeichnet (Bildschirm-unabhängig und im AppImage) |
+| Aufnahme über das Portal (`interactive=false`) | 3000×1877 in etwa 0,4 s, auch aus dem AppImage und ohne App-Kennung |
+| Überlagerung (XWayland) | 1875×1173 logisch, Faktor 1,6 |
+| Ziehen, Zuschnitt, Zwischenablage, Infobereich, zweiter Start | **noch nicht geprüft** (Handprüfung) |
+| Globale Taste (Portal `GlobalShortcuts`) | Ohne App-Kennung landet sie unter dem startenden Terminal. Mit `.desktop`-Datei richtige Zuordnung; **eine wirksame Taste ist noch nicht nachgewiesen** |
+| Mehrere Monitore | **noch nicht geprüft** |
+
+## Folgen für den Entwurf
+- Für die globale Taste braucht Spruce eine `.desktop`-Datei in `~/.local/share/applications` (außerhalb von
+  `SpruceData`, noch mit Bastian zu entscheiden).
+- `SpruceData` liegt neben der AppImage-Datei (`$APPIMAGE`).
+- Die Portal-Aufnahme legt eine Datei in `~/Bilder` ab; Spruce muss sie nach dem Lesen löschen.
+- `WorkspaceRegistry.NameProblem` braucht eine feste Liste der unter Windows verbotenen Zeichen.

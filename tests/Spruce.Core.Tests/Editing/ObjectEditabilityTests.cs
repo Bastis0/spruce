@@ -12,7 +12,7 @@ namespace Spruce.Core.Tests.Editing;
 public class ObjectEditabilityTests
 {
     /// <summary>Types that can only be moved (and rotated), not resized by a grip.</summary>
-    private static readonly HashSet<Type> MoveOnly = [typeof(StepObject), typeof(FreehandObject)];
+    private static readonly HashSet<Type> MoveOnly = [typeof(FreehandObject)];
 
     private static IEnumerable<Type> ConcreteTypes() =>
         typeof(AnnotationObject).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(AnnotationObject)) && !t.IsAbstract);

@@ -9,7 +9,8 @@ namespace Spruce.App.Editor.Tools;
 /// <summary>
 /// Numbered step: every click places the next one (the number is derived by <see cref="StepNumbering"/>, never stored).
 /// The pointer can still be dragged before release to fine-tune the position. A click on an existing step selects and
-/// moves that step instead of placing another one on top of it.
+/// moves that step instead of placing another one on top of it; dragging a grip of the selected step resizes it, and the
+/// next steps take over that size (like the "Größe" slider).
 /// </summary>
 public sealed class StepTool() : ToolBase("step", "Schritt", Key.N, Cursors.Cross, Icon)
 {
@@ -20,15 +21,20 @@ public sealed class StepTool() : ToolBase("step", "Schritt", Key.N, Cursors.Cros
 
     private Mode mode;
     private string? stepId;
+    private double? sizeBefore; // set while a grip of the selected step is dragged
 
     public override bool ShowsNumbering => true;
 
     public override AnnotationObject? CreatePrototype(DefaultSeed seed) =>
         new StepObject { Fill = seed.Color, TextColor = ObjectProperties.ContrastTextColor(seed.Color) };
 
+    public override bool GrabsGrip(EditorViewModel vm, Point p) =>
+        vm.SelectedObjects is [StepObject step] && HitTesting.HandleAt(step, p, vm.HandleTolerance) is not null;
+
     public override void OnPress(EditorViewModel vm, Point p)
     {
-        if (HitTesting.Topmost(vm.Document, p, vm.HitTolerance) is StepObject)
+        sizeBefore = GrabsGrip(vm, p) ? ((StepObject)vm.SelectedObjects[0]).Size : null;
+        if (sizeBefore is not null || HitTesting.Topmost(vm.Document, p, vm.HitTolerance) is StepObject)
         {
             mode = Mode.Selecting;
             selectTool.OnPress(vm, p);
@@ -70,6 +76,8 @@ public sealed class StepTool() : ToolBase("step", "Schritt", Key.N, Cursors.Cros
         {
             case Mode.Selecting:
                 selectTool.OnRelease(vm, p);
+                if (sizeBefore is { } before && vm.SelectedObjects is [StepObject resized] && resized.Size != before)
+                    vm.Defaults.Edit(Id, o => ((StepObject)o).Size = resized.Size);
                 break;
             case Mode.Placing:
                 vm.EndGesture();

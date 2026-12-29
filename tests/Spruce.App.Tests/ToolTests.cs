@@ -307,6 +307,147 @@ public sealed class ToolBehaviourTests : IDisposable
             }
         });
 
+    private StepObject[] Steps() => vm.Document.Objects.OfType<StepObject>().ToArray();
+
+    [Fact]
+    public void SchrittGroesse_AmGriffZiehen_EinUndoSchritt_KeinNeuerSchritt_NaechsterUebernimmtSie()
+    {
+        OnSta(() =>
+        {
+            Drag("step", (100, 100));                         // places the step and leaves it selected
+            Drag("step", (116, 116), (125, 120), (130, 125)); // its bottom right grip, outside the circle
+
+            var step = Assert.Single(Steps());
+            Assert.Equal(60, step.Size);
+            Assert.Equal(new CorePoint(100, 100), step.At);
+            Assert.Equal(60, vm.SelectionStepSize); // the slider follows
+            Assert.Equal(2, UndoDepth());
+
+            Drag("step", (300, 300));
+            Assert.Equal(60, Steps()[1].Size);
+        });
+    }
+
+    [Fact]
+    public void SchrittGriff_WirdNurAmGewaehltenSchrittErkannt_DamitErNichtAmRasterEinrastet()
+    {
+        OnSta(() =>
+        {
+            Drag("step", (100, 100));
+            Assert.True(vm.ActiveTool.GrabsGrip(vm, new CorePoint(118, 117)));
+            Assert.False(vm.ActiveTool.GrabsGrip(vm, new CorePoint(100, 100)));
+            Assert.False(vm.ActiveTool.GrabsGrip(vm, new CorePoint(300, 300)));
+
+            vm.ClearSelection();
+            Assert.False(vm.ActiveTool.GrabsGrip(vm, new CorePoint(118, 117)));
+        });
+    }
+
+    [Fact]
+    public void SchrittGroesse_EscBeimZiehen_StelltDieGroesseWiederHer()
+    {
+        OnSta(() =>
+        {
+            Drag("step", (100, 100));
+            var tool = vm.ActiveTool;
+            tool.OnPress(vm, new CorePoint(116, 116));
+            tool.OnDrag(vm, new CorePoint(140, 140));
+            Assert.Equal(80, Steps()[0].Size);
+            tool.OnCancel(vm);
+
+            Assert.Equal(32, Assert.Single(Steps()).Size);
+            Assert.Equal(1, UndoDepth());
+            Drag("step", (300, 300));
+            Assert.Equal(32, Steps()[1].Size);
+        });
+    }
+
+    [Fact]
+    public void SchrittGroesse_MitDemAuswahlWerkzeug_LaesstDieVorgabeInRuhe()
+    {
+        OnSta(() =>
+        {
+            Drag("step", (100, 100));
+            Drag("select", (100, 100));
+            Drag("select", (116, 116), (130, 130));
+            Assert.Equal(60, Steps()[0].Size);
+
+            Drag("step", (300, 300));
+            Assert.Equal(32, Steps()[1].Size);
+        });
+    }
+
+    [Fact]
+    public void Schritt_VerschiebenMitDemSchrittWerkzeug_AendertDieGroesseNicht()
+    {
+        OnSta(() =>
+        {
+            Drag("step", (100, 100));
+            Drag("step", (102, 101), (152, 141));
+
+            var step = Assert.Single(Steps());
+            Assert.Equal(new CorePoint(150, 140), step.At);
+            Assert.Equal(32, step.Size);
+        });
+    }
+
+    [Fact]
+    public void WeiterMit_NachDreiSchrittenMit5Fortsetzen_DerNaechsteIst6()
+    {
+        OnSta(() =>
+        {
+            foreach (var x in new[] { 100, 200, 300, 400 }) Drag("step", (x, 100));
+            Assert.Equal("", vm.SelectedStepContinueAt);
+            vm.SelectedStepContinueAt = "5";
+            Assert.Equal(5, vm.SelectedStepNumber);
+            Drag("step", (500, 100));
+
+            Assert.Equal("", vm.SelectedStepContinueAt); // the next step just counts on
+            Assert.Equal([1, 2, 3, 5, 6], StepNumbering.Assign(vm.Document).Values);
+            Assert.Equal(6, UndoDepth());
+
+            vm.Select([Steps()[3].Id]);
+            vm.SelectedStepContinueAt = "";
+            Assert.Equal([1, 2, 3, 4, 5], StepNumbering.Assign(vm.Document).Values);
+        });
+    }
+
+    [Fact]
+    public void WeiterMit_UngueltigeOderGleicheEingabe_AendertNichts()
+    {
+        OnSta(() =>
+        {
+            Drag("step", (100, 100));
+            vm.SelectedStepContinueAt = "abc";
+            vm.SelectedStepContinueAt = " ";
+            Assert.Equal(1, UndoDepth());
+            vm.Select([Steps()[0].Id]); // undoing the placing above dropped the selection
+            vm.SelectedStepContinueAt = "5000";
+            Assert.Equal("999", vm.SelectedStepContinueAt);
+        });
+    }
+
+    [Fact]
+    public void WeiterMit_DuplizierenLoeschenUndEbenen()
+    {
+        OnSta(() =>
+        {
+            foreach (var x in new[] { 100, 200, 300 }) Drag("step", (x, 100));
+            vm.Select([Steps()[1].Id]);
+            vm.SelectedStepContinueAt = "5"; // 1, 5, 6
+            vm.DuplicateSelection();
+            Assert.Equal([1, 5, 6, 7], StepNumbering.Assign(vm.Document).Values); // the copy counts on instead of being a second 5
+
+            vm.Select([Steps()[1].Id]);
+            vm.BringToFrontCommand.Execute(null);
+            Assert.Equal([1, 5, 6, 7], StepNumbering.Assign(vm.Document).Values);
+
+            vm.Select([Steps()[1].Id]);
+            vm.DeleteSelection();
+            Assert.Equal([1, 5, 6], StepNumbering.Assign(vm.Document).Values);
+        });
+    }
+
     private string[] StepIds() => vm.Document.Objects.OfType<StepObject>().Select(s => s.Id).ToArray();
 
     [Fact]

@@ -20,7 +20,7 @@ namespace Spruce.App.Editor;
 /// sidecar holding one object of every kind, lays the editor window out without ever showing it (arrow tool active,
 /// nothing selected), and renders it to a PNG. With <c>--debug-render-editor-effects</c> the effects panel is open, showing a
 /// shadowed border, rounded corners, a margin and a watermark; with <c>--debug-render-editor-step</c> the selection tool is
-/// active and step 2 is selected (property bar with "Nummer"); with <c>--debug-render-editor-text</c> the text box is selected
+/// active and the third step is selected (enlarged, continuing with 5: grips, "Nummer" and "Weiter mit"); with <c>--debug-render-editor-text</c> the text box is selected
 /// (property bar with "Rahmen"); with <c>--debug-render-editor-grid out.png [width]</c> the grid is shown (spacing 20, 30 %) with a
 /// horizontal arrow, and the drop-down is written next to it as <c>out-popup.png</c>. An optional scale (<c>--debug-render-editor out.png 1.5</c>)
 /// emulates a monitor at 150 %: the PNG then has 1.5 times the pixels. Not part of release builds.
@@ -57,6 +57,11 @@ internal static class EditorDebugRender
             using (var capture = DrawCapture()) id = store.Add(capture, DateTimeOffset.Now);
             store.GetOrCreateSidecar(id); // creates .src.png and an empty sidecar
             var document = BuildDocument(withHorizontalArrow: variant == Variant.Grid);
+            if (variant == Variant.StepSelected && document.Objects.Find(o => o.Id == "s3") is StepObject jump)
+            {
+                jump.ContinueAt = 5; // 1, 2, 5 with the last one enlarged: shows "Weiter mit" and the grips
+                jump.Size = 44;
+            }
             File.WriteAllText(layout.SidecarPath(WorkspaceRegistry.DefaultWorkspace, id), AnnotationJson.Serialize(document));
 
             var window = EditorWindow.Create(layout, new AppSettings(), () => { }, WorkspaceRegistry.DefaultWorkspace, id);
@@ -64,7 +69,7 @@ internal static class EditorDebugRender
             if (variant is Variant.StepSelected or Variant.TextSelected)
             {
                 window.ViewModel.ActivateSelectTool();
-                window.ViewModel.Select([variant == Variant.StepSelected ? "s2" : "text"]);
+                window.ViewModel.Select([variant == Variant.StepSelected ? "s3" : "text"]);
             }
             else
             {

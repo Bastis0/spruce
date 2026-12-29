@@ -140,7 +140,7 @@ public sealed partial class EditorViewModel
         nameof(SelectionFill), nameof(SelectionStartHead), nameof(SelectionEndHead), nameof(SelectionCurved), nameof(SelectionCornerRadius),
         nameof(SelectionFontFamily), nameof(SelectionFontSize), nameof(SelectionStepSize), nameof(NumberingStart),
         nameof(SelectionObfuscateMode), nameof(SelectionStrength),
-        nameof(ShowBorder), nameof(SelectionBorder), nameof(ShowStepOrder), nameof(SelectedStepNumber),
+        nameof(ShowBorder), nameof(SelectionBorder), nameof(ShowStepOrder), nameof(SelectedStepNumber), nameof(SelectedStepContinueAt),
     ];
 
     private void RaiseSelectionProperties()

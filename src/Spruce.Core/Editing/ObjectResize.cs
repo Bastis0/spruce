@@ -31,7 +31,8 @@ public static class ObjectResize
             case CalloutObject c: ResizeCallout(c, handle, to); break;
             case ArrowObject a: (a.From, a.To) = MoveEnd(a, a.From, a.To, handle, to); break;
             case LineObject l: (l.From, l.To) = MoveEnd(l, l.From, l.To, handle, to); break;
-            // Step and Freehand can only be moved and rotated, not resized.
+            case StepObject s: ResizeStep(s, handle, to); break;
+            // Freehand can only be moved and rotated, not resized.
         }
     }
 
@@ -47,6 +48,14 @@ public static class ObjectResize
         var dy = to.Y - c.Y;
         if (dx * dx + dy * dy < 1e-9) return;
         obj.RotationDegrees = Math.Atan2(dx, -dy) * 180 / Math.PI; // 0 = grip straight above the center
+    }
+
+    /// <summary>A step stays a circle around its spot: only the diameter follows the pointer, the center never moves.</summary>
+    private static void ResizeStep(StepObject s, Handle handle, Point to)
+    {
+        if (handle is not (Handle.TopLeft or Handle.TopRight or Handle.BottomRight or Handle.BottomLeft)) return;
+        var size = 2 * Math.Max(Math.Abs(to.X - s.At.X), Math.Abs(to.Y - s.At.Y));
+        s.Size = Math.Clamp(Math.Round(size), StepObject.MinSize, StepObject.MaxSize);
     }
 
     private static void ResizeCallout(CalloutObject c, Handle handle, Point to)

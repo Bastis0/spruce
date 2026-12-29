@@ -183,13 +183,31 @@ public class HitTestingTests
     }
 
     [Fact]
-    public void HandlesOf_SchrittUndFreihandHabenKeineGroessenGriffe()
+    public void HandlesOf_SchrittHatVierEckgriffe()
     {
-        var step = new StepObject { At = new Point(10, 10) };
+        var step = new StepObject { At = new Point(50, 50), Size = 32 };
+
+        Assert.Equal(
+            [(Handle.TopLeft, new Point(34, 34)), (Handle.TopRight, new Point(66, 34)), (Handle.BottomRight, new Point(66, 66)), (Handle.BottomLeft, new Point(34, 66))],
+            HitTesting.HandlesOf(step));
+    }
+
+    [Fact]
+    public void HandleAt_SchrittBleibtInDerMitteVerschiebbar_AuchStarkVerkleinert()
+    {
+        var step = new StepObject { At = new Point(50, 50), Size = 32 };
+
+        Assert.Equal(Handle.BottomRight, HitTesting.HandleAt(step, new Point(68, 67), 8));
+        Assert.Null(HitTesting.HandleAt(step, new Point(50, 50), 80)); // view zoomed to 10 %: the grips must not cover the circle
+        Assert.Null(HitTesting.HandleAt(step, new Point(56, 54), 80));
+    }
+
+    [Fact]
+    public void HandlesOf_FreihandHatKeineGroessenGriffe()
+    {
         var free = new FreehandObject();
         free.Points.AddRange([new Point(0, 0), new Point(40, 30)]);
 
-        Assert.Empty(HitTesting.HandlesOf(step));
         Assert.Single(HitTesting.HandlesOf(free));
         Assert.Equal(Handle.Rotate, HitTesting.HandlesOf(free)[0].Handle);
     }

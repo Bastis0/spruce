@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Spruce.Core.Annotations;
 using Spruce.Core.Editing;
@@ -27,7 +28,7 @@ public sealed partial class EditorViewModel
 
     public const double MinCornerRadius = 0, MaxCornerRadius = 60;
     public const double MinFontSize = 8, MaxFontSize = 96;
-    public const double MinStepSize = 16, MaxStepSize = 96;
+    public const double MinStepSize = StepObject.MinSize, MaxStepSize = StepObject.MaxSize;
     public const double MinStrength = 4, MaxStrength = 40;
     public const int MinNumberingStart = 0, MaxNumberingStart = 999;
 
@@ -76,8 +77,8 @@ public sealed partial class EditorViewModel
     }
 
     /// <summary>
-    /// "Nummer" of the selected step: typing another number moves the step to that place in the sequence (clamped to the
-    /// first and last step), one undo step; the other steps renumber themselves.
+    /// "Nummer" of the selected step: typing another number moves the step to that place in the sequence (or the closest
+    /// number there is), one undo step; the other steps renumber themselves.
     /// </summary>
     public int SelectedStepNumber
     {
@@ -85,14 +86,36 @@ public sealed partial class EditorViewModel
         set
         {
             if (refreshingFromModel || SelectedStep is not { } step) return;
-            var steps = Document.Objects.OfType<StepObject>().Count();
-            var target = Math.Clamp(value, Document.NumberingStart, Document.NumberingStart + steps - 1);
-            if (target == SelectedStepNumber)
+            if (!StepOrder.WouldMoveToNumber(Document, step.Id, value))
             {
                 OnChanged(nameof(SelectedStepNumber)); // an out-of-range entry snaps back
                 return;
             }
-            Mutate(d => StepOrder.MoveToNumber(d, step.Id, target));
+            Mutate(d => StepOrder.MoveToNumber(d, step.Id, value));
+        }
+    }
+
+    /// <summary>
+    /// "Weiter mit" of the selected step: the count continues with this number from here on (1, 2, 3, then 5, 6 …); empty
+    /// means it simply counts on. One undo step per change.
+    /// </summary>
+    public string SelectedStepContinueAt
+    {
+        get => SelectedStep?.ContinueAt?.ToString(CultureInfo.InvariantCulture) ?? "";
+        set
+        {
+            if (refreshingFromModel || SelectedStep is not { } step) return;
+            int? jump = null;
+            if (!string.IsNullOrWhiteSpace(value))
+                jump = int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var number)
+                    ? Math.Clamp(number, MinNumberingStart, MaxNumberingStart)
+                    : step.ContinueAt;
+            if (jump == step.ContinueAt)
+            {
+                OnChanged(nameof(SelectedStepContinueAt)); // an invalid entry snaps back
+                return;
+            }
+            Mutate(_ => step.ContinueAt = jump);
         }
     }
 
@@ -103,12 +126,8 @@ public sealed partial class EditorViewModel
         Mutate(d => StepOrder.Move(d, step.Id, delta));
     }
 
-    private bool CanMoveSelectedStep(int delta)
-    {
-        if (IsReadOnly || SelectedStep is not { } step || StepOrder.NumberOf(Document, step.Id) is not { } number) return false;
-        var index = number - Document.NumberingStart + Math.Sign(delta);
-        return index >= 0 && index < Document.Objects.OfType<StepObject>().Count();
-    }
+    private bool CanMoveSelectedStep(int delta) =>
+        !IsReadOnly && SelectedStep is { } step && StepOrder.CanMove(Document, step.Id, delta);
 
     private ICommand? stepEarlierCommand, stepLaterCommand;
     public ICommand StepEarlierCommand => stepEarlierCommand ??= new RelayCommand(_ => MoveSelectedStep(-1), () => CanMoveSelectedStep(-1));

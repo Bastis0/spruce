@@ -381,7 +381,7 @@ public sealed partial class EditorViewModel : INotifyPropertyChanged, IDisposabl
     {
         if (session.SelectedIds.Count == 0) return;
         var ids = session.SelectedIds.ToHashSet();
-        Mutate(d => d.Objects.RemoveAll(o => ids.Contains(o.Id)));
+        Mutate(d => StepOrder.Remove(d, ids));
     }
 
     public void DuplicateSelection()
@@ -397,6 +397,7 @@ public sealed partial class EditorViewModel : INotifyPropertyChanged, IDisposabl
         {
             copy.Id = Guid.NewGuid().ToString("N")[..8];
             copy.Translate(10, 10);
+            if (copy is StepObject step) step.ContinueAt = null; // the copy counts on, it is no second jump to the same number
         }
         Mutate(d => d.Objects.AddRange(copies));
         Select(copies.Select(c => c.Id));
@@ -418,7 +419,7 @@ public sealed partial class EditorViewModel : INotifyPropertyChanged, IDisposabl
     {
         if (session.SelectedIds.Count == 0) return;
         var ids = session.SelectedIds.ToHashSet();
-        Mutate(d =>
+        Mutate(d => StepOrder.KeepJumps(d, () =>
         {
             var list = d.Objects;
             switch (order)
@@ -444,7 +445,7 @@ public sealed partial class EditorViewModel : INotifyPropertyChanged, IDisposabl
                             (list[i], list[i - 1]) = (list[i - 1], list[i]);
                     break;
             }
-        });
+        }));
     }
 
     // ---- preview ----------------------------------------------------------------------------------------

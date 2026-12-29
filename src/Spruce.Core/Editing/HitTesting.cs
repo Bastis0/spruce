@@ -18,6 +18,9 @@ public static class HitTesting
 
     private const int CurveSamples = 24;
 
+    /// <summary>Largest reach of a step's grips as a share of its size: the middle of the circle always moves the step, whatever the zoom.</summary>
+    private const double StepGripReach = 0.35;
+
     public static bool CanRotate(AnnotationObject obj) =>
         obj is ArrowObject or LineObject or RectObject or EllipseObject or TextObject or CalloutObject or HighlightObject or FreehandObject;
 
@@ -74,7 +77,7 @@ public static class HitTesting
 
     /// <summary>The grip at <paramref name="p"/>, or null. Size grips win over the rotate grip where they overlap.</summary>
     public static Handle? HandleAt(AnnotationObject obj, Point p, double tolerance, double rotateOffset = DefaultRotateOffset) =>
-        HandleAt(HandlesOf(obj, rotateOffset), p, tolerance);
+        HandleAt(HandlesOf(obj, rotateOffset), p, obj is StepObject s ? Math.Min(tolerance, s.Size * StepGripReach) : tolerance);
 
     /// <summary>Same for the source frame of a magnifier (see <see cref="SourceHandlesOf"/>).</summary>
     public static Handle? SourceHandleAt(MagnifierObject m, Point p, double tolerance) =>
@@ -101,7 +104,7 @@ public static class HitTesting
     /// <summary>
     /// Grip positions in image space (rotation applied). Rectangle-like objects: 8 size grips; Arrow/Line: Start and End;
     /// Callout: 8 plus Tail; Magnifier: 8 on the target box (the source box has <see cref="SourceHandlesOf"/>);
-    /// Step: none; Freehand: only Rotate. <see cref="Handle.Rotate"/> is added for objects that can rotate.
+    /// Step: the 4 corners (it only scales evenly); Freehand: only Rotate. <see cref="Handle.Rotate"/> is added for objects that can rotate.
     /// </summary>
     public static IReadOnlyList<(Handle Handle, Point Position)> HandlesOf(AnnotationObject obj, double rotateOffset = DefaultRotateOffset)
     {
@@ -114,6 +117,10 @@ public static class HitTesting
             case CalloutObject c:
                 AddBoxHandles(local, c.Bounds);
                 local.Add((Handle.Tail, c.Tail));
+                break;
+            case StepObject:
+                AddBoxHandles(local, FrameOf(obj));
+                local.RemoveAll(h => h.Item1 is Handle.Top or Handle.Right or Handle.Bottom or Handle.Left);
                 break;
             case ArrowObject a:
                 local.Add((Handle.Start, a.From));

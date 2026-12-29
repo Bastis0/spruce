@@ -60,6 +60,27 @@ public class StepNumberingTests
     }
 
     [Fact]
+    public void WeiterMit_SetztDieZaehlungFort_AuchMehrfach()
+    {
+        var doc = Doc(start: 1, "s1", "s2", "s3", "s4", "s5", "s6");
+        ((StepObject)doc.Objects[3]).ContinueAt = 5;
+        ((StepObject)doc.Objects[5]).ContinueAt = 20;
+        Assert.Equal([1, 2, 3, 5, 6, 20], StepNumbering.Assign(doc).Values);
+    }
+
+    [Fact]
+    public void WeiterMit_WirdGespeichert_OhneWertFehltDasFeld()
+    {
+        var doc = Doc(start: 1, "s1", "s2");
+        Assert.DoesNotContain("continueAt", AnnotationJson.Serialize(doc));
+        ((StepObject)doc.Objects[1]).ContinueAt = 5;
+
+        var json = AnnotationJson.Serialize(doc);
+        Assert.Contains("\"continueAt\": 5", json);
+        Assert.Equal([1, 5], StepNumbering.Assign(AnnotationJson.Deserialize(json)).Values);
+    }
+
+    [Fact]
     public void AndereObjekteZählenNichtMit()
     {
         var doc = Doc(start: 1, "s1", "s2");

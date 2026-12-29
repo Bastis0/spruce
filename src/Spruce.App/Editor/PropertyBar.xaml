@@ -142,6 +142,11 @@
                          Text="{Binding SelectedStepNumber, UpdateSourceTrigger=LostFocus}"
                          ToolTip="Stelle dieses Schritts in der Folge – eine andere Nummer verschiebt ihn dorthin (Strg+Alt+↑/↓: einen Schritt früher/später)"
                          PreviewTextInput="NumberingBox_PreviewTextInput" KeyDown="NumberingBox_KeyDown" MouseWheel="StepNumberBox_MouseWheel" />
+                <TextBlock Style="{StaticResource BarLabel}" Text="Weiter mit" Margin="12,0,6,0" />
+                <TextBox Width="48" Padding="4,2" MinHeight="0" TextAlignment="Right" MaxLength="3"
+                         Text="{Binding SelectedStepContinueAt, UpdateSourceTrigger=LostFocus}"
+                         ToolTip="Ab diesem Schritt mit einer anderen Nummer weiterzählen, z. B. 1, 2, 3, dann 5, 6 … (0–999; leer = einfach weiterzählen)"
+                         PreviewTextInput="NumberingBox_PreviewTextInput" KeyDown="NumberingBox_KeyDown" />
             </StackPanel>
 
             <StackPanel Style="{StaticResource BarGroup}" Visibility="{Binding ShowNumbering, Converter={StaticResource BoolToVisibility}}">

@@ -18,6 +18,7 @@ public abstract class ToolBase(string id, string caption, Key shortcut, Cursor c
     public string IconData { get; } = iconData;
     public virtual bool DrawsObjects => true;
     public virtual bool SnapsToGrid => DrawsObjects;
+    public virtual bool GrabsGrip(EditorViewModel vm, Point p) => false;
     public virtual bool ShowsNumbering => false;
     public virtual bool PersistsColorToSettings => true;
     public abstract AnnotationObject? CreatePrototype(DefaultSeed seed);
