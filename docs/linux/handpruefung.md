@@ -131,3 +131,22 @@ Fehler stehen in `SpruceData/spruce.log` neben dem AppImage.
 - [ ] Info-Fenster, Knopf „Handbuch“: dasselbe Fenster.
 - [ ] Kapitel anklicken, mit Pfeiltasten wechseln, rollen, Text markieren und mit Strg+C kopieren. Esc schließt.
 - [ ] Lesbar auch auf dem Monitor mit Skalierung (Laptop).
+
+## Zweite Distribution: Fedora Workstation (GNOME, Wayland)
+
+In einer virtuellen Maschine (virt-manager) mit Fedora Workstation. Das AppImage in einen eigenen Ordner kopieren und
+ausführbar machen. Bei jedem Punkt notieren, was geschieht, auch wenn es nicht geht.
+
+- [ ] Start per Doppelklick und im Terminal (`./Spruce_v.1.5.0-x86_64.AppImage`); Meldungen im Terminal notieren.
+      Fragt das System nach FUSE, mit `--appimage-extract-and-run` starten.
+- [ ] Symbol: GNOME zeigt es nur mit der Erweiterung „AppIndicator“. Ohne und, wenn möglich, mit Erweiterung ansehen.
+- [ ] Aufnahme über einen zweiten Start und, bei beendetem Spruce, mit `--capture`: Fragt GNOME um Erlaubnis?
+      Kommt die Abdunkelung, passt der Ausschnitt?
+- [ ] Einfügen (Strg+V) in LibreOffice oder ein anderes Programm.
+- [ ] Editor: aus dem Arbeitsbereich öffnen, Pfeil und Text setzen, speichern, „Speichern unter“.
+- [ ] Globale Tasten einrichten und auslösen.
+- [ ] Schriften und Fenstergrößen in Editor, Einstellungen und Handbuch.
+- [ ] Beenden (ohne Symbol über die Systemüberwachung).
+- [ ] `SpruceData/spruce.log` mitgeben.
+
+Was auf GNOME geht und was nicht, kommt danach in die Anleitung. Fehler werden eigene Aufgaben mit neuer Version.
