@@ -40,6 +40,8 @@ src/Spruce.Linux/bin/Debug/net10.0/spruce --debug-render-overlay /tmp/overlay.pn
 #   --debug-render-editor[-text|-step|-crop|-polygon|-effects|-grid|-pipette|-drag] /tmp/editor.png [1.5 [940]]   (Editorfenster, Skalierung, Breite;
 #       prüft auch, dass bloßes Auswählen nichts ändert)
 #       Handprüfliste: docs/linux/handpruefung.md
+# Version: jede Änderung oder Ergänzung, die zum Testen hinausgeht, bekommt eine neue Versionsnummer
+#       (csproj der Linux-Fassung und Abschnitt "Linux x.y.z" in CHANGELOG.md, im selben Commit)
 bash build/appimage.sh                                    # dist/Spruce_v.<Version>-x86_64.AppImage (braucht appimagetool)
 ```
 

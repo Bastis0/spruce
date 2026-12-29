@@ -8,6 +8,16 @@ Einstellungen unter „System".
 > Die Versionen bis 1.2.2 entstanden vor der Veröffentlichung auf GitHub; für sie gibt es hier keine Tags und keine
 > Historie. Tags beginnen mit der ersten hier veröffentlichten Version.
 
+## Linux 1.3.1 – 2026-12-29
+
+Nur die Linux-Fassung (Testfassung, noch nicht veröffentlicht; Version in `src/Spruce.Linux/Spruce.Linux.csproj`).
+
+### Neu
+- **Editor** mit allen Werkzeugen, Bildeffekten, Raster, Pipette und „Farbe vom Bildschirm aufnehmen“;
+  `Strg+Druck` nimmt auf und öffnet ihn.
+- „Speichern unter“ im Aufklapper neben „Speichern“, auch mit `Strg+Umschalt+S`.
+- Das Raster rastet auch beim Verschieben und Größe ändern ein.
+
 ## 1.3.0 – 2026-12-25
 
 Erste Version unter der GPL-3.0.
