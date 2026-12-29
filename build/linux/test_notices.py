@@ -1,5 +1,5 @@
 """Tests for the license scripts of the AppImage build: python3 -m unittest discover build/linux"""
-import json, subprocess, sys, tempfile, unittest
+import hashlib, json, os, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -90,6 +90,40 @@ class Notices(unittest.TestCase):
         result = self.generate()
         self.assertEqual(1, result.returncode)
         self.assertIn("Neues.Paket", result.stderr)
+
+
+class Runtime(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.source = self.root / "runtime-x86_64"
+        self.source.write_bytes(b"runtime")
+        self.cache = self.root / "cache"
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def fetch(self, url, content=b"runtime"):
+        env = dict(os.environ, RUNTIME_URL=url, RUNTIME_SHA256=hashlib.sha256(content).hexdigest())
+        return subprocess.run(["bash", str(HERE / "fetch_runtime.sh"), str(self.cache)],
+                              capture_output=True, text=True, env=env)
+
+    def test_falsche_pruefsumme_bricht_ab_und_loescht(self):
+        result = self.fetch(self.source.as_uri(), content=b"etwas anderes")
+        self.assertEqual(1, result.returncode)
+        self.assertIn("Prüfsumme", result.stderr)
+        self.assertEqual("", result.stdout)
+        self.assertEqual([], list(self.cache.iterdir()))
+
+    def test_zwischenspeicher_ohne_netz(self):
+        nowhere = (self.root / "fehlt").as_uri()
+        first = self.fetch(nowhere)
+        self.assertEqual(1, first.returncode)
+        self.assertIn("nicht ladbar", first.stderr)
+        self.assertEqual(0, self.fetch(self.source.as_uri()).returncode)
+        cached = self.fetch(nowhere)
+        self.assertEqual(0, cached.returncode, cached.stderr)
+        self.assertEqual(b"runtime", Path(cached.stdout.strip()).read_bytes())
 
 
 if __name__ == "__main__":

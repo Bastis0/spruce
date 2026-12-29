@@ -12,12 +12,21 @@ trap 'rm -rf "$work"' EXIT
 appdir="$work/AppDir"
 mkdir -p "$appdir" "$root/dist"
 
+. "$root/build/linux/runtime.env"
+runtime="$(bash "$root/build/linux/fetch_runtime.sh" "$root/build/cache")" # before the long publish
+
 dotnet publish "$project" -c Release -r linux-x64 --self-contained -o "$appdir/usr/bin"
+
+# The start program is part of the file that is passed on: its texts belong in as well.
+extra=(--extra "Schrift Selawik – Selawik-LICENSE.txt=$root/src/Spruce.Linux/Assets/Fonts/Selawik-LICENSE.txt")
+for name in $RUNTIME_TEXTS; do
+    extra+=(--extra "AppImage-Startprogramm $RUNTIME_TAG – $name=$root/build/notices/linux/type2-runtime-$RUNTIME_TAG/$name")
+done
 
 # License texts: generated from exactly what was just published, and the checked-in file must match it.
 python3 -B "$root/build/linux/notices.py" "$work/third-party.txt" --deps "$appdir/usr/bin/spruce.deps.json" \
     --cache "${NUGET_PACKAGES:-$HOME/.nuget/packages}" --texts "$root/build/notices/linux" \
-    --extra "Schrift Selawik – Selawik-LICENSE.txt=$root/src/Spruce.Linux/Assets/Fonts/Selawik-LICENSE.txt"
+    "${extra[@]}"
 if ! cmp -s "$work/third-party.txt" "$root/THIRD-PARTY-NOTICES-Linux.txt"; then
     cp "$work/third-party.txt" "$root/dist/THIRD-PARTY-NOTICES-Linux.neu.txt"
     echo "THIRD-PARTY-NOTICES-Linux.txt ist veraltet. Neue Fassung prüfen und übernehmen: dist/THIRD-PARTY-NOTICES-Linux.neu.txt" >&2
@@ -36,5 +45,5 @@ cp "$root/src/Spruce.Linux/Assets/Fonts/Selawik-LICENSE.txt" "$appdir/usr/share/
 chmod -R a+rX "$appdir"
 
 target="$root/dist/Spruce_v.$version-x86_64.AppImage"
-ARCH=x86_64 appimagetool "$appdir" "$target"
+ARCH=x86_64 appimagetool --runtime-file "$runtime" "$appdir" "$target"
 echo "Fertig: $target"

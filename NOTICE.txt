@@ -129,6 +129,12 @@ Dritter. Versionen dieses Builds:
 - HarfBuzzSharp 8.3.1.3 und HarfBuzzSharp.NativeAssets.Linux 8.3.1.3
   (libHarfBuzzSharp.so) – MIT License; enthält HarfBuzz
 - Schrift Selawik (Microsoft) – SIL Open Font License 1.1
+- AppImage-Startprogramm „type2-runtime“, Fassung 20251108 – MIT License,
+  Quellcode: https://github.com/AppImage/type2-runtime/tree/20251108
+  Statisch eingebunden: libfuse 3.15.0 (GNU LGPL 2.1,
+  https://github.com/libfuse/libfuse/tree/fuse-3.15.0), musl 1.2.5 (MIT),
+  squashfuse 0.5.2 (BSD 2-Clause), zstd 1.5.6 (BSD 3-Clause), zlib 1.3.1
+  (zlib License), mimalloc 2.1.7 (MIT)
 
 Die Lizenztexte und Copyright-Hinweise dieser Komponenten stehen in
 THIRD-PARTY-NOTICES.txt im AppImage unter usr/share/doc/spruce.
