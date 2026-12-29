@@ -1,6 +1,6 @@
 # Spruce
 
-**Portables Screenshot-Werkzeug für Windows, gemacht für Anleitungen.** Bereich aufnehmen, mit Pfeilen, nummerierten
+**Portables Screenshot-Werkzeug für Windows und Linux, gemacht für Anleitungen.** Bereich aufnehmen, mit Pfeilen, nummerierten
 Schritten und Kästen versehen, mit `Strg+V` in Word einfügen.
 
 ![Der Editor mit Pfeilen, nummerierten Schritten, Kästen und Sprechblase](docs/preview/editor.png)
@@ -28,7 +28,7 @@ keine Cloud. Der Code soll klein genug bleiben, dass ein Mensch oder eine KI ihn
 ## Selbst bauen
 
 **Linux:** Eine Fassung als AppImage (`src/Spruce.Linux`) kann aufnehmen, im Editor beschriften und Arbeitsbereiche
-verwalten. Geprüft ist sie nur unter KDE Plasma mit Wayland, veröffentlicht ist sie noch nicht.
+verwalten. Geprüft ist sie nur unter KDE Plasma mit Wayland, ein GitHub-Release mit dem AppImage gibt es noch nicht.
 Handbuch: [`docs/linux/anleitung.md`](docs/linux/anleitung.md). Bauen: `bash build/appimage.sh`.
 
 Voraussetzung: Windows 10/11, [.NET-10-SDK](https://dotnet.microsoft.com/download/dotnet/10.0) und für das Paket

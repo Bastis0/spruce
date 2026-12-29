@@ -28,7 +28,7 @@ src\Spruce.App\bin\Debug\net10.0-windows\win-x64\Spruce.exe --debug-render-edito
 #   --debug-render-settings <aus.png>     (vier Dateien: <aus>-aufnahme.png, -arbeitsbereiche.png, -darstellung.png, -system.png)
 ```
 
-**Linux-Fassung** (`src/Spruce.Linux`, Avalonia; im Aufbau, Entwurf in
+**Linux-Fassung** (`src/Spruce.Linux`, Avalonia; Entwurf in
 `docs/superpowers/specs/2026-12-29-spruce-linux-design.md`). Unter Linux:
 
 ```

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handbuch für Linux – Spruce</title>
+<meta name="description" content="Handbuch zu Spruce für Linux (AppImage): Aufnehmen, Beschriften, Tasten, Arbeitsbereich, Einstellungen und Fehlerbehebung.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="icon.png" type="image/png">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+
+<header class="kopfleiste">
+  <div class="huelle">
+    <a class="marke" href="index.html"><img src="icon.png" alt="">Spruce</a>
+    <!-- nur-website -->
+    <nav class="kopf-nav">
+      <a href="index.html">Übersicht</a>
+      <a href="anleitung.html">Anleitung Windows</a>
+      <a href="anleitung-linux.html" aria-current="page">Anleitung Linux</a>
+    </nav>
+    <!-- /nur-website -->
+  </div>
+</header>
+
+<main>
+<div class="huelle">
+
+  <h1 style="margin-top:56px">Handbuch für Linux</h1>
+    <p>Mit Spruce nehmen Sie Bildschirminhalte auf, beschriften sie und verwalten sie. Dieses Handbuch gilt für das AppImage.</p>
+    <p><strong>Geprüft ist Spruce bisher nur unter KDE Plasma mit Wayland.</strong> Unter anderen Oberflächen (etwa GNOME), unter X11 und auf anderen Distributionen ist noch nichts ausprobiert.</p>
+
+  <nav class="inhalt">
+    <h2>Inhalt</h2>
+    <ol>
+      <li><a href="#kapitel-1">Erster Start</a></li>
+      <li><a href="#kapitel-2">Aufnehmen</a></li>
+      <li><a href="#kapitel-3">Der Editor</a></li>
+      <li><a href="#kapitel-4">Die Werkzeuge</a></li>
+      <li><a href="#kapitel-5">Zeichenhilfen</a></li>
+      <li><a href="#kapitel-6">Nummerierte Schritte</a></li>
+      <li><a href="#kapitel-7">Zuschnitt, Bildeffekte und Pipette</a></li>
+      <li><a href="#kapitel-8">Tastenkombinationen im Editor</a></li>
+      <li><a href="#kapitel-9">Der Arbeitsbereich</a></li>
+      <li><a href="#kapitel-10">Einstellungen</a></li>
+      <li><a href="#kapitel-11">Speicherort der Dateien</a></li>
+      <li><a href="#kapitel-12">Lizenzen ansehen</a></li>
+      <li><a href="#kapitel-13">Fehlerbehebung</a></li>
+    </ol>
+  </nav>
+
+  <section id="kapitel-1">
+    <h2>1. Erster Start</h2>
+    <p>Spruce muss nicht installiert werden.</p>
+    <ol><li>Legen Sie die Datei <code>Spruce_v.….AppImage</code> in einen Ordner, in dem Sie Schreibrechte haben.</li><li>Machen Sie sie ausführbar: im Dateimanager unter „Eigenschaften“, oder im Terminal mit <code>chmod +x Spruce_v.*.AppImage</code>.</li><li>Starten Sie sie. Es öffnet sich kein Fenster. Im Infobereich erscheint das Spruce-Symbol.</li></ol>
+    <p>Dieses Handbuch öffnen Sie im Programm über „Handbuch“ im Menü oder im Info-Fenster.</p>
+    <p>Ein Linksklick auf das Symbol öffnet den Arbeitsbereich mit Ihren Aufnahmen, ein weiterer schließt ihn. Ein Rechtsklick öffnet das Menü. Dort beenden Sie Spruce auch.</p>
+    <p>Beim ersten Start legt Spruce neben der AppImage-Datei den Ordner <code>SpruceData</code> an. Er enthält alle Aufnahmen und Einstellungen. Zum Umziehen beenden Sie Spruce und kopieren das AppImage zusammen mit <code>SpruceData</code>. Die globalen Tasten und den Start beim Anmelden richten Sie auf dem anderen Rechner neu ein.</p>
+    <p>Vor einem Update beenden Sie Spruce und starten erst dann die neue Datei. Sie muss im selben Ordner liegen, damit sie Ihre Aufnahmen findet.</p>
+    <h3>Voraussetzungen</h3>
+    <div class="tabellenrahmen"><table><thead><tr><th>Was</th><th>Wozu</th></tr></thead><tbody><tr><td>Linux für 64-Bit-PCs (x86_64), glibc ab 2.27</td><td>Programm und Laufzeit</td></tr><tr><td>FUSE mit <code>fusermount</code></td><td>Ein AppImage wird zum Start eingehängt. Ohne FUSE: mit <code>--appimage-extract-and-run</code> starten.</td></tr><tr><td>XWayland und die üblichen X11-Bibliotheken</td><td>Die Auswahl auf dem Bildschirm und die Zwischenablage laufen über X11.</td></tr><tr><td><code>xdg-desktop-portal</code> samt dem Teil Ihrer Oberfläche</td><td>Globale Tasten und, außerhalb von KDE, die Aufnahme</td></tr><tr><td>Fontconfig und ICU</td><td>Schriften und Sprache</td></tr></tbody></table></div>
+  </section>
+  <section id="kapitel-2">
+    <h2>2. Aufnehmen</h2>
+    <p>Ohne Einrichtung nehmen Sie über das Menü am Symbol auf, oder indem Sie das AppImage ein zweites Mal starten. Für Tasten wählen Sie einmal in den Einstellungen auf der Seite „Aufnahme“ den Knopf „Einrichten“. Das System zeigt dabei sein eigenes Fenster und vergibt die Tasten.</p>
+    <div class="tabellenrahmen"><table><thead><tr><th>Aktion</th><th>Vorgeschlagene Taste</th></tr></thead><tbody><tr><td>Bereich aufnehmen</td><td>Druck</td></tr><tr><td>Bereich aufnehmen mit Editor</td><td>Strg+Druck</td></tr><tr><td>Ganzer Bildschirm</td><td>keine</td></tr><tr><td>Letzten Bereich erneut</td><td>keine</td></tr><tr><td>Verzögerte Aufnahme</td><td>keine</td></tr><tr><td>Farbe aufnehmen</td><td>keine</td></tr><tr><td>Arbeitsbereich öffnen</td><td>keine</td></tr></tbody></table></div>
+    <p>Belegt ein anderes Programm eine Taste, entscheiden Sie im Fenster des Systems, welche gilt.</p>
+    <h3>Tasten ändern</h3>
+    <p>Unter KDE ändern Sie die Tasten direkt in den Einstellungen: auf das Feld neben der Aktion klicken und die neue Kombination drücken. Esc bricht ab, Entf entfernt die Taste. Allein gehen Druck, Pause und F1 bis F24. Zusammen mit Strg, Alt oder der Windows-Taste gehen außerdem Buchstaben, Ziffern (ohne Umschalt), Leertaste, Einfg, Entf, Pos1, Ende und Bild auf und ab. Andere Tasten gehen hier nicht. Alt+Druck ist unter Linux eine Systemtaste (S-Abf) und lässt sich nicht belegen.</p>
+    <p>Eine Taste, die schon vergeben ist, nimmt Spruce niemandem weg, sondern nennt das Programm. Kommt beim Drücken nichts an, gehört die Kombination einem anderen Programm; das ändern Sie in den Systemeinstellungen unter „Kurzbefehle“.</p>
+    <p>Unter anderen Oberflächen öffnet „Einrichten“ zum Ändern das Fenster des Systems.</p>
+    <h3>Den Bereich auswählen</h3>
+    <p>Sobald die Aufnahme startet, wird das Bild auf allen Monitoren eingefroren und abgedunkelt.</p>
+    <div class="tabellenrahmen"><table><thead><tr><th>Bedienung</th><th>Wirkung</th></tr></thead><tbody><tr><td>Ziehen mit gedrückter Maustaste</td><td>Wählt den Bereich aus.</td></tr><tr><td>Pfeiltasten</td><td>Bewegen das Fadenkreuz um ein Pixel, mit Umschalt um zehn.</td></tr><tr><td>Klick ohne Ziehen, oder Eingabe</td><td>Nimmt den ganzen Monitor unter dem Fadenkreuz auf.</td></tr><tr><td>Eingabe bei gedrückter Maustaste</td><td>Übernimmt den markierten Bereich.</td></tr><tr><td>Esc, Rechtsklick oder Wechsel in ein anderes Programm</td><td>Bricht ab.</td></tr></tbody></table></div>
+    <p>Die Aufnahme wird gespeichert und in die Zwischenablage gelegt, mit Strg+V fügen Sie sie ein. Ein Ausschnitt bleibt auf dem Monitor, auf dem Sie beginnen. Unter KDE hat er dessen echte Bildpunkte. Nur beim ganzen Bildschirm gilt für alle Monitore die größte Skalierung; die kleiner skalierten erscheinen dann etwas weicher. Ein Hinweis meldet „Aufnahme kopiert“. Fenster werden nicht einzeln erkannt, und „Ganzer Bildschirm“ nimmt immer alle Monitore auf. Unter KDE ist der Mauszeiger mit auf dem Bild.</p>
+    <h3>Weitere Aufnahmearten</h3>
+    <ul><li><strong>Letzter Bereich:</strong> nimmt denselben Ausschnitt noch einmal auf.</li><li><strong>Verzögerte Aufnahme:</strong> wartet zuerst, damit Sie etwa ein Menü öffnen können. Die Wartezeit stellen Sie in den Einstellungen ein (bis 30 Sekunden).</li><li><strong>Farbe vom Bildschirm aufnehmen:</strong> kopiert den Farbwert eines Punkts, zum Beispiel <code>#1F5C3A</code>.</li></ul>
+  </section>
+  <section id="kapitel-3">
+    <h2>3. Der Editor</h2>
+    <p>Den Editor öffnen Sie mit „Aufnahme mit Editor“ oder durch einen Doppelklick auf ein Bild im Arbeitsbereich.</p>
+    <ul><li><strong>Obere Leiste:</strong> Werkzeuge, Rückgängig, Wiederherstellen, „Kopieren“, „Speichern“, „Übernehmen“, dazu Zuschnitt, Bildeffekte, Pipette, Raster und das Menü „Bild“.</li><li><strong>Eigenschaftenleiste:</strong> Einstellungen des ausgewählten Objekts. Ist nichts ausgewählt, gelten sie für das nächste Objekt. Spruce merkt sie sich für jedes Werkzeug.</li><li><strong>Statusleiste:</strong> Bildgröße, Zoom und bei Bedarf „nicht gespeichert“.</li></ul>
+    <div class="tabellenrahmen"><table><thead><tr><th>Schaltfläche</th><th>Taste</th><th>Wirkung</th></tr></thead><tbody><tr><td>Übernehmen</td><td>Strg+Eingabe</td><td>Speichert, legt das Bild in die Zwischenablage und schließt den Editor.</td></tr><tr><td>Speichern</td><td>Strg+S</td><td>Speichert, der Editor bleibt offen.</td></tr><tr><td>Kopieren</td><td>Strg+C</td><td>Legt das Bild in die Zwischenablage und speichert dabei ungespeicherte Änderungen.</td></tr><tr><td>Speichern unter (Pfeil neben „Speichern“)</td><td>F12 oder Strg+Umschalt+S</td><td>Speichert das fertige Bild als PNG oder JPEG an einen Ort Ihrer Wahl.</td></tr></tbody></table></div>
+    <p>Alle Objekte bleiben nach dem Speichern einzeln änderbar.</p>
+  </section>
+  <section id="kapitel-4">
+    <h2>4. Die Werkzeuge</h2>
+    <p>Sie wählen ein Werkzeug in der oberen Leiste oder mit seinem Buchstaben (ohne Strg).</p>
+    <div class="tabellenrahmen"><table><thead><tr><th>Taste</th><th>Werkzeug</th><th>Verwendung</th></tr></thead><tbody><tr><td>V</td><td>Auswahl</td><td>Objekte auswählen, verschieben, drehen, in der Größe ändern</td></tr><tr><td>A</td><td>Pfeil</td><td>Auf eine Stelle zeigen; Spitzen, Stärke und Krümmung einstellbar</td></tr><tr><td>L</td><td>Linie</td><td>Gerade Linie</td></tr><tr><td>R</td><td>Rechteck</td><td>Bereich einrahmen</td></tr><tr><td>E</td><td>Ellipse</td><td>Bereich rund einrahmen</td></tr><tr><td>F</td><td>Freihand</td><td>Frei zeichnen</td></tr><tr><td>P</td><td>Polygon</td><td>Jeder Klick setzt eine Ecke; Doppelklick oder Eingabe schließt, Rücktaste nimmt die letzte Ecke zurück</td></tr><tr><td>N</td><td>Schritt</td><td>Nummerierte Kreise</td></tr><tr><td>T</td><td>Text</td><td>Text ins Bild schreiben, auf Wunsch mit Rahmen und Füllung</td></tr><tr><td>B</td><td>Sprechblase</td><td>Text mit einer Spitze auf eine Stelle</td></tr><tr><td>H</td><td>Hervorhebung</td><td>Wie ein Textmarker, anfangs gelb</td></tr><tr><td>U</td><td>Unkenntlich</td><td>Bereich verpixeln oder weichzeichnen</td></tr><tr><td>S</td><td>Störer</td><td>Bereich vollständig abdecken</td></tr><tr><td>M</td><td>Lupe</td><td>Ausschnitt vergrößert darstellen</td></tr></tbody></table></div>
+    <p>Mehrere Objekte wählen Sie mit gedrückter Strg- oder Umschalt-Taste oder mit einem Rahmen. Beim Schreiben beginnt Eingabe eine neue Zeile, Strg+Eingabe oder ein Klick daneben beendet, Esc verwirft.</p>
+    <p><strong>Vertrauliches</strong> decken Sie mit dem Störer ab: Verpixelter Text lässt sich unter Umständen rekonstruieren. Spruce behält von jedem bearbeiteten Bild das unveränderte Original. Geben Sie deshalb nur das fertige Bild weiter, nie den Ordner <code>SpruceData</code>.</p>
+  </section>
+  <section id="kapitel-5">
+    <h2>5. Zeichenhilfen</h2>
+    <div class="tabellenrahmen"><table><thead><tr><th>Bedienung</th><th>Wirkung</th></tr></thead><tbody><tr><td>Umschalt beim Zeichnen</td><td>15-Grad-Schritte; aus Rechteck wird Quadrat, aus Ellipse Kreis</td></tr><tr><td>Strg beim Zeichnen</td><td>Pfeile, Linien und Polygonkanten genau waagerecht oder senkrecht</td></tr><tr><td>Pfeiltasten</td><td>Auswahl um ein Pixel verschieben, mit Umschalt um zehn</td></tr><tr><td>Strg+R</td><td>Raster ein- oder ausblenden</td></tr><tr><td>Alt</td><td>Setzt das Einrasten kurz aus</td></tr></tbody></table></div>
+    <p>Über den Pfeil neben der Rasterschaltfläche stellen Sie Abstand, Sichtbarkeit und „Am Raster einrasten“ ein. Das Raster ist nie Teil des gespeicherten Bildes.</p>
+  </section>
+  <section id="kapitel-6">
+    <h2>6. Nummerierte Schritte</h2>
+    <p>Wählen Sie „Schritt“ (N) und klicken Sie nacheinander auf die Stellen. Spruce zählt weiter. Löschen Sie einen Schritt, rücken die folgenden Nummern nach.</p>
+    <ul><li><strong>Größe:</strong> an einem Eckgriff ziehen oder den Regler „Größe“ benutzen.</li><li><strong>Beginnen bei:</strong> Nummer des ersten Schritts, gilt für das ganze Bild.</li><li><strong>Weiter mit:</strong> setzt die Zählung ab dem ausgewählten Schritt mit einer anderen Zahl fort, zum Beispiel 1, 2, 3, dann 5. Feld leeren zählt wieder fortlaufend.</li><li><strong>Reihenfolge:</strong> im Feld „Nummer“ die neue Stelle eingeben, oder Strg+Alt+↑ und Strg+Alt+↓, oder Rechtsklick.</li></ul>
+  </section>
+  <section id="kapitel-7">
+    <h2>7. Zuschnitt, Bildeffekte und Pipette</h2>
+    <p><strong>Zuschnitt</strong> (C): Rahmen an den Griffen ziehen, mit Eingabe bestätigen, mit Esc abbrechen. Umschalt behält das Seitenverhältnis. Über „Bild“ und „Zuschnitt zurücksetzen“ ist das ganze Bild wieder da.</p>
+    <p><strong>Bildeffekte</strong> (G) gelten für das ganze Bild. Sie sehen sie in der Vorschau und im fertigen Bild, nicht auf der Zeichenfläche.</p>
+    <div class="tabellenrahmen"><table><thead><tr><th>Einstellung</th><th>Wirkung</th></tr></thead><tbody><tr><td>Rahmen</td><td>Einfach, mit Schatten oder zerschlissen</td></tr><tr><td>Schlagschatten, Zerschlissene Kanten, Spiegelung</td><td>Zusätzliche Wirkung am Bildrand</td></tr><tr><td>Ecken</td><td>Rundet die Ecken ab.</td></tr><tr><td>Rand</td><td>Fläche rund um das Bild</td></tr><tr><td>Wasserzeichen</td><td>Text über dem Bild</td></tr><tr><td>Größe, Drehen, Spiegeln</td><td>Wirken erst im fertigen Bild.</td></tr></tbody></table></div>
+    <p><strong>Pipette</strong> (I): auf eine Stelle im Bild klicken; das ausgewählte Objekt oder das Werkzeug erhält diese Farbe.</p>
+  </section>
+  <section id="kapitel-8">
+    <h2>8. Tastenkombinationen im Editor</h2>
+    <div class="tabellenrahmen"><table><thead><tr><th>Taste</th><th>Wirkung</th></tr></thead><tbody><tr><td>Strg+Eingabe</td><td>Übernehmen</td></tr><tr><td>Strg+S</td><td>Speichern</td></tr><tr><td>F12, Strg+Umschalt+S</td><td>Speichern unter</td></tr><tr><td>Strg+C</td><td>Kopieren</td></tr><tr><td>Strg+Z</td><td>Rückgängig</td></tr><tr><td>Strg+Y, Strg+Umschalt+Z</td><td>Wiederherstellen</td></tr><tr><td>Strg+A</td><td>Alles auswählen</td></tr><tr><td>Strg+D</td><td>Duplizieren</td></tr><tr><td>Entf</td><td>Löschen</td></tr><tr><td>Esc</td><td>Schrittweise zurück: abbrechen, zum Werkzeug „Auswahl“, Auswahl aufheben, zuletzt den Editor schließen (bei Änderungen mit Rückfrage)</td></tr><tr><td>Strg+Bild↑ und Strg+Bild↓</td><td>Eine Ebene nach vorn oder hinten</td></tr><tr><td>Strg+Umschalt+Bild↑ und Bild↓</td><td>Ganz nach vorn oder hinten</td></tr><tr><td>Strg+0, Strg+1</td><td>Einpassen, Originalgröße</td></tr><tr><td>Strg++, Strg+−, Strg+Mausrad</td><td>Vergrößern, verkleinern</td></tr><tr><td>Leertaste und Ziehen</td><td>Ausschnitt verschieben</td></tr></tbody></table></div>
+  </section>
+  <section id="kapitel-9">
+    <h2>9. Der Arbeitsbereich</h2>
+    <p>Er zeigt alle Aufnahmen, nach Tagen gruppiert. Suchen Sie nach Name oder Datum, stellen Sie mit „Größe“ die Vorschaubilder ein. Ein Stiftsymbol kennzeichnet bearbeitete Aufnahmen. „Neue Aufnahme“ nimmt direkt von hier aus auf.</p>
+    <div class="tabellenrahmen"><table><thead><tr><th>Funktion</th><th>Bedienung</th></tr></thead><tbody><tr><td>Bearbeiten</td><td>Doppelklick oder Eingabe</td></tr><tr><td>Kopieren</td><td>Strg+C</td></tr><tr><td>In ein Dokument einfügen</td><td>Bild mit der Maus hineinziehen</td></tr><tr><td>Duplizieren</td><td>Strg+D</td></tr><tr><td>Umbenennen</td><td>F2</td></tr><tr><td>Löschen (in den Papierkorb, nach Rückfrage)</td><td>Entf</td></tr><tr><td>Im Dateimanager zeigen</td><td>Schaltfläche oder Rechtsklick</td></tr><tr><td>Suchen, neu einlesen</td><td>Strg+F, F5</td></tr></tbody></table></div>
+    <p>Eine Aufnahme, die im Editor offen ist, können Sie weder umbenennen noch löschen.</p>
+  </section>
+  <section id="kapitel-10">
+    <h2>10. Einstellungen</h2>
+    <p>Menü am Symbol, „Einstellungen …“. Änderungen gelten sofort.</p>
+    <ul><li><strong>Aufnahme:</strong> globale Tasten einrichten, ändern oder entfernen, Wartezeit der verzögerten Aufnahme.</li><li><strong>Arbeitsbereiche:</strong> anlegen und aktivieren. Umbenennen und löschen Sie bei beendetem Spruce im Dateimanager.</li><li><strong>Darstellung:</strong> Standardfarbe, Strichstärke, Vorschaugröße.</li><li><strong>System:</strong> „Spruce beim Anmelden starten“, Datenordner, Version.</li></ul>
+  </section>
+  <section id="kapitel-11">
+    <h2>11. Speicherort der Dateien</h2>
+    <div class="tabellenrahmen"><table><thead><tr><th>Ort</th><th>Inhalt</th></tr></thead><tbody><tr><td><code>SpruceData/Workspaces/Standard/</code></td><td>Die fertigen Bilder als PNG</td></tr><tr><td><code>SpruceData/Workspaces/Standard/.spruce/</code></td><td>Versteckter Ordner mit Originalen und Objekten</td></tr><tr><td><code>SpruceData/settings.json</code></td><td>Einstellungen</td></tr><tr><td><code>SpruceData/spruce.log</code></td><td>Protokoll mit Fehlermeldungen</td></tr></tbody></table></div>
+    <p>Benennen Sie Aufnahmen im Arbeitsbereich um, nicht im Dateimanager, sonst gehen die bearbeitbaren Objekte verloren. Die Dateien sind dieselben wie bei Spruce für Windows.</p>
+    <p>Außerhalb von <code>SpruceData</code> legt Spruce nur auf Ihren Klick etwas an: für die globalen Tasten <code>~/.local/share/applications/de.mertinkat.spruce.desktop</code>, für den Start beim Anmelden <code>~/.config/autostart/spruce.desktop</code>. „Entfernen“ und das Abschalten löschen die Einträge wieder. Während Spruce läuft, liegen außerdem im Laufzeitordner des Systems (<code>$XDG_RUNTIME_DIR</code>) eine Sperrdatei, ein Socket und kurzlebige Bilder des Bildschirms, die nur Sie lesen können und die gleich wieder gelöscht werden. Spruce nutzt kein Netzwerk.</p>
+  </section>
+  <section id="kapitel-12">
+    <h2>12. Lizenzen ansehen</h2>
+    <p>Spruce ist freie Software unter der GNU General Public License, Version 3. Die Lizenztexte liegen im AppImage. <code>./Spruce_v.….AppImage --appimage-extract</code> entpackt es in den Ordner <code>squashfs-root</code>, die Texte stehen dort unter <code>usr/share/doc/spruce</code>.</p>
+  </section>
+  <section id="kapitel-13">
+    <h2>13. Fehlerbehebung</h2>
+    <h3>Kein Symbol im Infobereich</h3>
+    <p>Manche Oberflächen zeigen solche Symbole nur mit einer Erweiterung. Spruce läuft trotzdem: Ein zweiter Start löst eine Aufnahme aus. Ohne Symbol beenden Sie Spruce über die Systemüberwachung Ihrer Oberfläche. Steht in <code>SpruceData/spruce.log</code> ein Fehler, hilft er bei der Ursache.</p>
+    <h3>Der Ordner SpruceData wird nicht angelegt</h3>
+    <p>Spruce darf dort nicht schreiben. Legen Sie das AppImage in einen eigenen Ordner.</p>
+    <h3>Eine Taste wirkt nicht</h3>
+    <p>Sehen Sie in den Einstellungen auf der Seite „Aufnahme“ nach, welche Taste gilt. Steht dort die richtige, belegt sie vermutlich auch ein anderes Programm: Prüfen Sie in den Systemeinstellungen unter „Kurzbefehle“.</p>
+    <h3>Spruce lässt sich nicht beenden</h3>
+    <p>In einem Editorfenster gibt es ungespeicherte Änderungen. Speichern oder verwerfen Sie sie.</p>
+  </section>
+
+</div>
+</main>
+
+<footer>
+  <div class="huelle">
+    <span>Spruce – portables Screenshot-Werkzeug für Linux. © 2026 Bastian Mertinkat, GPL-3.0.</span>
+    <!-- nur-website --><span><a href="index.html">Zurück zur Übersicht</a></span><!-- /nur-website -->
+  </div>
+</footer>
+
+</body>
+</html>

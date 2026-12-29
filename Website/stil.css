@@ -195,3 +195,6 @@ footer {
 footer .huelle { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
 
 main { padding-bottom: 20px; }
+
+/* Die Titelseite des Handbuchs erscheint nur im Druck (handbuch-druck.css). */
+.deckblatt { display: none; }

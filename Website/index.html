@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Spruce — Screenshots für Anleitungen</title>
-<meta name="description" content="Spruce ist ein portables Screenshot-Werkzeug für Windows: Bereich aufnehmen, mit Pfeilen und nummerierten Schritten versehen, in Word einfügen. Eine einzige EXE, keine Installation, kein Netzwerk.">
+<title>Spruce — Screenshots für Anleitungen, unter Windows und Linux</title>
+<meta name="description" content="Spruce ist ein portables Screenshot-Werkzeug für Windows und Linux: Bereich aufnehmen, mit Pfeilen und nummerierten Schritten versehen, in Word einfügen. Eine einzige Datei, keine Installation, kein Netzwerk.">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="icon.png" type="image/png">
 <link rel="stylesheet" href="stil.css">
@@ -17,7 +17,9 @@
     <nav class="kopf-nav">
       <a href="#funktionen">Funktionen</a>
       <a href="#bilder">Bilder</a>
+      <a href="#linux">Linux</a>
       <a href="#technik">Technik</a>
+      <a href="#download">Download</a>
       <a href="#lizenz">Lizenz</a>
       <a href="anleitung.html">Anleitung</a>
     </nav>
@@ -32,7 +34,7 @@
     <h1>Screenshots, die eine Anleitung erklären</h1>
     <p class="unterzeile">
       Bereich aufnehmen, mit Pfeilen und nummerierten Schritten versehen, mit <kbd>Strg</kbd>+<kbd>V</kbd>
-      in Word einfügen. Eine einzige EXE — keine Installation, kein Konto, kein Netzwerk.
+      ins Dokument einfügen. Eine einzige Datei — keine Installation, kein Konto, kein Netzwerk.
     </p>
     <ul class="merkmale-klein">
       <li>Open Source</li>
@@ -42,9 +44,10 @@
       <li>Keine Telemetrie</li>
       <li>Deutsch</li>
       <li>Windows</li>
+      <li>Linux</li>
     </ul>
     <div class="knopfreihe">
-      <a class="knopf knopf-voll" href="anleitung.html">Anleitung lesen</a>
+      <a class="knopf knopf-voll" href="#download">Herunterladen</a>
       <a class="knopf knopf-leer" href="#funktionen">Was es kann</a>
     </div>
   </div>
@@ -173,6 +176,49 @@
   </div>
 </section>
 
+<section id="linux">
+  <div class="huelle">
+    <h2>Spruce für Linux</h2>
+    <p>
+      Seit Dezember 2026 gibt es Spruce auch für Linux, als AppImage: eine Datei, ohne Installation. Editor, Werkzeuge,
+      nummerierte Schritte, Bildeffekte und Arbeitsbereiche sind dieselben, und die Aufnahmen lassen sich zwischen beiden
+      Fassungen austauschen.
+    </p>
+    <div class="hinweis">
+      <p>
+        <strong>Geprüft ist die Linux-Fassung bisher nur unter KDE Plasma mit Wayland.</strong> Unter GNOME, unter X11 und
+        auf anderen Distributionen ist noch nichts ausprobiert.
+      </p>
+    </div>
+
+    <figure>
+      <img src="screenshots/linux-editor.png" alt="Der Editor der Linux-Fassung: Werkzeugleiste, annotiertes Bild mit den nummerierten Schritten 1, 2 und 5 und die Eigenschaftenleiste.">
+      <figcaption>Der Editor unter Linux.</figcaption>
+    </figure>
+    <figure>
+      <img src="screenshots/linux-arbeitsbereich.png" alt="Der Arbeitsbereich der Linux-Fassung: Vorschaubilder, nach Heute, Gestern und Datum gruppiert, mit Suche.">
+      <figcaption>Der Arbeitsbereich unter Linux.</figcaption>
+    </figure>
+
+    <h3>Was anders ist als unter Windows</h3>
+    <ul>
+      <li>Keine Fenstererkennung und keine Aufnahme des aktiven Fensters: Sie ziehen den Bereich selbst auf, oder nehmen den ganzen Bildschirm.</li>
+      <li>Ein Ausschnitt bleibt auf dem Monitor, auf dem Sie beginnen.</li>
+      <li>Die globalen Tasten vergibt das System. Unter KDE ändern Sie sie direkt in den Einstellungen.</li>
+      <li>Gelöschtes geht in den Papierkorb Ihrer Oberfläche.</li>
+    </ul>
+
+    <h3>Voraussetzungen und Start</h3>
+    <p>
+      64-Bit-PC (x86_64), glibc ab 2.27, FUSE mit <code>fusermount</code>, XWayland mit den üblichen X11-Bibliotheken,
+      <code>xdg-desktop-portal</code> passend zur Oberfläche, Fontconfig und ICU. Datei in einen Ordner mit Schreibrechten
+      legen, ausführbar machen (<code>chmod +x Spruce_v.1.6.2-x86_64.AppImage</code>) und starten. Die Daten liegen im
+      Ordner <code>SpruceData</code> daneben.
+    </p>
+    <p><a class="knopf knopf-leer" href="anleitung-linux.html">Handbuch für Linux</a></p>
+  </div>
+</section>
+
 <section id="technik" class="band">
   <div class="huelle">
     <h2>Technik und Datenschutz</h2>
@@ -180,17 +226,17 @@
     <div class="tabellenrahmen">
       <table>
         <tbody>
-          <tr><td><strong>Betriebssystem</strong></td><td>Windows 10 / 11 (64 Bit)</td></tr>
-          <tr><td><strong>Installation</strong></td><td>Keine. Eine einzelne <code>Spruce.exe</code> kopieren und starten.</td></tr>
-          <tr><td><strong>Voraussetzungen</strong></td><td>Keine. Die .NET-Laufzeit steckt in der EXE.</td></tr>
-          <tr><td><strong>Daten</strong></td><td>Alles in <code>SpruceData\</code> direkt neben der EXE.</td></tr>
+          <tr><td><strong>Betriebssystem</strong></td><td>Windows 10 / 11 (64 Bit); Linux x86_64 (siehe <a href="#linux">Linux</a>)</td></tr>
+          <tr><td><strong>Installation</strong></td><td>Keine. <code>Spruce.exe</code> bzw. das AppImage kopieren und starten.</td></tr>
+          <tr><td><strong>Voraussetzungen</strong></td><td>Windows: keine. Linux: siehe oben. Die .NET-Laufzeit steckt jeweils in der Datei.</td></tr>
+          <tr><td><strong>Daten</strong></td><td>Alles im Ordner <code>SpruceData</code> direkt neben der Programmdatei.</td></tr>
           <tr><td><strong>Netzwerk</strong></td><td>Keins. Kein Konto, keine Telemetrie, keine Update-Prüfung.</td></tr>
-          <tr><td><strong>Registry</strong></td><td>Nur zwei Werte, und nur wenn Sie sie in den Einstellungen selbst ankreuzen (Autostart, Druck-Taste).</td></tr>
+          <tr><td><strong>Registry</strong></td><td>Windows: nur zwei Werte, und nur wenn Sie sie in den Einstellungen selbst ankreuzen (Autostart, Druck-Taste).</td></tr>
           <tr><td><strong>Bildformat</strong></td><td>PNG mit 96 dpi. Annotationen liegen als JSON daneben.</td></tr>
-          <tr><td><strong>Version</strong></td><td>1.3.0 vom 25.12.2026</td></tr>
+          <tr><td><strong>Version</strong></td><td>Windows 1.3.0 vom 25.12.2026, Linux 1.6.2 vom 29.12.2026</td></tr>
           <tr><td><strong>Lizenz</strong></td><td>Open Source: <a href="#lizenz">GNU General Public License, Version 3</a></td></tr>
           <tr><td><strong>Quellcode</strong></td><td><a href="https://github.com/Bastis0/spruce">github.com/Bastis0/spruce</a></td></tr>
-          <tr><td><strong>Gebaut mit</strong></td><td>C# / .NET 10 LTS, WPF, SkiaSharp</td></tr>
+          <tr><td><strong>Gebaut mit</strong></td><td>C# / .NET 10 LTS, SkiaSharp; Oberfläche mit WPF (Windows) bzw. Avalonia (Linux)</td></tr>
         </tbody>
       </table>
     </div>
@@ -205,11 +251,30 @@
   </div>
 </section>
 
+<section id="download" class="band">
+  <div class="huelle">
+    <h2>Download</h2>
+    <div class="karten">
+      <div class="karte">
+        <h3>Windows 1.3.0</h3>
+        <p>ZIP mit <code>Spruce.exe</code> und Lizenztexten.</p>
+        <p><a class="knopf knopf-voll" href="downloads/Spruce_v.1.3.0.zip">Für Windows laden</a></p>
+      </div>
+      <div class="karte">
+        <h3>Linux 1.6.2</h3>
+        <p>AppImage für x86_64, Lizenztexte darin.</p>
+        <p><a class="knopf knopf-voll" href="downloads/Spruce_v.1.6.2-x86_64.AppImage">Für Linux laden</a></p>
+      </div>
+    </div>
+    <p>Prüfsummen: <a href="downloads/SHA256SUMS.txt">SHA256SUMS.txt</a></p>
+  </div>
+</section>
+
 <section id="lizenz">
   <div class="huelle">
     <h2>Lizenz</h2>
     <p>
-      Spruce ist ab Version 1.3.0 <strong>Open Source</strong> unter der
+      Spruce ist <strong>Open Source</strong> unter der
       <strong>GNU General Public License, Version 3 (GPL-3.0)</strong>. Kurz gesagt, ohne rechtliche Verbindlichkeit:
     </p>
     <ul>
@@ -219,8 +284,9 @@
       <li>Dienstleistungen rund um Spruce, etwa Einrichtung, Schulung oder Anpassung, dürfen Geld kosten.</li>
     </ul>
     <p>
-      Im ZIP liegen der Lizenztext (<code>LICENSE.txt</code>), der Urheberhinweis (<code>NOTICE.txt</code>) und die
-      Lizenzen der gebündelten Komponenten (<code>THIRD-PARTY-NOTICES.txt</code>).
+      Im Windows-ZIP liegen der Lizenztext (<code>LICENSE.txt</code>), der Urheberhinweis (<code>NOTICE.txt</code>) und die
+      Lizenzen der gebündelten Komponenten (<code>THIRD-PARTY-NOTICES.txt</code>). Das AppImage trägt dieselben Angaben unter
+      <code>usr/share/doc/spruce/</code>.
     </p>
     <h3>Quellcode auf GitHub</h3>
     <p>
@@ -240,8 +306,8 @@
 
 <footer>
   <div class="huelle">
-    <span>Spruce — portables Screenshot-Werkzeug für Windows. © 2026 Bastian Mertinkat, GPL-3.0.</span>
-    <span><a href="anleitung.html">Anleitung</a> · <a href="https://github.com/Bastis0/spruce">GitHub</a></span>
+    <span>Spruce — portables Screenshot-Werkzeug für Windows und Linux. © 2026 Bastian Mertinkat, GPL-3.0.</span>
+    <span><a href="anleitung.html">Anleitung Windows</a> · <a href="anleitung-linux.html">Anleitung Linux</a> · <a href="https://github.com/Bastis0/spruce">GitHub</a></span>
   </div>
 </footer>
 
