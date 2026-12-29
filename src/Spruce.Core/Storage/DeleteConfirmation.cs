@@ -13,7 +13,7 @@ public sealed class DeleteConfirmation
     public string Question => $"{pending.Count} {(pending.Count == 1 ? "Aufnahme" : "Aufnahmen")} in den Papierkorb verschieben?";
 
     /// <summary>Starts a confirmation for the given ids; with none, nothing becomes pending.</summary>
-    public void Ask(IEnumerable<string> ids) => pending = ids.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+    public void Ask(IEnumerable<string> ids) => pending = ids.Distinct(StringComparer.Ordinal).ToList();
 
     public void Cancel() => pending = [];
 

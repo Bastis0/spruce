@@ -23,9 +23,11 @@ public interface IEditorHandle
 /// <summary>One editor per capture: a second request brings the open one, and nothing unsaved is lost on the way out.</summary>
 public sealed class OpenEditors
 {
-    private readonly Dictionary<string, IEditorHandle> open = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, IEditorHandle> open = new(StringComparer.Ordinal);
 
     public int Count => open.Count;
+
+    public bool IsOpen(string workspace, string id) => open.ContainsKey(workspace + "\n" + id);
 
     /// <summary>True when a window was made; false when the open one was brought to the front.</summary>
     public bool Open(string workspace, string id, Func<IEditorHandle> create)

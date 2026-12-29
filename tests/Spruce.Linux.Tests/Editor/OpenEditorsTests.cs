@@ -33,10 +33,21 @@ public sealed class OpenEditorsTests
         var fake = new Fake();
 
         Assert.True(editors.Open("Standard", "a", () => { made++; return fake; }));
-        Assert.False(editors.Open("standard", "A", () => { made++; return new Fake(); }));
+        Assert.False(editors.Open("Standard", "a", () => { made++; return new Fake(); }));
 
         Assert.Equal(1, made);
         Assert.Contains("bring", fake.Calls);
+    }
+
+    /// <summary>Unlike under Windows, "a" and "A" are two files here and each gets its own editor.</summary>
+    [Fact]
+    public void GrossUndKleinschreibung_SindZweiAufnahmen()
+    {
+        Assert.True(editors.Open("Standard", "a", () => new Fake()));
+        Assert.True(editors.Open("Standard", "A", () => new Fake()));
+
+        Assert.True(editors.IsOpen("Standard", "A"));
+        Assert.False(editors.IsOpen("standard", "a"));
     }
 
     [Fact]
