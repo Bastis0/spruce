@@ -13,6 +13,7 @@ Fehler stehen in `SpruceData/spruce.log` neben dem AppImage.
 - [ ] Zwei Aufnahmen kurz nacheinander: Der Hinweis der ersten ist nicht im zweiten Bild.
 - [ ] Während der Überlagerung mit `Alt+Tab` wechseln: Sie schließt sich.
 - [ ] AppImage ein zweites Mal starten: Überlagerung, kein zweites Symbol.
+- [ ] „Beenden“ im Menü: kein Symbol, keine Prozesse mehr.
 
 ## Globale Tasten
 - [ ] „Globale Tasten einrichten“: Rückfragen des Systems nur jetzt; Hinweis „Globale Tasten eingerichtet“.
@@ -24,4 +25,3 @@ Fehler stehen in `SpruceData/spruce.log` neben dem AppImage.
 ## Drei Monitore (falls angeschlossen)
 - [ ] Jeder Monitor zeigt seinen eigenen Inhalt, scharf und an der richtigen Stelle.
 - [ ] Ausschnitt auf jedem Monitor trifft genau; `Esc` wirkt auf dem Monitor unter der Maus.
-- [ ] „Beenden“ im Menü: kein Symbol, keine Prozesse mehr.

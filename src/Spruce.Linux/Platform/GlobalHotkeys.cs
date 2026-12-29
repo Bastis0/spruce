@@ -32,10 +32,14 @@ public sealed class GlobalHotkeys(string applicationsDir, Action<CaptureSource, 
     {
         DesktopEntry.Install(applicationsDir, appImage);
         RefreshDesktopDatabase();
+        // bind first: it waits until the desktop knows the id, and only then would the probe ask under that id
+        if (!await BindAsync())
+        {
+            await RemoveAsync();
+            return false;
+        }
         await probe();
-        if (await BindAsync()) return true;
-        await RemoveAsync();
-        return false;
+        return true;
     }
 
     /// <summary>Takes back everything: the key assignment, the screenshot permission and the desktop file.</summary>

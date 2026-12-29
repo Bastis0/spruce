@@ -47,7 +47,7 @@ internal sealed class Resident : IDisposable
         tray = new SpruceTray(application, canSetUp: appImage is not null,
             capture: (source, delayed) => Capture(source, delayed, preDelayMs: 300), // the menu has to be gone
             setUp: () => Configure(SetUpAsync),
-            remove: () => Configure(hotkeys.RemoveAsync),
+            remove: () => Configure(RemoveHotkeysAsync),
             quit: () => desktop.Shutdown());
         tray.HotkeysInstalled(hotkeys.Installed);
         requests.Attach(() => Dispatcher.UIThread.Post(() => Capture(CaptureSource.Region, delayed: false)));
@@ -66,6 +66,12 @@ internal sealed class Resident : IDisposable
         var done = await hotkeys.SetUpAsync(appImage!, async () => (await screen.CaptureAsync())?.Dispose());
         screen.Dispose();
         notifier.Show(done ? "Globale Tasten eingerichtet" : "Globale Tasten nicht eingerichtet – Details in spruce.log", !done);
+    }
+
+    private async Task RemoveHotkeysAsync()
+    {
+        await hotkeys.RemoveAsync();
+        screen.Dispose(); // still registered under our id: the next picture would bring the permission back
     }
 
     private async void Configure(Func<Task> change)
