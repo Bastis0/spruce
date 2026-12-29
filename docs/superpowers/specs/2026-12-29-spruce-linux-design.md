@@ -1,6 +1,6 @@
 # Spruce für Linux (Avalonia, AppImage): Entwurf
 
-Datum: 29.12.2026. Status: **wartet auf Freigabe durch Bastian.**
+Datum: 29.12.2026. Status: **freigegeben** (29.12.2026).
 Grundlagen: `ARCHITECTURE.md`, `CLAUDE.md`, die Übergabe der Windows-Sitzung (`Apps/spruce/Übergabe.md`) und
 `docs/linux/versuch.md`.
 
