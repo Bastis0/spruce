@@ -63,7 +63,8 @@ Bildschirm, letzter Bereich, verzögert, Farbe aufnehmen.
 **Freigabe zur Aufnahme.** Das System merkt sich die Erlaubnis je App-Kennung (im Versuch steht für
 `de.mertinkat.spruce` ein „yes“ im Portal-Speicher; die erste Aufnahme dauerte 5,6 s, vermutlich wegen einer Abfrage).
 „Globale Tasten einrichten“ löst deshalb gleich eine erste Aufnahme aus und verwirft sie, damit eine Abfrage beim
-Einrichten erscheint und nicht beim ersten Tastendruck. „Entfernen“ nimmt auch diesen Eintrag zurück.
+Einrichten erscheint und nicht beim ersten Tastendruck. „Entfernen“ nimmt auch diesen Eintrag zurück. (Seit dem direkten Weg über KWin
+betrifft das nur noch den Portal-Weg: Unter KDE fragt nichts nach, solange KWin antwortet.)
 
 **Globale Tasten.** Portal `GlobalShortcuts`. Dafür legt Spruce `~/.local/share/applications/de.mertinkat.spruce.desktop`
 an, **nur** nach Klick auf „Globale Tasten einrichten“ (Einstellungen; auch im Menü am Symbol). „Entfernen“ löscht die

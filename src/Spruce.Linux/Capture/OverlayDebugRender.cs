@@ -15,7 +15,7 @@ internal static class OverlayDebugRender
 {
     public static void Run(string output, bool pickColor = false)
     {
-        using var sample = new SKBitmap(1920, 1280);
+        using var sample = new SKBitmap(1920, 1280, SKColorType.Rgb888x, SKAlphaType.Opaque); // as KWin delivers it
         using (var canvas = new SKCanvas(sample))
         {
             canvas.Clear(new SKColor(0xF4, 0xF4, 0xF2));
@@ -28,6 +28,13 @@ internal static class OverlayDebugRender
                 canvas.DrawText($"Zeile {i + 1}: Beispieltext für die Überlagerung", 40, 50 + i * 46, SKTextAlign.Left, font, paint);
                 paint.Color = new SKColor((byte)(i * 15), 0x80, 0xC0);
                 canvas.DrawRect(900, 20 + i * 46, 240, 36, paint);
+            }
+            var x = 420; // red, green, blue in this order: swapped channels would show at once
+            foreach (var color in new[] { SKColors.Red, SKColors.Lime, SKColors.Blue })
+            {
+                paint.Color = color;
+                canvas.DrawRect(x, 330, 100, 100, paint);
+                x += 110;
             }
         }
         using var image = SKImage.FromBitmap(sample);

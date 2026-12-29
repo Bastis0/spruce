@@ -65,6 +65,21 @@ public sealed class KWinScreenSourceTests : IDisposable
     }
 
     [Fact]
+    public void PortalPng_LiestDerHelferAuch()
+    {
+        var path = Path.Combine(runtime, "portal.png");
+        using (var bitmap = new SKBitmap(7, 5))
+        {
+            bitmap.Erase(SKColors.Red);
+            File.WriteAllBytes(path, PngExporter.Encode(bitmap));
+        }
+
+        using var loaded = RawShot.Load(path);
+
+        Assert.Equal((7, 5, SKColors.Red), (loaded.Width, loaded.Height, loaded.GetPixel(6, 4)));
+    }
+
+    [Fact]
     public async Task BgraFormat_WirdRichtigGelesen()
     {
         using var source = new KWinScreenSource(runtime, KWin(new("raw", 1, 1, 4, 6), [0, 0, 255, 255]));
