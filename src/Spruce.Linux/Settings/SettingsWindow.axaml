@@ -1,0 +1,194 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:set="using:Spruce.Linux.Settings" xmlns:ed="using:Spruce.Linux.Editor"
+        x:Class="Spruce.Linux.Settings.SettingsWindow" x:DataType="set:SettingsViewModel"
+        Icon="/Assets/spruce.ico" Title="Spruce — Einstellungen" Width="800" Height="580" MinWidth="700" MinHeight="460">
+    <Window.Styles>
+        <Style Selector="TextBlock.page">
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,0,0,14" />
+        </Style>
+        <Style Selector="TextBlock.title">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,18,0,6" />
+        </Style>
+        <Style Selector="TextBlock.muted">
+            <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="FontSize" Value="11.5" />
+        </Style>
+        <Style Selector="TextBlock.note">
+            <Setter Property="Foreground" Value="#9A6700" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="FontSize" Value="11.5" />
+        </Style>
+        <Style Selector="ListBox.nav ListBoxItem">
+            <Setter Property="Padding" Value="12,8" />
+            <Setter Property="Margin" Value="0,0,0,2" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="CornerRadius" Value="4" />
+        </Style>
+        <Style Selector="ListBox.nav ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource AccentSelectedFillBrush}" />
+        </Style>
+        <Style Selector="Button.choice">
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="MinWidth" Value="76" />
+        </Style>
+        <Style Selector="Button.choice.current">
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Background" Value="{StaticResource AccentSelectedFillBrush}" />
+        </Style>
+    </Window.Styles>
+
+    <Grid ColumnDefinitions="176,*" RowDefinitions="*,Auto">
+        <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
+            <ListBox Name="Nav" Classes="nav" Background="Transparent" Margin="8,14,8,8" SelectedIndex="0">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel />
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBoxItem Content="Aufnahme" />
+                <ListBoxItem Content="Arbeitsbereiche" />
+                <ListBoxItem Content="Darstellung" />
+                <ListBoxItem Content="System" />
+            </ListBox>
+        </Border>
+
+        <Panel Grid.Column="1">
+            <ScrollViewer Name="PageCapture">
+                <StackPanel Margin="28,22">
+                    <TextBlock Classes="page" Text="Aufnahme" />
+                    <TextBlock Classes="title" Margin="0,0,0,4" Text="Tastenkombinationen" />
+                    <TextBlock Classes="muted" Margin="0,0,0,8"
+                               Text="Die Tasten vergibt das System. Ändern lassen sie sich in den Systemeinstellungen unter „Kurzbefehle“ bei Spruce." />
+                    <ItemsControl ItemsSource="{Binding HotkeyRows}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="set:HotkeyRowViewModel">
+                                <Grid ColumnDefinitions="220,*" Margin="0,3">
+                                    <TextBlock Text="{Binding Label}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Key}" Foreground="{StaticResource TextMutedBrush}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button Classes="primary" Content="Einrichten" Command="{Binding SetUpCommand}" />
+                        <Button Content="Entfernen" Command="{Binding RemoveCommand}" Margin="8,0,0,0" />
+                    </StackPanel>
+
+                    <TextBlock Classes="title" Text="Optionen" />
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <TextBlock Text="Verzögerung der verzögerten Aufnahme" VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <Slider Grid.Column="1" Minimum="0" Maximum="30" TickFrequency="1" IsSnapToTickEnabled="True"
+                                Value="{Binding CaptureDelaySeconds}" MinWidth="120" />
+                        <TextBlock Grid.Column="2" Text="{Binding CaptureDelayText}" Width="44" TextAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                </StackPanel>
+            </ScrollViewer>
+
+            <ScrollViewer Name="PageWorkspaces" IsVisible="False">
+                <StackPanel Margin="28,22">
+                    <TextBlock Classes="page" Text="Arbeitsbereiche" />
+                    <ItemsControl ItemsSource="{Binding Workspaces}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="set:WorkspaceRowViewModel">
+                                <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="0,6">
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Content="Ordner öffnen" Command="{Binding RevealCommand}" Margin="6,0,0,0" />
+                                        <Button DockPanel.Dock="Right" Content="Aktivieren" Command="{Binding ActivateCommand}"
+                                                IsVisible="{Binding CanActivate}" />
+                                        <TextBlock DockPanel.Dock="Right" Text="aktiv" Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold"
+                                                   VerticalAlignment="Center" Margin="0,0,6,0" IsVisible="{Binding IsActive}" />
+                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Classes="title" Text="Neuer Arbeitsbereich" />
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Classes="primary" Content="Anlegen" Command="{Binding CreateWorkspaceCommand}" Margin="8,0,0,0" />
+                        <TextBox Name="NewWorkspaceBox" Text="{Binding NewWorkspaceName, Mode=TwoWay}" MaxLength="60" MinHeight="28">
+                            <TextBox.KeyBindings>
+                                <KeyBinding Gesture="Enter" Command="{Binding CreateWorkspaceCommand}" />
+                            </TextBox.KeyBindings>
+                        </TextBox>
+                    </DockPanel>
+                    <TextBlock Classes="note" Text="{Binding NewWorkspaceProblem}" Margin="0,4,0,0" />
+                    <TextBlock Classes="muted" Text="{Binding WorkspaceMessage}" Margin="0,4,0,0" />
+                    <TextBlock Classes="muted" Margin="0,18,0,0"
+                               Text="Löschen und Umbenennen bitte im Dateimanager bei beendetem Spruce." />
+                </StackPanel>
+            </ScrollViewer>
+
+            <ScrollViewer Name="PageAppearance" IsVisible="False">
+                <StackPanel Margin="28,22">
+                    <TextBlock Classes="page" Text="Darstellung" />
+
+                    <TextBlock Classes="title" Margin="0,0,0,6" Text="Standardfarbe für neue Annotationen" />
+                    <StackPanel Orientation="Horizontal">
+                        <ed:ColorPickerButton Color="{Binding DefaultColor, Mode=TwoWay}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding DefaultColor}" VerticalAlignment="Center" Margin="10,0,0,0"
+                                   Foreground="{StaticResource TextMutedBrush}" />
+                    </StackPanel>
+                    <TextBlock Classes="note" Text="{Binding ColorMessage}" Margin="0,4,0,0" />
+                    <TextBlock Classes="muted" Margin="0,4,0,0" Text="Gilt für neue Objekte; jedes Objekt lässt sich im Editor einzeln umfärben." />
+
+                    <TextBlock Classes="title" Text="Standard-Strichstärke" />
+                    <StackPanel Orientation="Horizontal">
+                        <Slider Width="360" Minimum="1" Maximum="40" TickFrequency="1" IsSnapToTickEnabled="True"
+                                Value="{Binding DefaultStrokeWidth}" />
+                        <TextBlock Text="{Binding DefaultStrokeWidthText}" Width="48" TextAlignment="Right" VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <TextBlock Classes="title" Text="Vorschaugröße im Arbeitsbereich" />
+                    <ItemsControl ItemsSource="{Binding ThumbnailChoices}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="set:ThumbnailChoiceViewModel">
+                                <Button Classes="choice" Classes.current="{Binding IsActive}" Content="{Binding Label}"
+                                        Command="{Binding $parent[Window].((set:SettingsViewModel)DataContext).SetThumbnailCommand}"
+                                        CommandParameter="{Binding Size}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+
+            <ScrollViewer Name="PageSystem" IsVisible="False">
+                <StackPanel Margin="28,22">
+                    <TextBlock Classes="page" Text="System" />
+                    <CheckBox Content="Spruce beim Anmelden starten" IsChecked="{Binding Autostart, Mode=TwoWay}" />
+                    <TextBlock Classes="note" Text="{Binding AutostartMessage}" Margin="0,4,0,0" />
+
+                    <TextBlock Classes="title" Text="Datenordner" />
+                    <TextBlock Text="{Binding DataFolder}" TextWrapping="Wrap" />
+                    <Button Content="Ordner öffnen" Command="{Binding OpenDataFolderCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+
+                    <TextBlock Classes="title" Text="Über Spruce" />
+                    <TextBlock Text="{Binding VersionText}" />
+                    <TextBlock Classes="muted" Margin="0,4,0,0"
+                               Text="Alles liegt im Ordner SpruceData neben dem Programm. Kein Netzwerkverkehr, keine Telemetrie." />
+                </StackPanel>
+            </ScrollViewer>
+        </Panel>
+
+        <Border Grid.Row="1" Grid.ColumnSpan="2" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="0,1,0,0" Padding="16,10">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Name="CloseButton" Content="Schließen" IsCancel="True" MinWidth="92" />
+                <TextBlock Classes="note" Text="{Binding SaveError}" VerticalAlignment="Center" Margin="0,0,12,0" />
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

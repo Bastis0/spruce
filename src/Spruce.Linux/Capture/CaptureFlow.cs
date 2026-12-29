@@ -72,7 +72,8 @@ public sealed class CaptureFlow(
     /// "Farbe vom Bildschirm aufnehmen": freeze the screen, let the user click a pixel, copy its "#RRGGBB". Never at the
     /// same time as a capture. Never throws.
     /// </summary>
-    public async Task PickColorAsync(Func<string, Task<string?>> pick, Func<string, Task<bool>> copy, int preDelayMs = 0)
+    public async Task PickColorAsync(Func<string, Task<string?>> pick, Func<string, Task<bool>> copy, int preDelayMs = 0,
+        bool announce = true)
     {
         if (running) return;
         running = true;
@@ -83,7 +84,7 @@ public sealed class CaptureFlow(
             using var shot = await screen.CaptureAsync() ?? throw new IOException("Keine Bildschirmaufnahme");
             if (await pick(shot.Path) is not { } hex) return;
             var copied = await copy(hex);
-            notifier.Show(copied ? $"{hex} kopiert" : $"{hex} – Zwischenablage nicht verfügbar", !copied);
+            if (announce) notifier.Show(copied ? $"{hex} kopiert" : $"{hex} – Zwischenablage nicht verfügbar", !copied);
         }
         catch (Exception ex)
         {

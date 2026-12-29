@@ -1,3 +1,4 @@
+using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -8,13 +9,14 @@ using Spruce.Core.Storage;
 using Spruce.Linux.Capture;
 using Spruce.Linux.Editor;
 using Spruce.Linux.Platform;
+using Spruce.Linux.Settings;
 using Spruce.Linux.Tray;
 using Spruce.Linux.Workspace;
 
 namespace Spruce.Linux;
 
 /// <summary>Everything the running Spruce consists of: helper, capture flow, tray icon and shortcuts.</summary>
-internal sealed class Resident : IDisposable
+internal sealed class Resident : IGlobalKeys, IDisposable
 {
     private readonly Application application;
     private readonly string? appImage = Environment.GetEnvironmentVariable("APPIMAGE") is { Length: > 0 } a ? a : null;
@@ -29,6 +31,7 @@ internal sealed class Resident : IDisposable
     private SpruceTray? tray;
     private WorkspaceWindow? workspace;
     private DateTime? workspaceOpenedByClick;
+    private SettingsWindow? settingsWindow;
     private bool configuring;
 
     public Resident(Application application)
@@ -43,7 +46,11 @@ internal sealed class Resident : IDisposable
             () => new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!, "--helper"), TimeSpan.FromSeconds(5));
         screen = new PortalScreenSource(runtimeDir);
         hotkeys = new GlobalHotkeys(DesktopEntry.UserApplications, settings,
-            (source, delayed, edit) => Dispatcher.UIThread.Post(() => Capture(source, delayed, withEditor: edit)));
+            (source, delayed, edit) => Dispatcher.UIThread.Post(() => Capture(source, delayed, withEditor: edit)))
+        {
+            PickColor = () => Dispatcher.UIThread.Post(() => PickColor(preDelayMs: 0)),
+            OpenWorkspace = () => Dispatcher.UIThread.Post(ShowWorkspace),
+        };
         clipboard = new HelperClipboard(helper, runtimeDir);
         editors = new EditorWindows(layout, settings, clipboard);
         EditorLauncher.Notify = text => notifier.Show(text, isError: true);
@@ -60,9 +67,10 @@ internal sealed class Resident : IDisposable
         tray = new SpruceTray(application, canSetUp: appImage is not null,
             capture: (source, delayed, edit) => Capture(source, delayed, preDelayMs: 300, withEditor: edit), // the menu has to be gone
             pickColor: () => PickColor(preDelayMs: 300),
-            setUp: () => Configure(SetUpAsync),
-            remove: () => Configure(RemoveHotkeysAsync),
+            setUp: () => _ = Configure(SetUpKeys),
+            remove: () => _ = Configure(RemoveKeys),
             openWorkspace: ShowWorkspace,
+            openSettings: ShowSettings,
             iconClicked: ToggleWorkspaceFromIcon,
             quit: () => desktop.TryShutdown());
         // asked before any window closes: the first unsaved editor shows its question and nothing else happens
@@ -71,7 +79,9 @@ internal sealed class Resident : IDisposable
         if (captureNow) Capture(CaptureSource.Region, delayed: false);
 
         if (appImage is not null) DesktopEntry.RepairIfStale(DesktopEntry.UserApplications, appImage);
+        if (appImage is not null) RepairAutostart(appImage);
         await hotkeys.ResumeAsync();
+        settingsWindow?.RefreshKeys();
     }
 
     /// <summary>Left click on the icon: open the collection, or close it when it was just in front.</summary>
@@ -128,6 +138,65 @@ internal sealed class Resident : IDisposable
         }
     }
 
+    private static AutostartService Autostart() => new(new DesktopAutostart(DesktopAutostart.UserDirectory));
+
+    /// <summary>Only an entry that exists is pointed at the present file; none is ever created here.</summary>
+    private static void RepairAutostart(string appImage)
+    {
+        try { Autostart().RepairIfStale(appImage); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { AppLog.Error("Autostart berichtigen", ex); }
+    }
+
+    private void ShowSettings()
+    {
+        try
+        {
+            if (settingsWindow is null)
+            {
+                var viewModel = new SettingsViewModel(new SettingsEnvironment(layout, settings, this, Autostart(), appImage,
+                    name =>
+                    {
+                        settings.Current.ActiveWorkspace = name;
+                        settings.Save();
+                        SettingsEvents.RaiseActiveWorkspaceChanged(name);
+                    },
+                    FileManager.Open, Version));
+                var window = new SettingsWindow(viewModel, PickColorForSettingsAsync);
+                window.Closed += (_, _) => settingsWindow = null;
+                settingsWindow = window;
+            }
+            settingsWindow.Bring();
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error("Die Einstellungen konnten nicht geöffnet werden", ex);
+            settingsWindow = null;
+            notifier.Show("Die Einstellungen konnten nicht geöffnet werden – Details in spruce.log", isError: true);
+        }
+    }
+
+    /// <summary>The colour goes into the settings, not into the clipboard.</summary>
+    private async Task<string?> PickColorForSettingsAsync()
+    {
+        string? picked = null;
+        if (!configuring)
+            await Flow.PickColorAsync(helper.PickColorAsync, hex =>
+            {
+                picked = hex;
+                return Task.FromResult(true);
+            }, preDelayMs: 250, announce: false);
+        return picked;
+    }
+
+    private static string Version => typeof(Resident).Assembly
+        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion.Split('+')[0];
+
+    bool IGlobalKeys.CanSetUp => appImage is not null;
+    bool IGlobalKeys.Installed => hotkeys.Installed;
+    string? IGlobalKeys.TriggerOf(HotkeyAction action) => hotkeys.TriggerOf(action);
+    Task IGlobalKeys.SetUpAsync() => Configure(SetUpKeys);
+    Task IGlobalKeys.RemoveAsync() => Configure(RemoveKeys);
+
     private void Capture(CaptureSource source, bool delayed, int preDelayMs = 0, bool withEditor = false)
     {
         // setting up or removing the shortcuts reopens the screenshot connection: not while it is in use
@@ -141,7 +210,7 @@ internal sealed class Resident : IDisposable
         else _ = Flow.PickColorAsync(helper.PickColorAsync, helper.SetTextAsync, preDelayMs);
     }
 
-    private async Task SetUpAsync()
+    private async Task SetUpKeys()
     {
         screen.Dispose(); // that connection was opened without the application id
         var trigger = await hotkeys.SetUpAsync(appImage!, async () => (await screen.CaptureAsync())?.Dispose());
@@ -150,7 +219,7 @@ internal sealed class Resident : IDisposable
         notifier.Show(text, isError);
     }
 
-    private async Task RemoveHotkeysAsync()
+    private async Task RemoveKeys()
     {
         if (!hotkeys.Installed)
         {
@@ -162,7 +231,7 @@ internal sealed class Resident : IDisposable
         notifier.Show("Globale Tasten entfernt", isError: false);
     }
 
-    private async void Configure(Func<Task> change)
+    private async Task Configure(Func<Task> change)
     {
         if (configuring)
         {
