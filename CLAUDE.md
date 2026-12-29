@@ -105,7 +105,8 @@ registriert wirklich kurz Hotkeys.
     wird beim Start auf den aktuellen EXE-Pfad berichtigt, `AutostartService.RepairIfStale`; er wird nie neu angelegt.)
     **Linux:** keine Registry. Nur auf ausdrücklichen Klick entstehen
     `~/.local/share/applications/de.mertinkat.spruce.desktop` (globale Tasten) und
-    `~/.config/autostart/spruce.desktop` (Autostart).
+    `~/.config/autostart/spruce.desktop` (Autostart). Unter KDE ändert ein Tastendruck in den Einstellungen die
+    Tastenbelegung des Systems für Spruces eigene Kurzbefehle (`KdeShortcuts`); nie die eines anderen Programms.
 14. **Aufnahme-Id = Dateiname = lokale Zeit `yyyy-MM-dd_HH'h'mm_ss`** (z. B. `2026-11-13_14h22_31`), bei Kollision
     `_2`, `_3` … (`CaptureId`). Es gibt keinen anderen Bezeichner: keine Titel, keine Schlagworte.
 15. **Jeder Build, der hinausgeht, ist ein ZIP mit Lizenztexten** — Ablauf in [`docs/RELEASE.md`](docs/RELEASE.md):

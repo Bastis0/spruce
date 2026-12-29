@@ -64,18 +64,21 @@
                 <StackPanel Margin="28,22">
                     <TextBlock Classes="page" Text="Aufnahme" />
                     <TextBlock Classes="title" Margin="0,0,0,4" Text="Tastenkombinationen" />
-                    <TextBlock Classes="muted" Margin="0,0,0,8"
-                               Text="Die Tasten vergibt das System. „Einrichten“ öffnet zum Ändern sein Fenster dafür (auch in den Systemeinstellungen unter „Kurzbefehle“ bei Spruce)." />
+                    <TextBlock Classes="muted" Margin="0,0,0,8" Text="{Binding KeysHint}" />
                     <ItemsControl ItemsSource="{Binding HotkeyRows}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="set:HotkeyRowViewModel">
-                                <Grid ColumnDefinitions="220,*" Margin="0,3">
-                                    <TextBlock Text="{Binding Label}" />
-                                    <TextBlock Grid.Column="1" Text="{Binding Key}" Foreground="{StaticResource TextMutedBrush}" />
+                                <Grid ColumnDefinitions="220,*" Margin="0,2" MinHeight="28">
+                                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                    <Button Grid.Column="1" Content="{Binding Shown}" Command="{Binding RecordCommand}" IsVisible="{Binding CanEdit}"
+                                            MinWidth="220" HorizontalContentAlignment="Left" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Key}" IsVisible="{Binding ReadOnly}" VerticalAlignment="Center"
+                                               Foreground="{StaticResource TextMutedBrush}" />
                                 </Grid>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+                    <TextBlock Classes="note" Text="{Binding KeyMessage}" IsVisible="{Binding KeyMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                         <Button Classes="primary" Content="Einrichten" Command="{Binding SetUpCommand}" />
                         <Button Content="Entfernen" Command="{Binding RemoveCommand}" Margin="8,0,0,0" />

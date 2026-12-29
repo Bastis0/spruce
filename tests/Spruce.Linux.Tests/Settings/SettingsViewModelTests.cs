@@ -1,5 +1,7 @@
+using Avalonia.Input;
 using Spruce.Core.Settings;
 using Spruce.Core.Storage;
+using Spruce.Linux.Platform;
 using Spruce.Linux.Settings;
 
 namespace Spruce.Linux.Tests.Settings;
@@ -37,6 +39,18 @@ public sealed class SettingsViewModelTests : IDisposable
         public int SetUps { get; private set; }
 
         public string? TriggerOf(HotkeyAction action) => Keys.TryGetValue(action, out var key) ? key : null;
+
+        public bool CanEdit { get; set; }
+        public List<(HotkeyAction, int)> Assigned { get; } = [];
+        public string? Refusal { get; set; }
+        public Action<int>? Receiver { get; private set; }
+        public void Record(Action<int>? receiver) => Receiver = receiver;
+
+        public Task<string?> AssignAsync(HotkeyAction action, int key)
+        {
+            Assigned.Add((action, key));
+            return Task.FromResult(Refusal);
+        }
 
         public Task SetUpAsync()
         {
@@ -110,6 +124,73 @@ public sealed class SettingsViewModelTests : IDisposable
         await vm.RefreshKeysAsync();
 
         Assert.Equal("Meta+C", vm.HotkeyRows.Single(r => r.Action == HotkeyAction.ColorPicker).Key);
+    }
+
+    private static HotkeyRowViewModel Row(SettingsViewModel vm, HotkeyAction action) => vm.HotkeyRows.Single(r => r.Action == action);
+
+    private SettingsViewModel Recording(HotkeyAction action)
+    {
+        keys.CanEdit = true;
+        var vm = Create();
+        Row(vm, action).RecordCommand.Execute(null);
+        return vm;
+    }
+
+    [Fact]
+    public async Task Feld_NimmtDieGedrueckteKombinationAuf()
+    {
+        var vm = Recording(HotkeyAction.CaptureFullScreen);
+        Assert.True(vm.IsRecording);
+        Assert.Equal("Taste drücken …", Row(vm, HotkeyAction.CaptureFullScreen).Shown);
+
+        await vm.KeyPressedAsync(Key.LeftCtrl, KeyModifiers.Control); // still waiting for the key itself
+        Assert.True(vm.IsRecording);
+        await vm.KeyPressedAsync(Key.F9, KeyModifiers.Control);
+
+        Assert.False(vm.IsRecording);
+        Assert.Equal([(HotkeyAction.CaptureFullScreen, QtKeys.From(Key.F9, KeyModifiers.Control)!.Value)], keys.Assigned);
+        Assert.Null(vm.KeyMessage);
+        Assert.Null(keys.Receiver);
+    }
+
+    [Fact]
+    public async Task Feld_EscBrichtAb_EntfEntfernt_UnbrauchbaresWartetWeiter()
+    {
+        var vm = Recording(HotkeyAction.CaptureQuick);
+        await vm.KeyPressedAsync(Key.S, KeyModifiers.None);
+        Assert.True(vm.IsRecording);
+        Assert.NotNull(vm.KeyMessage);
+        await vm.KeyPressedAsync(Key.Escape, KeyModifiers.None);
+        Assert.False(vm.IsRecording);
+        Assert.Null(vm.KeyMessage);
+        Assert.Empty(keys.Assigned);
+
+        Row(vm, HotkeyAction.CaptureQuick).RecordCommand.Execute(null);
+        await vm.KeyPressedAsync(Key.Delete, KeyModifiers.None);
+        Assert.Equal([(HotkeyAction.CaptureQuick, 0)], keys.Assigned);
+    }
+
+    [Fact]
+    public async Task Feld_EineSchonVonSpruceBelegteTasteKommtVomSystem_UndDieAblehnungWirdGezeigt()
+    {
+        keys.Refusal = "Druck gehört schon zu „Spruce: Bereich aufnehmen“.";
+        var vm = Recording(HotkeyAction.CaptureEdit);
+
+        keys.Receiver!(0x01000009); // the desktop swallowed the key press and ran the shortcut instead
+        await Task.Yield();
+
+        Assert.Equal([(HotkeyAction.CaptureEdit, 0x01000009)], keys.Assigned);
+        Assert.Equal(keys.Refusal, vm.KeyMessage);
+        Assert.False(vm.IsRecording);
+    }
+
+    [Fact]
+    public void Feld_NurWoDasSystemEsErlaubt()
+    {
+        var vm = Create();
+        Assert.False(vm.CanEditKeys);
+        Row(vm, HotkeyAction.CaptureQuick).RecordCommand.Execute(null);
+        Assert.False(vm.IsRecording);
     }
 
     [Fact]

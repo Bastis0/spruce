@@ -6,8 +6,12 @@ using Tmds.DBus.Protocol;
 namespace Spruce.Linux.Platform;
 
 /// <summary>Global shortcuts through the portal. The desktop decides the keys; we only propose one.</summary>
-public sealed class GlobalHotkeys(string applicationsDir, SharedSettings shared, Action<CaptureSource, bool, bool> activated) : IDisposable
+public sealed class GlobalHotkeys(
+    string applicationsDir, SharedSettings shared, Action<CaptureSource, bool, bool> activated, IShortcutStore? shortcutStore = null) : IDisposable
 {
+    private readonly IShortcutStore store = shortcutStore ?? new KdeShortcuts();
+    private IReadOnlyDictionary<string, int> keys = new Dictionary<string, int>(); // empty outside KDE
+    private volatile Action<int>? recorder;
     private const string Delayed = "delayed";
 
     /// <summary>An XKB key name, as the portal expects it. The same default as on Windows.</summary>
@@ -39,15 +43,34 @@ public sealed class GlobalHotkeys(string applicationsDir, SharedSettings shared,
     public Action? OpenWorkspace { get; init; }
 
     /// <summary>The key in force for an action, null when it is not bound.</summary>
-    public string? TriggerOf(HotkeyAction action) =>
-        portal is not null && Ids.TryGetValue(action, out var id) && portal.Triggers.TryGetValue(id, out var key) ? key : null;
+    public string? TriggerOf(HotkeyAction action)
+    {
+        if (portal is null || !Ids.TryGetValue(action, out var id) || !portal.Triggers.TryGetValue(id, out var trigger)) return null;
+        return keys.TryGetValue(id, out var key) ? key == 0 ? "" : QtKeys.Display(key) : trigger;
+    }
+
+    public bool CanEdit => portal is not null && keys.Count > 0;
+
+    public void Record(Action<int>? receiver) => recorder = receiver;
+
+    /// <summary>Null when done, else what to tell the user.</summary>
+    public async Task<string?> AssignAsync(HotkeyAction action, int key)
+    {
+        if (!CanEdit || !Ids.TryGetValue(action, out var id)) return "Die Taste lässt sich hier nicht setzen.";
+        var problem = await ShortcutAssignment.AssignAsync(store, id, key);
+        keys = await store.KeysAsync();
+        AppLog.Write($"Globale Taste {id}: {(key == 0 ? "keine" : QtKeys.Display(key))} – {problem ?? "gesetzt"}");
+        return problem;
+    }
 
     private Portal? portal;
 
     /// <summary>Re-reads the keys, which the user may have changed in the system settings.</summary>
     public async Task RefreshTriggersAsync()
     {
-        if (portal is { } current) await current.RefreshTriggersAsync();
+        if (portal is not { } current) return;
+        await current.RefreshTriggersAsync();
+        keys = await store.KeysAsync();
     }
 
     public bool Installed => DesktopEntry.Exists(applicationsDir);
@@ -139,6 +162,7 @@ public sealed class GlobalHotkeys(string applicationsDir, SharedSettings shared,
                 {
                     portal = fresh;
                     var trigger = await fresh.BindShortcutsAsync(Shortcuts.Where(s => ids.Contains(s.Id)).ToArray(), Activated);
+                    keys = await store.KeysAsync();
                     AppLog.Write($"Globale Tasten gebunden, Taste für die Aufnahme: {(trigger is null ? "abgelehnt" : trigger.Length == 0 ? "keine" : trigger)}");
                     return trigger;
                 }
@@ -155,6 +179,11 @@ public sealed class GlobalHotkeys(string applicationsDir, SharedSettings shared,
 
     private void Activated(string id)
     {
+        if (recorder is { } receiver && keys.TryGetValue(id, out var key) && key != 0)
+        {
+            receiver(key); // pressed into a waiting key field
+            return;
+        }
         switch (id)
         {
             case "capture": activated(CaptureSource.Region, false, false); break;
@@ -199,5 +228,6 @@ public sealed class GlobalHotkeys(string applicationsDir, SharedSettings shared,
     {
         portal?.Dispose();
         portal = null;
+        keys = new Dictionary<string, int>();
     }
 }

@@ -238,6 +238,11 @@ internal sealed class Resident : IGlobalKeys, IDisposable
     Task IGlobalKeys.RefreshAsync() => configuring ? Task.CompletedTask : hotkeys.RefreshTriggersAsync();
     Task IGlobalKeys.SetUpAsync() => Configure(SetUpKeys);
     Task IGlobalKeys.RemoveAsync() => Configure(RemoveKeys);
+    bool IGlobalKeys.CanEdit => hotkeys.CanEdit;
+    void IGlobalKeys.Record(Action<int>? receiver) => hotkeys.Record(receiver);
+    Task<string?> IGlobalKeys.AssignAsync(HotkeyAction action, int key) => configuring
+        ? Task.FromResult<string?>("Die Tasten werden gerade geändert.")
+        : hotkeys.AssignAsync(action, key);
 
     private void Capture(CaptureSource source, bool delayed, int preDelayMs = 0, bool withEditor = false)
     {

@@ -1,4 +1,6 @@
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Spruce.Core.Settings;
 using Spruce.Linux.Editor;
@@ -45,6 +47,23 @@ public partial class SettingsWindow : Window
             }
         });
 
+        // a waiting key field gets the press before any button does
+        AddHandler(KeyDownEvent, (_, e) =>
+        {
+            if (!viewModel.IsRecording) return;
+            e.Handled = true;
+            _ = viewModel.KeyPressedAsync(e.Key, e.KeyModifiers);
+        }, RoutingStrategies.Tunnel);
+        AddHandler(KeyUpEvent, (_, e) =>
+        {
+            // some systems report the Print key only when it is released
+            if (!viewModel.IsRecording || e.Key != Key.Snapshot) return;
+            e.Handled = true;
+            _ = viewModel.KeyPressedAsync(e.Key, e.KeyModifiers);
+        }, RoutingStrategies.Tunnel);
+        Deactivated += (_, _) => viewModel.CancelRecording();
+        this.FindControl<ListBox>("Nav")!.SelectionChanged += (_, _) => viewModel.CancelRecording();
+
         // the system settings may have changed the keys meanwhile, the file manager may have added a workspace
         Activated += (_, _) =>
         {
@@ -53,6 +72,7 @@ public partial class SettingsWindow : Window
         };
         Closing += (_, _) =>
         {
+            viewModel.CancelRecording();
             var normal = WindowState == WindowState.Normal;
             viewModel.RememberWindowBounds(new WorkspaceWindowBounds(
                 bounds.Left, bounds.Top, normal ? Width : bounds.Width, normal ? Height : bounds.Height));

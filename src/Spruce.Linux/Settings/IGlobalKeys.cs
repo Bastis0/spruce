@@ -19,4 +19,13 @@ public interface IGlobalKeys
     Task SetUpAsync();
 
     Task RemoveAsync();
+
+    /// <summary>Whether a key can be set from Spruce's own window (KDE); elsewhere only the desktop's window can.</summary>
+    bool CanEdit { get; }
+
+    /// <summary>Sets a key (see <see cref="Platform.QtKeys"/>, 0 removes it). Null when done, else what to tell the user.</summary>
+    Task<string?> AssignAsync(HotkeyAction action, int key);
+
+    /// <summary>While a key field waits: Spruce's own shortcuts report their key here instead of acting. Null ends it.</summary>
+    void Record(Action<int>? receiver);
 }

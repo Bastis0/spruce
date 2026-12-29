@@ -8,6 +8,25 @@ Einstellungen unter „System".
 > Die Versionen bis 1.2.2 entstanden vor der Veröffentlichung auf GitHub; für sie gibt es hier keine Tags und keine
 > Historie. Tags beginnen mit der ersten hier veröffentlichten Version.
 
+## Linux 1.6.0 – 2026-12-29
+
+Nur die Linux-Fassung.
+
+### Neu
+- KDE: Die globalen Tasten lassen sich direkt in den Einstellungen ändern (Feld anklicken, Tasten drücken). Eine
+  vergebene Taste wird nie weggenommen.
+
+### Geändert
+- Die Einträge zum Einrichten und Entfernen der Tasten stehen nicht mehr im Menü am Symbol, nur noch in den
+  Einstellungen.
+- Schärfere Aufnahmen bei unterschiedlich skalierten Monitoren (KDE): Ein Ausschnitt auf einem kleiner skalierten
+  Monitor hat dessen echte Bildpunkte, statt vergrößert zu sein. Solche Bilder haben entsprechend weniger Punkte.
+
+### Behoben
+- Lässt sich das Handbuch nicht öffnen, erscheint ein Hinweis.
+- Bau des AppImage: nennt eine geänderte Komponente beim Namen, lässt nach einem Abbruch keine alte Datei liegen,
+  prüft auch die Fassung des Startprogramms in `NOTICE.txt`.
+
 ## Linux 1.5.2 – 2026-12-29
 
 ### Behoben

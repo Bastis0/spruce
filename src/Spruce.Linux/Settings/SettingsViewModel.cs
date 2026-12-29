@@ -1,3 +1,5 @@
+using Spruce.Linux.Platform;
+using Avalonia.Input;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Text.RegularExpressions;
@@ -23,9 +25,10 @@ public sealed record SettingsEnvironment(
     string Version,
     Action<Action>? Post = null);
 
-public sealed class HotkeyRowViewModel(HotkeyAction action) : INotifyPropertyChanged
+public sealed class HotkeyRowViewModel(HotkeyAction action, Action<HotkeyRowViewModel> record) : INotifyPropertyChanged
 {
     private string key = "";
+    private bool isRecording, canEdit;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -41,9 +44,40 @@ public sealed class HotkeyRowViewModel(HotkeyAction action) : INotifyPropertyCha
         {
             if (key == value) return;
             key = value;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Key)));
+            Raise(nameof(Key));
+            Raise(nameof(Shown));
         }
     }
+
+    public ICommand RecordCommand => field ??= new RelayCommand(_ => record(this));
+
+    /// <summary>The field waits for a key press.</summary>
+    public bool IsRecording
+    {
+        get => isRecording;
+        set
+        {
+            isRecording = value;
+            Raise(nameof(Shown));
+        }
+    }
+
+    public bool CanEdit
+    {
+        get => canEdit;
+        set
+        {
+            canEdit = value;
+            Raise(nameof(CanEdit));
+            Raise(nameof(ReadOnly));
+        }
+    }
+
+    public bool ReadOnly => !CanEdit;
+
+    public string Shown => IsRecording ? "Taste drücken …" : Key;
+
+    private void Raise(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }
 
 public sealed class WorkspaceRowViewModel(string name, bool isActive, ICommand activate, ICommand reveal)
@@ -121,7 +155,7 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
         saveTimer.Tick += (_, _) => FlushSettings();
 
         foreach (var action in Enum.GetValues<HotkeyAction>().Where(a => a != HotkeyAction.CaptureActiveWindow))
-            HotkeyRows.Add(new HotkeyRowViewModel(action));
+            HotkeyRows.Add(new HotkeyRowViewModel(action, BeginRecording));
         setUp = new RelayCommand(_ => _ = SetUpKeysAsync(), () => !changingKeys && env.Hotkeys.CanSetUp);
         remove = new RelayCommand(_ => _ = RemoveKeysAsync(), () => !changingKeys && env.Hotkeys.Installed);
         RefreshHotkeys();
@@ -202,6 +236,7 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
     private async Task ChangeKeys(Func<Task> change)
     {
         if (changingKeys) return;
+        CancelRecording();
         changingKeys = true;
         RaiseKeyCommands();
         try { await change(); }
@@ -211,6 +246,72 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
             changingKeys = false;
             RefreshHotkeys();
         }
+    }
+
+    // ---- one key, set here ----------------------------------------------------------------------------
+
+    private HotkeyRowViewModel? recording;
+    private string? keyMessage;
+
+    public bool IsRecording => recording is not null;
+
+    public bool CanEditKeys => env.Hotkeys.CanEdit;
+
+    public string KeysHint => CanEditKeys
+        ? "Zum Ändern auf das Feld klicken und die Tasten drücken. Esc bricht ab, Entf entfernt die Taste. Tasten, die ein anderes Programm belegt, kommen hier nicht an."
+        : "Die Tasten vergibt das System. „Einrichten“ öffnet zum Ändern sein Fenster dafür (auch in den Systemeinstellungen unter „Kurzbefehle“ bei Spruce).";
+
+    public string? KeyMessage
+    {
+        get => keyMessage;
+        private set
+        {
+            keyMessage = value;
+            Raise(nameof(KeyMessage));
+        }
+    }
+
+    private void BeginRecording(HotkeyRowViewModel row)
+    {
+        CancelRecording();
+        KeyMessage = null;
+        if (changingKeys || !CanEditKeys) return;
+        recording = row;
+        row.IsRecording = true;
+        env.Hotkeys.Record(key => post(() => _ = AssignAsync(key)));
+    }
+
+    public void CancelRecording()
+    {
+        if (recording is not { } row) return;
+        recording = null;
+        row.IsRecording = false;
+        env.Hotkeys.Record(null);
+        KeyMessage = null;
+    }
+
+    /// <summary>A key press while a field waits.</summary>
+    public async Task KeyPressedAsync(Key key, KeyModifiers modifiers)
+    {
+        if (recording is null || key is Key.LeftCtrl or Key.RightCtrl or Key.LeftShift or Key.RightShift
+            or Key.LeftAlt or Key.RightAlt or Key.LWin or Key.RWin or Key.None) return;
+        if (modifiers == KeyModifiers.None && key == Key.Escape) CancelRecording();
+        else if (modifiers == KeyModifiers.None && key == Key.Delete) await AssignAsync(0);
+        else if (QtKeys.From(key, modifiers) is { } code) await AssignAsync(code);
+        else KeyMessage = "Diese Taste geht nicht. Buchstaben und Ziffern nur zusammen mit Strg, Alt oder der Windows-Taste.";
+    }
+
+    private async Task AssignAsync(int key)
+    {
+        if (recording is not { } row) return;
+        CancelRecording();
+        try { KeyMessage = await env.Hotkeys.AssignAsync(row.Action, key); }
+        catch (Exception ex)
+        {
+            AppLog.Error("Globale Taste setzen", ex);
+            KeyMessage = "Die Taste konnte nicht gesetzt werden – Details in spruce.log";
+        }
+        RefreshHotkeys();
     }
 
     /// <summary>Re-reads what the desktop reports for each action.</summary>
@@ -223,6 +324,9 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
                 "" => "keine Taste vergeben",
                 var key => key,
             };
+        foreach (var row in HotkeyRows) row.CanEdit = CanEditKeys && env.Hotkeys.TriggerOf(row.Action) is not null;
+        Raise(nameof(CanEditKeys));
+        Raise(nameof(KeysHint));
         RaiseKeyCommands();
     }
 

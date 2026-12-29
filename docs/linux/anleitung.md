@@ -32,7 +32,7 @@ Vor einem Update beenden Sie Spruce und starten erst dann die neue Datei. Sie mu
 
 ## 2. Aufnehmen
 
-Ohne Einrichtung nehmen Sie über das Menü am Symbol auf, oder indem Sie das AppImage ein zweites Mal starten. Für Tasten wählen Sie einmal „Globale Tasten einrichten“ (Menü am Symbol oder Einstellungen). Das System zeigt dabei sein eigenes Fenster und vergibt die Tasten.
+Ohne Einrichtung nehmen Sie über das Menü am Symbol auf, oder indem Sie das AppImage ein zweites Mal starten. Für Tasten wählen Sie einmal in den Einstellungen auf der Seite „Aufnahme“ den Knopf „Einrichten“. Das System zeigt dabei sein eigenes Fenster und vergibt die Tasten.
 
 | Aktion | Vorgeschlagene Taste |
 |---|---|
@@ -44,7 +44,15 @@ Ohne Einrichtung nehmen Sie über das Menü am Symbol auf, oder indem Sie das Ap
 | Farbe aufnehmen | keine |
 | Arbeitsbereich öffnen | keine |
 
-Belegt ein anderes Programm eine Taste, entscheiden Sie im Fenster des Systems, welche gilt. Später ändern Sie die Tasten über „Einrichten“ in den Einstellungen.
+Belegt ein anderes Programm eine Taste, entscheiden Sie im Fenster des Systems, welche gilt.
+
+### Tasten ändern
+
+Unter KDE ändern Sie die Tasten direkt in den Einstellungen: auf das Feld neben der Aktion klicken und die neue Kombination drücken. Esc bricht ab, Entf entfernt die Taste. Möglich sind Druck, Pause und F1 bis F24, andere Tasten nur zusammen mit Strg, Alt oder der Windows-Taste.
+
+Eine Taste, die schon vergeben ist, nimmt Spruce niemandem weg, sondern nennt das Programm. Kommt beim Drücken nichts an, gehört die Kombination einem anderen Programm; das ändern Sie in den Systemeinstellungen unter „Kurzbefehle“.
+
+Unter anderen Oberflächen öffnet „Einrichten“ zum Ändern das Fenster des Systems.
 
 ### Den Bereich auswählen
 
@@ -58,7 +66,7 @@ Sobald die Aufnahme startet, wird das Bild auf allen Monitoren eingefroren und a
 | Eingabe bei gedrückter Maustaste | Übernimmt den markierten Bereich. |
 | Esc, Rechtsklick oder Wechsel in ein anderes Programm | Bricht ab. |
 
-Die Aufnahme wird gespeichert und in die Zwischenablage gelegt, mit Strg+V fügen Sie sie ein. Ein Hinweis meldet „Aufnahme kopiert“. Fenster werden nicht einzeln erkannt, und „Ganzer Bildschirm“ nimmt immer alle Monitore auf. Unter KDE ist der Mauszeiger mit auf dem Bild.
+Die Aufnahme wird gespeichert und in die Zwischenablage gelegt, mit Strg+V fügen Sie sie ein. Unter KDE hat sie die echten Bildpunkte des Monitors. Reicht ein Ausschnitt über Monitore mit verschiedener Skalierung, oder ist es der ganze Bildschirm, gilt für alles die größte Skalierung; die kleiner skalierten Monitore erscheinen dann etwas weicher. Ein Hinweis meldet „Aufnahme kopiert“. Fenster werden nicht einzeln erkannt, und „Ganzer Bildschirm“ nimmt immer alle Monitore auf. Unter KDE ist der Mauszeiger mit auf dem Bild.
 
 ### Weitere Aufnahmearten
 
@@ -187,7 +195,7 @@ Eine Aufnahme, die im Editor offen ist, können Sie weder umbenennen noch lösch
 
 Menü am Symbol, „Einstellungen …“. Änderungen gelten sofort.
 
-- **Aufnahme:** globale Tasten einrichten oder entfernen, Wartezeit der verzögerten Aufnahme.
+- **Aufnahme:** globale Tasten einrichten, ändern oder entfernen, Wartezeit der verzögerten Aufnahme.
 - **Arbeitsbereiche:** anlegen und aktivieren. Umbenennen und löschen Sie bei beendetem Spruce im Dateimanager.
 - **Darstellung:** Standardfarbe, Strichstärke, Vorschaugröße.
 - **System:** „Spruce beim Anmelden starten“, Datenordner, Version.
@@ -221,7 +229,7 @@ Spruce darf dort nicht schreiben. Legen Sie das AppImage in einen eigenen Ordner
 
 ### Eine Taste wirkt nicht
 
-Öffnen Sie in den Einstellungen „Einrichten“ und prüfen Sie im Fenster des Systems, welche Taste gilt.
+Sehen Sie in den Einstellungen auf der Seite „Aufnahme“ nach, welche Taste gilt. Steht dort die richtige, belegt sie vermutlich auch ein anderes Programm: Prüfen Sie in den Systemeinstellungen unter „Kurzbefehle“.
 
 ### Spruce lässt sich nicht beenden
 
