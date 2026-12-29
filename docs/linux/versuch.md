@@ -64,3 +64,11 @@ Haltezeit vor Prozessende: 0 ms reicht nicht, ab 50 ms in je 3 von 3 Läufen erh
 Bytefeld `text/uri-list` bleibt leer. Kaltstart eines Prozesses bis „gesetzt“: rund 0,7 s (ohne AppImage-Einhängen),
 deshalb läuft der X11-Helfer dauerhaft mit (Befehle über Standardeingabe). Erste Überlagerung aus dem Helfer:
 563 ms nach Befehl, plus 273 ms Portalaufnahme. Offen: Prüfung mit Tastendruck durch Bastian (Tastatur, Writer).
+
+### Prüfung mit Tastendruck durch Bastian (29.12.2026, 13:28)
+- `Esc` kam im X11-Helfer direkt nach der globalen Taste an.
+- Taste bis sichtbare Überlagerung: erstes Mal 0,70 s, danach 0,34 und 0,38 s (davon Portalaufnahme 0,23–0,28 s).
+- Zwischenablage zweimal bitgenau (aus der App mit `wl-paste` geprüft).
+- Linksklick aufs Symbol im Infobereich kam an.
+- **Aufgabe 1 bestanden.** Folge für Aufgabe 3: ein dauerhaft laufender X11-Helfer für Überlagerung und
+  Zwischenablage; beim Start vorwärmen, damit auch die erste Aufnahme schnell ist.
