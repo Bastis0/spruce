@@ -1,4 +1,3 @@
-using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -7,6 +6,7 @@ using Spruce.Core.Geometry;
 using Spruce.Core.Settings;
 using Spruce.Core.Storage;
 using Spruce.Linux.Capture;
+using Spruce.Linux.Info;
 using Spruce.Linux.Editor;
 using Spruce.Linux.Platform;
 using Spruce.Linux.Settings;
@@ -32,6 +32,7 @@ internal sealed class Resident : IGlobalKeys, IDisposable
     private WorkspaceWindow? workspace;
     private DateTime? workspaceOpenedByClick;
     private SettingsWindow? settingsWindow;
+    private InfoWindow? infoWindow;
     private bool configuring;
 
     public Resident(Application application)
@@ -71,6 +72,7 @@ internal sealed class Resident : IGlobalKeys, IDisposable
             remove: () => _ = Configure(RemoveKeys),
             openWorkspace: ShowWorkspace,
             openSettings: ShowSettings,
+            showInfo: ShowInfo,
             iconClicked: ToggleWorkspaceFromIcon,
             quit: () => desktop.TryShutdown());
         // asked before any window closes: the first unsaved editor shows its question and nothing else happens
@@ -160,7 +162,7 @@ internal sealed class Resident : IGlobalKeys, IDisposable
                         settings.Save();
                         SettingsEvents.RaiseActiveWorkspaceChanged(name);
                     },
-                    FileManager.Open, Version));
+                    FileManager.Open, AppInfo.Version));
                 var window = new SettingsWindow(viewModel, PickColorForSettingsAsync);
                 window.Closed += (_, _) => settingsWindow = null;
                 settingsWindow = window;
@@ -172,6 +174,25 @@ internal sealed class Resident : IGlobalKeys, IDisposable
             AppLog.Error("Die Einstellungen konnten nicht geöffnet werden", ex);
             settingsWindow = null;
             notifier.Show("Die Einstellungen konnten nicht geöffnet werden – Details in spruce.log", isError: true);
+        }
+    }
+
+    private void ShowInfo()
+    {
+        try
+        {
+            if (infoWindow is null)
+            {
+                var window = new InfoWindow();
+                window.Closed += (_, _) => infoWindow = null;
+                infoWindow = window;
+            }
+            infoWindow.Bring();
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error("Das Info-Fenster konnte nicht geöffnet werden", ex);
+            infoWindow = null;
         }
     }
 
@@ -187,9 +208,6 @@ internal sealed class Resident : IGlobalKeys, IDisposable
             }, preDelayMs: 250, announce: false);
         return picked;
     }
-
-    private static string Version => typeof(Resident).Assembly
-        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion.Split('+')[0];
 
     bool IGlobalKeys.CanSetUp => appImage is not null;
     bool IGlobalKeys.Installed => hotkeys.Installed;

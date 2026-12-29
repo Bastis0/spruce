@@ -41,6 +41,7 @@ src/Spruce.Linux/bin/Debug/net10.0/spruce --debug-render-overlay /tmp/overlay.pn
 #       prüft auch, dass bloßes Auswählen nichts ändert)
 #   --debug-render-workspace /tmp/sammlung.png [1.5 [confirm|rename|empty|search|large]]   (Arbeitsbereich)
 #   --debug-render-settings /tmp/einst.png [1.5]   (vier Dateien: -aufnahme, -arbeitsbereiche, -darstellung, -system)
+#   --debug-render-info /tmp/info.png
 #       Handprüfliste: docs/linux/handpruefung.md
 # Version: jede Änderung oder Ergänzung, die zum Testen hinausgeht, bekommt eine neue Versionsnummer
 #       (csproj der Linux-Fassung und Abschnitt "Linux x.y.z" in CHANGELOG.md, im selben Commit)

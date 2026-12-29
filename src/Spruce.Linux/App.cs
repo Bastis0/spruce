@@ -65,6 +65,8 @@ internal sealed class App(string[] args) : Application
                         Workspace.WorkspaceDebugRender.Run(workspaceOutput,
                             options is [var factor, ..] ? double.Parse(factor, System.Globalization.CultureInfo.InvariantCulture) : 1,
                             options is [_, var state] ? state : "");
+                    else if (args is ["--debug-render-info", var infoOutput])
+                        Info.InfoDebugRender.Run(infoOutput);
                     else if (args is ["--debug-render-settings", var settingsOutput, .. var zoom])
                         Settings.SettingsDebugRender.Run(settingsOutput,
                             zoom is [var z] ? double.Parse(z, System.Globalization.CultureInfo.InvariantCulture) : 1);

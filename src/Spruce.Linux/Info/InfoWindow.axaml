@@ -1,0 +1,48 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:info="using:Spruce.Linux.Info" x:Class="Spruce.Linux.Info.InfoWindow"
+        Icon="/Assets/spruce.ico" Title="Spruce — Info" Width="460" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterScreen">
+    <Window.Styles>
+        <Style Selector="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.muted">
+            <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+            <Setter Property="FontSize" Value="11.5" />
+        </Style>
+        <Style Selector="TextBlock.title">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,18,0,4" />
+        </Style>
+    </Window.Styles>
+
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="0,1,0,0" Padding="16,10">
+            <Button Name="CloseButton" HorizontalAlignment="Right" Content="Schließen" IsCancel="True" IsDefault="True" MinWidth="92" />
+        </Border>
+
+        <StackPanel Margin="24,22">
+            <DockPanel>
+                <Image Name="Logo" DockPanel.Dock="Left" Width="64" Height="64" Margin="0,0,16,0" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{x:Static info:AppInfo.Name}" FontSize="22" FontWeight="SemiBold" />
+                    <TextBlock Text="{x:Static info:AppInfo.VersionLine}" />
+                    <TextBlock Classes="muted" Text="{x:Static info:AppInfo.Description}" Margin="0,2,0,0" />
+                </StackPanel>
+            </DockPanel>
+
+            <TextBlock Classes="title" Text="Autor" />
+            <TextBlock Text="{x:Static info:AppInfo.Copyright}" />
+
+            <TextBlock Classes="title" Text="Lizenz" />
+            <TextBlock Text="{x:Static info:AppInfo.LicenseName}" />
+            <TextBlock Classes="muted" Text="{x:Static info:AppInfo.LicenseNotice}" Margin="0,4,0,0" />
+            <TextBlock Classes="muted" Text="{x:Static info:AppInfo.LicenseFiles}" Margin="0,6,0,0" />
+
+            <TextBlock Classes="title" Text="Quellcode" />
+            <SelectableTextBlock Text="{x:Static info:AppInfo.SourceCode}" />
+        </StackPanel>
+    </DockPanel>
+</Window>
