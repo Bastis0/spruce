@@ -14,7 +14,7 @@ internal sealed class SpruceTray : IDisposable
 {
     private readonly TrayIcon icon;
 
-    public SpruceTray(Application application, bool canSetUp, Action<CaptureSource, bool> capture,
+    public SpruceTray(Application application, bool canSetUp, Action<CaptureSource, bool, bool> capture,
         Action setUp, Action remove, Action quit)
     {
         var setUpItem = Item("Globale Tasten einrichten", setUp);
@@ -22,10 +22,11 @@ internal sealed class SpruceTray : IDisposable
 
         var menu = new NativeMenu
         {
-            Item("Aufnahme", () => capture(CaptureSource.Region, false)),
-            Item("Ganzer Bildschirm", () => capture(CaptureSource.FullScreen, false)),
-            Item("Letzter Bereich", () => capture(CaptureSource.LastRegion, false)),
-            Item("Verzögerte Aufnahme", () => capture(CaptureSource.Region, true)),
+            Item("Aufnahme", () => capture(CaptureSource.Region, false, false)),
+            Item("Aufnahme mit Editor", () => capture(CaptureSource.Region, false, true)),
+            Item("Ganzer Bildschirm", () => capture(CaptureSource.FullScreen, false, false)),
+            Item("Letzter Bereich", () => capture(CaptureSource.LastRegion, false, false)),
+            Item("Verzögerte Aufnahme", () => capture(CaptureSource.Region, true, false)),
             new NativeMenuItemSeparator(),
             setUpItem,
             Item("Globale Tasten entfernen", remove),
@@ -38,7 +39,7 @@ internal sealed class SpruceTray : IDisposable
         icon.Clicked += (_, _) =>
         {
             AppLog.Write("Linksklick im Infobereich: Aufnahme");
-            capture(CaptureSource.Region, false); // until there is a workspace window to open
+            capture(CaptureSource.Region, false, false); // until there is a workspace window to open
         };
         TrayIcon.SetIcons(application, [icon]);
     }

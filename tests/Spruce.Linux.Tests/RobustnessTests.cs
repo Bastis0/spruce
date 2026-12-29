@@ -51,20 +51,27 @@ public sealed class RobustnessTests : IDisposable
     }
 
     [Theory]
-    [InlineData(false, true)] // this attempt wrote the file: take everything back
-    [InlineData(true, false)] // a working set-up existed: a cancelled second attempt must not remove it
-    public async Task AbgelehntesEinrichten_NimmtNurZurueck_WasEsSelbstAngelegtHat(bool existed, bool removed)
+    [InlineData(false, true, "")] // this attempt wrote the file: take everything back
+    [InlineData(true, false, "capture,fullscreen")] // a working set-up existed: bind what it had, nothing new
+    public async Task AbgelehntesEinrichten_NimmtNurZurueck_WasEsSelbstAngelegtHat(bool existed, bool removed, string rebound)
     {
-        var binds = 0;
+        var bound = new List<string>();
         var removals = 0;
+        string[] previous = existed ? ["capture", "fullscreen"] : [];
 
-        var trigger = await GlobalHotkeys.SetUpAsync(existed, () => { },
-            () => { binds++; return Task.FromResult<string?>(null); },
+        var trigger = await GlobalHotkeys.SetUpAsync(existed, previous, () => { },
+            ids => { bound.Add(string.Join(",", ids)); return Task.FromResult<string?>(null); },
             () => { removals++; return Task.CompletedTask; },
             () => Task.CompletedTask);
 
         Assert.Null(trigger);
         Assert.Equal(removed ? 1 : 0, removals);
-        Assert.Equal(existed ? 2 : 1, binds); // the old keys are bound again
+        Assert.Equal(existed ? rebound : null, bound.Skip(1).SingleOrDefault());
     }
+
+    [Theory]
+    [InlineData(null, "capture,fullscreen,lastregion,delayed")] // set up before "edit" existed: no new key unasked
+    [InlineData("capture,edit", "capture,edit")]
+    public void BeimStart_WirdNurGebunden_WasEingerichtetWurde(string? stored, string expected) =>
+        Assert.Equal(expected, string.Join(",", GlobalHotkeys.BoundIds(stored?.Split(',').ToList())));
 }

@@ -29,6 +29,9 @@ public sealed class AppSettings
     /// <summary>Linux: the size of the whole-desktop picture <see cref="LastRegion"/> was chosen in (at 0,0); another screen layout means other numbers.</summary>
     public PixelRect? LastRegionPicture { get; set; }
 
+    /// <summary>Linux: the global shortcuts set up by the user's click; missing means the four of the first version.</summary>
+    public List<string>? LinuxShortcutIds { get; set; }
+
     /// <summary>Folder of the last "Speichern unter …"; null until the first export (the Pictures folder is offered then).</summary>
     public string? LastExportFolder { get; set; }
     public WorkspaceWindowBounds? WorkspaceWindowBounds { get; set; }

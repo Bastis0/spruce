@@ -155,7 +155,7 @@ public sealed class Portal : IDisposable
             },
             emitOnCapturedContext: false,
             // a closed or broken connection must end the wait, not leave capturing blocked until the timeout
-            ObserverFlags.EmitOnConnectionDispose | ObserverFlags.EmitOnConnectionFailed);
+            ObserverFlags.EmitOnConnectionClosed | ObserverFlags.EmitOnConnectionFailed);
         await CallAsync(iface, member, signature, body(token));
         return await answer.Task.WaitAsync(timeout);
     }

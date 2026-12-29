@@ -212,6 +212,29 @@ public sealed class CaptureFlowTests : IDisposable
         Assert.Equal(asked, fake.Selections);
     }
 
+    private sealed class FakeAnswer(bool works) : IClipboardTarget
+    {
+        public Task<bool> SetCaptureAsync(byte[] png, string? filePath) => Task.FromResult(works);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)] // the editor does not need the clipboard; its status line says so
+    public async Task MitEditor_OeffnetIhnStattDesHinweises(bool clipboardWorks)
+    {
+        var opened = new List<(string Workspace, string Id, string? Note)>();
+        var target = new FakeAnswer(clipboardWorks);
+        var editing = new CaptureFlow(layout, new SharedSettings(settings), fake, fake.Select, target, fake,
+            openEditor: (workspace, id, note) => opened.Add((workspace, id, note)));
+
+        Assert.True(await editing.RunAsync(CaptureSource.FullScreen, withEditor: true));
+
+        var editor = Assert.Single(opened);
+        Assert.True(File.Exists(layout.ImagePath(editor.Workspace, editor.Id)));
+        Assert.Equal(clipboardWorks, editor.Note is null);
+        Assert.Empty(fake.Notes);
+    }
+
     [Fact]
     public async Task Einstellungen_HabenEinenBesitzer()
     {

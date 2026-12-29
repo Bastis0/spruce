@@ -52,7 +52,7 @@ internal static class Program
                     RuntimeFiles.DeleteOwn(runtimeDir);
                     app.RequestExit();
                     // a program that cannot end in order (stuck interface) ends anyway
-                    _ = Task.Delay(TimeSpan.FromSeconds(5)).ContinueWith(_ => Environment.Exit(0), TaskScheduler.Default);
+                    _ = Task.Delay(TimeSpan.FromSeconds(20)).ContinueWith(_ => Environment.Exit(0), TaskScheduler.Default);
                 }));
         }
 

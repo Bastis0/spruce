@@ -4,6 +4,7 @@ using Avalonia.Threading;
 using Spruce.Core.Settings;
 using Spruce.Core.Storage;
 using Spruce.Linux.Capture;
+using Spruce.Linux.Editor;
 using Spruce.Linux.Platform;
 using Spruce.Linux.Tray;
 
@@ -19,6 +20,7 @@ internal sealed class Resident : IDisposable
     private readonly PortalScreenSource screen;
     private readonly Notifier notifier = new();
     private readonly GlobalHotkeys hotkeys;
+    private readonly EditorWindows editors;
     private SpruceTray? tray;
     private bool configuring;
 
@@ -33,10 +35,13 @@ internal sealed class Resident : IDisposable
         helper = new HelperClient(
             () => new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!, "--helper"), TimeSpan.FromSeconds(5));
         screen = new PortalScreenSource(runtimeDir);
-        hotkeys = new GlobalHotkeys(DesktopEntry.UserApplications,
-            (source, delayed) => Dispatcher.UIThread.Post(() => Capture(source, delayed)));
-        Flow = new CaptureFlow(layout, settings, screen, helper.SelectAsync, new HelperClipboard(helper, runtimeDir), notifier,
-            seconds => tray?.Countdown(seconds));
+        hotkeys = new GlobalHotkeys(DesktopEntry.UserApplications, settings,
+            (source, delayed, edit) => Dispatcher.UIThread.Post(() => Capture(source, delayed, withEditor: edit)));
+        var clipboard = new HelperClipboard(helper, runtimeDir);
+        editors = new EditorWindows(layout, settings, clipboard);
+        EditorLauncher.Notify = text => notifier.Show(text, isError: true);
+        Flow = new CaptureFlow(layout, settings, screen, helper.SelectAsync, clipboard, notifier,
+            seconds => tray?.Countdown(seconds), editors.Show);
         helper.Start(); // ahead of the first screenshot, so the overlay does not wait for it
     }
 
@@ -45,10 +50,12 @@ internal sealed class Resident : IDisposable
     public async Task StartAsync(IClassicDesktopStyleApplicationLifetime desktop, PendingRequest requests, bool captureNow)
     {
         tray = new SpruceTray(application, canSetUp: appImage is not null,
-            capture: (source, delayed) => Capture(source, delayed, preDelayMs: 300), // the menu has to be gone
+            capture: (source, delayed, edit) => Capture(source, delayed, preDelayMs: 300, withEditor: edit), // the menu has to be gone
             setUp: () => Configure(SetUpAsync),
             remove: () => Configure(RemoveHotkeysAsync),
-            quit: () => desktop.TryShutdown()); // an editor with unsaved changes may ask first
+            quit: () => desktop.TryShutdown());
+        // asked before any window closes: the first unsaved editor shows its question and nothing else happens
+        desktop.ShutdownRequested += (_, e) => { if (!editors.Open.MayExit()) e.Cancel = true; };
         requests.Attach(() => Dispatcher.UIThread.Post(() => Capture(CaptureSource.Region, delayed: false)));
         if (captureNow) Capture(CaptureSource.Region, delayed: false);
 
@@ -56,11 +63,11 @@ internal sealed class Resident : IDisposable
         await hotkeys.ResumeAsync();
     }
 
-    private void Capture(CaptureSource source, bool delayed, int preDelayMs = 0)
+    private void Capture(CaptureSource source, bool delayed, int preDelayMs = 0, bool withEditor = false)
     {
         // setting up or removing the shortcuts reopens the screenshot connection: not while it is in use
         if (configuring) AppLog.Write("Aufnahme übergangen: Die globalen Tasten werden gerade geändert.");
-        else _ = Flow.RunAsync(source, delayed ? settings.Current.CaptureDelaySeconds : 0, preDelayMs);
+        else _ = Flow.RunAsync(source, delayed ? settings.Current.CaptureDelaySeconds : 0, preDelayMs, withEditor);
     }
 
     private async Task SetUpAsync()
@@ -110,8 +117,12 @@ internal sealed class Resident : IDisposable
         }
     }
 
+    public void SaveEditors() => editors.Open.SaveAll();
+
     public void Dispose()
     {
+        SessionDefaults.Flush();
+        GridOptions.FlushShared();
         tray?.Dispose();
         hotkeys.Dispose();
         screen.Dispose();

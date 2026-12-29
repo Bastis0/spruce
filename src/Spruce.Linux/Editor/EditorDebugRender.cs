@@ -1,10 +1,14 @@
 #if DEBUG
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.VisualTree;
 using Avalonia.Media.Imaging;
+using Avalonia.Threading;
 using SkiaSharp;
 using Spruce.Core.Annotations;
 using Spruce.Core.Editing;
+using Spruce.Core.Settings;
 using Spruce.Core.Storage;
 using Spruce.Linux.Editor.Tools;
 using Rect = Avalonia.Rect;
@@ -14,51 +18,105 @@ namespace Spruce.Linux.Editor;
 
 /// <summary>
 /// <c>--debug-render-editor out.png [scale]</c>: a throw-away workspace with one synthetic capture and one object of every
-/// kind, drawn by the canvas (select tool, the rectangle selected, grid on) without ever showing a window.
+/// kind, the whole editor window (select tool, the rectangle selected, grid on) without ever showing it.
 /// </summary>
 internal static class EditorDebugRender
 {
     private const int Width = 1100;
     private const int Height = 720;
 
-    public static void Run(string output, double scale = 1)
+    public static void Run(string output, double scale = 1, int width = Width)
     {
         var root = Path.Combine(Path.GetTempPath(), "spruce-render-" + Guid.NewGuid().ToString("N"));
         try
         {
             var layout = new PathLayout(root);
-            var store = new WorkspaceStore(layout, WorkspaceRegistry.DefaultWorkspace);
-            string id;
-            using (var capture = DrawCapture()) id = store.Add(capture, DateTimeOffset.Now);
-            store.GetOrCreateSidecar(id); // creates .src.png and an empty sidecar
-            File.WriteAllText(layout.SidecarPath(WorkspaceRegistry.DefaultWorkspace, id), AnnotationJson.Serialize(BuildDocument()));
+            var shared = new SharedSettings(new SettingsStore(layout));
+            CheckThatSelectingChangesNothing(layout, shared);
 
-            using var vm = EditorViewModel.Load(layout, WorkspaceRegistry.DefaultWorkspace, id,
-                new ToolDefaults("#1F5C3A", 4, ToolRegistry.PrototypeFactories()));
-            var scroller = new ScrollViewer();
-            var canvas = new CanvasView();
-            var size = new Size(Width, Height);
-            scroller.Measure(size);
-            scroller.Arrange(new Rect(size));
-            canvas.Attach(vm, scroller);
-            canvas.ApplyDpi(scale);
+            var (window, vm) = Open(layout, shared, BuildDocument(), width);
             vm.Select(["rect"]);
             vm.Grid.Visible = true;
-            canvas.Measure(size);
-            canvas.Arrange(new Rect(size));
-            canvas.FlushRender();
-            canvas.Measure(size);
-            canvas.Arrange(new Rect(size));
-            using var target = new RenderTargetBitmap(new PixelSize((int)Math.Round(Width * scale), (int)Math.Round(Height * scale)), new Vector(96 * scale, 96 * scale));
-            target.Render(canvas);
+            Layout(window, width);
+            window.Surface.ApplyDpi(scale);
+            window.Surface.FlushRender();
+            Layout(window, width);
+            using var target = new RenderTargetBitmap(new PixelSize((int)Math.Round(width * scale), (int)Math.Round(Height * scale)), new Vector(96 * scale, 96 * scale));
+            target.Render(Layout(window, width));
             target.Save(output, new PngBitmapEncoderOptions());
-            canvas.Detach();
         }
         finally
         {
             try { Directory.Delete(root, true); }
             catch (IOException) { }
         }
+    }
+
+    /// <summary>A window on a new capture with this document, laid out but never shown.</summary>
+    private static (EditorWindow Window, EditorViewModel Model) Open(PathLayout layout, SharedSettings shared, AnnotationDocument document, int width)
+    {
+        var store = new WorkspaceStore(layout, WorkspaceRegistry.DefaultWorkspace);
+        string id;
+        using (var capture = DrawCapture()) id = store.Add(capture, DateTimeOffset.Now);
+        store.GetOrCreateSidecar(id); // creates .src.png and an empty sidecar
+        File.WriteAllText(layout.SidecarPath(WorkspaceRegistry.DefaultWorkspace, id), AnnotationJson.Serialize(document));
+        var vm = EditorViewModel.Load(layout, WorkspaceRegistry.DefaultWorkspace, id,
+            new ToolDefaults("#1F5C3A", 4, ToolRegistry.PrototypeFactories()));
+        var window = new EditorWindow(vm, shared);
+        Layout(window, width);
+        return (window, vm);
+    }
+
+    /// <summary>A window that is never shown is not laid out by Avalonia: style it and lay out its template ourselves.</summary>
+    private static Control Layout(EditorWindow window, int width)
+    {
+        Dispatcher.UIThread.RunJobs();
+        window.ApplyStyling();
+        window.ApplyTemplate();
+        var root = (Control)window.GetVisualChildren().Single();
+        var size = new Size(width, Height);
+        // presenters create their children while laying out: go again until nothing new appears
+        for (int pass = 0, seen = -1; pass < 10 && seen != root.GetVisualDescendants().Count(); pass++)
+        {
+            seen = root.GetVisualDescendants().Count();
+            foreach (var presenter in root.GetSelfAndVisualDescendants().OfType<ContentPresenter>().ToList()) presenter.UpdateChild();
+            foreach (var control in root.GetSelfAndVisualDescendants().OfType<Control>().ToList()) control.InvalidateMeasure();
+            root.Measure(size);
+            root.Arrange(new Rect(size));
+            Dispatcher.UIThread.RunJobs();
+        }
+        Console.WriteLine($"Layout: {root.GetVisualDescendants().Count()} Elemente");
+        return root;
+    }
+
+    /// <summary>
+    /// Controls that limit a value (slider, list) must not write their limit back: looking at an object is no change. Needs real
+    /// controls, so it lives here and not in the tests.
+    /// </summary>
+    private static void CheckThatSelectingChangesNothing(PathLayout layout, SharedSettings shared)
+    {
+        var document = new AnnotationDocument { Source = "x.src.png" };
+        document.Objects.AddRange(
+        [
+            new RectObject { Id = "r", Bounds = new Spruce.Core.Geometry.Rect(5, 5, 60, 40), Width = 60, CornerRadius = 80, Color = "#123456" },
+            new TextObject { Id = "t", Bounds = new Spruce.Core.Geometry.Rect(70, 5, 90, 40), Text = "x", FontFamily = "Comic Sans MS", FontSize = 200 },
+            new CalloutObject { Id = "c", Bounds = new Spruce.Core.Geometry.Rect(70, 60, 90, 40), Text = "y", Tail = new Spruce.Core.Geometry.Point(40, 120), Opacity = 2 },
+            new StepObject { Id = "s", At = new Spruce.Core.Geometry.Point(150, 150) },
+            new ObfuscateObject { Id = "o", Bounds = new Spruce.Core.Geometry.Rect(200, 5, 60, 40), Strength = 100 },
+            new ArrowObject { Id = "a", From = new Spruce.Core.Geometry.Point(200, 100), To = new Spruce.Core.Geometry.Point(300, 120) },
+        ]);
+        var (window, vm) = Open(layout, shared, document, Width);
+        var before = AnnotationJson.Serialize(vm.Document);
+        foreach (var id in new[] { "r", "t", "c", "s", "o", "a", "r" })
+        {
+            vm.Select([id]);
+            Layout(window, Width);
+        }
+        vm.ClearSelection();
+        Layout(window, Width);
+        var unchanged = before == AnnotationJson.Serialize(vm.Document) && !vm.IsDirty;
+        Console.WriteLine(unchanged ? "Auswählen ändert nichts: ok" : "FEHLER: Auswählen ändert das Dokument:\n" + AnnotationJson.Serialize(vm.Document));
+        if (!unchanged) Environment.ExitCode = 1;
     }
 
     /// <summary>One of each object type, laid out so nothing hides anything else.</summary>

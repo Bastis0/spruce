@@ -5,7 +5,7 @@ using Tmds.DBus.Protocol;
 namespace Spruce.Linux.Platform;
 
 /// <summary>Global shortcuts through the portal. The desktop decides the keys; we only propose one.</summary>
-public sealed class GlobalHotkeys(string applicationsDir, Action<CaptureSource, bool> activated) : IDisposable
+public sealed class GlobalHotkeys(string applicationsDir, SharedSettings shared, Action<CaptureSource, bool, bool> activated) : IDisposable
 {
     private const string Delayed = "delayed";
 
@@ -15,6 +15,7 @@ public sealed class GlobalHotkeys(string applicationsDir, Action<CaptureSource, 
     private static readonly (string Id, string Description, string? Trigger)[] Shortcuts =
     [
         ("capture", "Spruce: Bereich aufnehmen", CaptureTrigger),
+        ("edit", "Spruce: Aufnahme mit Editor", "Ctrl+Print"),
         ("fullscreen", "Spruce: Ganzer Bildschirm", null),
         ("lastregion", "Spruce: Letzter Bereich", null),
         (Delayed, "Spruce: Verzögerte Aufnahme", null),
@@ -27,28 +28,41 @@ public sealed class GlobalHotkeys(string applicationsDir, Action<CaptureSource, 
     /// <summary>At start: only for a user who has set the shortcuts up, and only under our own id.</summary>
     public async Task ResumeAsync()
     {
-        if (Installed && await BindAsync() is null) AppLog.Write("Globale Tasten: nicht gebunden.");
+        // only what was set up by a click: a new shortcut bound on its own may bring up a dialog of the desktop
+        if (Installed && await BindAsync(BoundIds(shared.Current.LinuxShortcutIds)) is null) AppLog.Write("Globale Tasten: nicht gebunden.");
     }
 
     /// <summary>After the user's click. <paramref name="probe"/> takes and discards a picture, so the desktop asks now.</summary>
     public async Task<string?> SetUpAsync(string appImage, Func<Task> probe)
     {
-        return await SetUpAsync(Installed, () =>
+        var all = Shortcuts.Select(s => s.Id).ToList();
+        var previous = Installed ? BoundIds(shared.Current.LinuxShortcutIds) : [];
+        var trigger = await SetUpAsync(Installed, previous, () =>
         {
             DesktopEntry.Install(applicationsDir, appImage);
             RefreshDesktopDatabase();
-        }, BindAsync, RemoveAsync, probe);
+        }, BindAsync, RemoveAsync, async () =>
+        {
+            shared.Current.LinuxShortcutIds = all;
+            shared.Save();
+            await probe();
+        });
+        return trigger;
     }
 
+    internal static IReadOnlyList<string> BoundIds(IReadOnlyList<string>? stored) =>
+        stored is { Count: > 0 } ? stored : ["capture", "fullscreen", "lastregion", Delayed];
+
     /// <summary>The order of setting up. A refused attempt takes back only what it created itself.</summary>
-    internal static async Task<string?> SetUpAsync(bool existed, Action install, Func<Task<string?>> bind, Func<Task> remove, Func<Task> probe)
+    internal static async Task<string?> SetUpAsync(bool existed, IReadOnlyList<string> previous, Action install,
+        Func<IReadOnlyList<string>, Task<string?>> bind, Func<Task> remove, Func<Task> probe)
     {
         install();
         // bind first: it waits until the desktop knows the id, and only then would the probe ask under that id
-        var trigger = await bind();
+        var trigger = await bind(Shortcuts.Select(s => s.Id).ToList());
         if (trigger is null)
         {
-            if (existed) await bind(); // the refused attempt closed the working session
+            if (existed) await bind(previous); // the refused attempt closed the working session
             else await remove();
             return null;
         }
@@ -75,11 +89,13 @@ public sealed class GlobalHotkeys(string applicationsDir, Action<CaptureSource, 
                 Portal.AppId, id);
         await TryCallAsync(bus, "org.freedesktop.impl.portal.PermissionStore", "/org/freedesktop/impl/portal/PermissionStore",
             "org.freedesktop.impl.portal.PermissionStore", "DeletePermission", "sss", "screenshot", "screenshot", Portal.AppId);
+        shared.Current.LinuxShortcutIds = null;
+        shared.Save();
         DesktopEntry.Remove(applicationsDir);
         RefreshDesktopDatabase();
     }
 
-    private async Task<string?> BindAsync()
+    private async Task<string?> BindAsync(IReadOnlyList<string> ids)
     {
         Dispose();
         try
@@ -92,7 +108,7 @@ public sealed class GlobalHotkeys(string applicationsDir, Action<CaptureSource, 
                 if (fresh.Registered)
                 {
                     portal = fresh;
-                    var trigger = await fresh.BindShortcutsAsync(Shortcuts, Activated);
+                    var trigger = await fresh.BindShortcutsAsync(Shortcuts.Where(s => ids.Contains(s.Id)).ToArray(), Activated);
                     AppLog.Write($"Globale Tasten gebunden, Taste für die Aufnahme: {(trigger is null ? "abgelehnt" : trigger.Length == 0 ? "keine" : trigger)}");
                     return trigger;
                 }
@@ -111,10 +127,11 @@ public sealed class GlobalHotkeys(string applicationsDir, Action<CaptureSource, 
     {
         switch (id)
         {
-            case "capture": activated(CaptureSource.Region, false); break;
-            case "fullscreen": activated(CaptureSource.FullScreen, false); break;
-            case "lastregion": activated(CaptureSource.LastRegion, false); break;
-            case Delayed: activated(CaptureSource.Region, true); break;
+            case "capture": activated(CaptureSource.Region, false, false); break;
+            case "edit": activated(CaptureSource.Region, false, true); break;
+            case "fullscreen": activated(CaptureSource.FullScreen, false, false); break;
+            case "lastregion": activated(CaptureSource.LastRegion, false, false); break;
+            case Delayed: activated(CaptureSource.Region, true, false); break;
         }
     }
 

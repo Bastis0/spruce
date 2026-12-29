@@ -70,6 +70,36 @@ public sealed class EditorViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task SpeichernUnter_ZweitesF12_WaehrendDerDialogOffenIst_TutNichts()
+    {
+        using var vm = Load();
+        var answer = new TaskCompletionSource<string?>();
+        var asked = 0;
+        vm.RequestSavePath = _ => { asked++; return answer.Task; };
+
+        var first = vm.SaveAsAsync();
+        await vm.SaveAsAsync();
+        answer.SetResult(null);
+        await first;
+
+        Assert.Equal(1, asked);
+    }
+
+    [Fact]
+    public void ErgaenzteEndung_UeberschreibtNichtUngefragt()
+    {
+        using var vm = Load();
+        var folder = Path.Combine(root, "export");
+        Directory.CreateDirectory(folder);
+        var existing = Path.Combine(folder, "bild.png");
+        File.WriteAllText(existing, "alt");
+
+        Assert.False(vm.ExportTo(Path.Combine(folder, "bild"))); // the dialog only asked about "bild"
+
+        Assert.Equal("alt", File.ReadAllText(existing));
+    }
+
+    [Fact]
     public async Task Kopieren_OhneZwischenablage_SagtEs()
     {
         using var vm = Load(new FakeClipboard(Task.FromResult(false)));

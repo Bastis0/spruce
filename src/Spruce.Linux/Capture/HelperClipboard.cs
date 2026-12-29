@@ -7,7 +7,7 @@ public sealed class HelperClipboard(HelperClient helper, string runtimeDir) : IC
     {
         if (filePath is not null) return await helper.SetClipboardAsync(filePath, withFileReference: true);
 
-        var temporary = Path.Combine(runtimeDir, $"spruce-clip-{Environment.ProcessId}.png");
+        var temporary = Path.Combine(runtimeDir, $"spruce-clip-{Environment.ProcessId}-{Guid.NewGuid():N}.png");
         try
         {
             var options = new FileStreamOptions { Mode = FileMode.Create, Access = FileAccess.Write };

@@ -1,0 +1,96 @@
+<UserControl x:Class="Spruce.Linux.Editor.PropertyBar" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ed="clr-namespace:Spruce.Linux.Editor" x:DataType="ed:EditorViewModel">
+    <!-- The bar shows the controls of the selected object, or - with nothing selected - the defaults of the active tool. -->
+    <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="12,4" MinHeight="40">
+        <WrapPanel VerticalAlignment="Center">
+            <TextBlock Classes="label" Margin="0,5" Text="Nichts ausgewählt – ein Werkzeug wählen oder ein Objekt anklicken." IsVisible="{Binding ShowEmptyHint}" />
+            <StackPanel Classes="group" IsVisible="{Binding ShowsToolDefaults}">
+                <TextBlock Classes="label" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" Text="{Binding ActiveTool.Caption, StringFormat={}{0}:}"
+                           ToolTip.Tip="Diese Einstellungen gelten für das nächste Objekt." />
+            </StackPanel>
+            <StackPanel Classes="group" IsVisible="{Binding ShowColor}">
+                <TextBlock Classes="label" Text="Farbe" />
+                <ed:ColorPickerButton Color="{Binding SelectionColor, Mode=TwoWay}" />
+            </StackPanel>
+            <StackPanel Classes="group" IsVisible="{Binding ShowFill}">
+                <TextBlock Classes="label" Text="Füllung" />
+                <ed:ColorPickerButton Color="{Binding SelectionFill, Mode=TwoWay}" AllowNone="True" />
+            </StackPanel>
+            <StackPanel Classes="group" IsVisible="{Binding ShowBorder}">
+                <TextBlock Classes="label" Text="Rahmen" />
+                <ed:ColorPickerButton Color="{Binding SelectionBorder, Mode=TwoWay}" AllowNone="True" />
+            </StackPanel>
+            <StackPanel Classes="group" IsVisible="{Binding ShowWidth}">
+                <TextBlock Classes="label" Text="Stärke" />
+                <Slider Width="100" Minimum="1" Maximum="40" Value="{Binding SelectionWidth}" Focusable="False" />
+                <TextBlock Classes="value" Text="{Binding SelectionWidth, StringFormat={}{0:0}}" />
+            </StackPanel>
+            <StackPanel Classes="group" IsVisible="{Binding ShowDash}">
+                <TextBlock Classes="label" Text="Strich" />
+                <Button x:Name="DashSolid" Margin="0,0,3,0" MinHeight="24" Focusable="False" Command="{Binding SetDashCommand}" CommandParameter="Solid" Content="───" ToolTip.Tip="Durchgezogen" />
+                <Button x:Name="DashDashed" Margin="0,0,3,0" MinHeight="24" Focusable="False" Command="{Binding SetDashCommand}" CommandParameter="Dashed" Content="– – –" ToolTip.Tip="Gestrichelt" />
+                <Button x:Name="DashDotted" Margin="0,0,3,0" MinHeight="24" Focusable="False" Command="{Binding SetDashCommand}" CommandParameter="Dotted" Content="· · · ·" ToolTip.Tip="Gepunktet" />
+            </StackPanel>
+            <StackPanel Classes="group" IsVisible="{Binding ShowHeads}">
+                <TextBlock Classes="label" Text="Anfang" />
+                <ComboBox Width="90" Focusable="False" ItemsSource="{x:Static ed:EditorViewModel.HeadOptions}"
+                          DisplayMemberBinding="{ReflectionBinding Caption}" SelectedValueBinding="{ReflectionBinding Value}" SelectedValue="{Binding SelectionStartHead}" />
+                <TextBlock Classes="label" Text="Ende" Margin="12,0,6,0" />
+                <ComboBox Width="90" Focusable="False" ItemsSource="{x:Static ed:EditorViewModel.HeadOptions}"
+                          DisplayMemberBinding="{ReflectionBinding Caption}" SelectedValueBinding="{ReflectionBinding Value}" SelectedValue="{Binding SelectionEndHead}" />
+            </StackPanel>
+            <StackPanel Classes="group" IsVisible="{Binding ShowCurved}">
+                <CheckBox Content="Gebogen" IsChecked="{Binding SelectionCurved}" Focusable="False" />
+            </StackPanel>
+            <StackPanel Classes="group" IsVisible="{Binding ShowCornerRadius}">
+                <TextBlock Classes="label" Text="Ecken" />
+                <Slider Width="80" Minimum="0" Maximum="60" Value="{Binding SelectionCornerRadius}" Focusable="False" />
+                <TextBlock Classes="value" Text="{Binding SelectionCornerRadius, StringFormat={}{0:0}}" />
+            </StackPanel>
+            <StackPanel Classes="group" IsVisible="{Binding ShowFontFamily}">
+                <TextBlock Classes="label" Text="Schrift" />
+                <ComboBox Width="116" Focusable="False" ItemsSource="{x:Static ed:EditorViewModel.FontFamilies}" SelectedItem="{Binding SelectionFontFamily}" />
+            </StackPanel>
+            <StackPanel Classes="group" IsVisible="{Binding ShowFontSize}">
+                <TextBlock Classes="label" Text="Schriftgröße" />
+                <Slider Width="90" Minimum="8" Maximum="96" Value="{Binding SelectionFontSize}" Focusable="False" />
+                <TextBlock Classes="value" Text="{Binding SelectionFontSize, StringFormat={}{0:0}}" />
+            </StackPanel>
+            <StackPanel Classes="group" IsVisible="{Binding ShowStepSize}">
+                <TextBlock Classes="label" Text="Größe" />
+                <Slider Width="90" Minimum="16" Maximum="96" Value="{Binding SelectionStepSize}" Focusable="False" />
+                <TextBlock Classes="value" Text="{Binding SelectionStepSize, StringFormat={}{0:0}}" />
+            </StackPanel>
+            <StackPanel Classes="group" IsVisible="{Binding ShowStepOrder}">
+                <TextBlock Classes="label" Text="Nummer" />
+                <TextBox x:Name="StepNumberBox" Width="48" TextAlignment="Right" MaxLength="4" Text="{Binding SelectedStepNumber, UpdateSourceTrigger=LostFocus}"
+                         ToolTip.Tip="Stelle dieses Schritts in der Folge – eine andere Nummer verschiebt ihn dorthin (Strg+Alt+↑/↓: einen Schritt früher/später)" />
+                <TextBlock Classes="label" Text="Weiter mit" Margin="12,0,6,0" />
+                <TextBox x:Name="ContinueBox" Width="48" TextAlignment="Right" MaxLength="3" Text="{Binding SelectedStepContinueAt, UpdateSourceTrigger=LostFocus}"
+                         ToolTip.Tip="Ab diesem Schritt mit einer anderen Nummer weiterzählen, z. B. 1, 2, 3, dann 5, 6 … (0–999; leer = einfach weiterzählen)" />
+            </StackPanel>
+            <StackPanel Classes="group" IsVisible="{Binding ShowNumbering}">
+                <TextBlock Classes="label" Text="Beginnen bei" />
+                <TextBox x:Name="NumberingBox" Width="48" TextAlignment="Right" MaxLength="3" Text="{Binding NumberingStart, UpdateSourceTrigger=LostFocus}"
+                         ToolTip.Tip="Nummer des ersten Schritts in diesem Bild (0–999)" />
+            </StackPanel>
+            <StackPanel Classes="group" IsVisible="{Binding ShowObfuscate}">
+                <TextBlock Classes="label" Text="Modus" />
+                <ComboBox Width="122" Focusable="False" ItemsSource="{x:Static ed:EditorViewModel.ObfuscateModes}"
+                          DisplayMemberBinding="{ReflectionBinding Caption}" SelectedValueBinding="{ReflectionBinding Value}" SelectedValue="{Binding SelectionObfuscateMode}" />
+                <TextBlock Classes="label" Text="Stärke" Margin="12,0,6,0" />
+                <Slider Width="90" Minimum="4" Maximum="40" Value="{Binding SelectionStrength}" Focusable="False" />
+                <TextBlock Classes="value" Text="{Binding SelectionStrength, StringFormat={}{0:0}}" />
+            </StackPanel>
+            <StackPanel Classes="group" IsVisible="{Binding ShowShadow}">
+                <TextBlock Classes="label" Text="Schatten" />
+                <CheckBox IsChecked="{Binding SelectionShadow}" Focusable="False" />
+            </StackPanel>
+            <StackPanel Classes="group" IsVisible="{Binding ShowOpacity}">
+                <TextBlock Classes="label" Text="Deckkraft" />
+                <Slider Width="100" Minimum="0" Maximum="100" Value="{Binding SelectionOpacity}" Focusable="False" />
+                <TextBlock Classes="value" Text="{Binding SelectionOpacity, StringFormat={}{0:0} %}" />
+            </StackPanel>
+        </WrapPanel>
+    </Border>
+</UserControl>

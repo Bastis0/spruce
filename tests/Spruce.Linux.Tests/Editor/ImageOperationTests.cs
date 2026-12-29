@@ -447,12 +447,12 @@ public sealed class ImageOperationTests : IDisposable
     }
 
     [Fact]
-    public void SpeichernUnter_FragtDenPfadAb_AbbrechenSchreibtNichts()
+    public async Task SpeichernUnter_FragtDenPfadAb_AbbrechenSchreibtNichts()
     {
         var asked = "";
-        vm.RequestSavePath = name => { asked = name; return null; };
+        vm.RequestSavePath = name => { asked = name; return Task.FromResult<string?>(null); };
 
-        vm.SaveAs();
+        await vm.SaveAsAsync();
 
         Assert.Equal("t", asked);
         Assert.False(vm.IsDirty);

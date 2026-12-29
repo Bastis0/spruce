@@ -4,6 +4,7 @@ using Spruce.Core.Imaging;
 using Spruce.Core.Settings;
 using Spruce.Core.Storage;
 using Spruce.Linux.Platform;
+using Spruce.Linux.Workspace;
 
 namespace Spruce.Linux.Capture;
 
@@ -27,7 +28,7 @@ public interface INotifier
 public sealed class CaptureFlow(
     PathLayout layout, SharedSettings shared, IScreenSource screen,
     Func<string, Task<PixelRect?>> select, IClipboardTarget clipboard, INotifier notifier,
-    Action<int?>? countdown = null)
+    Action<int?>? countdown = null, Action<string, string, string?>? openEditor = null)
 {
     private const string Failed = "Aufnahme fehlgeschlagen – Details in spruce.log";
     private bool running;
@@ -39,7 +40,7 @@ public sealed class CaptureFlow(
     /// Runs one capture; a trigger while one is in progress is ignored. Never throws.
     /// <paramref name="preDelayMs"/> lets a closing tray menu disappear. True when the picture was saved or copied.
     /// </summary>
-    public async Task<bool> RunAsync(CaptureSource source, int delaySeconds = 0, int preDelayMs = 0)
+    public async Task<bool> RunAsync(CaptureSource source, int delaySeconds = 0, int preDelayMs = 0, bool withEditor = false)
     {
         if (running) return false;
         running = true;
@@ -53,7 +54,7 @@ public sealed class CaptureFlow(
             }
             if (delaySeconds > 0) countdown?.Invoke(null);
             await notifier.HideAsync(); // directly before the grab: a note may have appeared during the wait
-            return await CaptureAsync(source);
+            return await CaptureAsync(source, withEditor);
         }
         catch (Exception ex)
         {
@@ -67,7 +68,7 @@ public sealed class CaptureFlow(
         }
     }
 
-    private async Task<bool> CaptureAsync(CaptureSource source)
+    private async Task<bool> CaptureAsync(CaptureSource source, bool withEditor)
     {
         var settings = shared.Current;
         var clock = System.Diagnostics.Stopwatch.StartNew();
@@ -100,8 +101,16 @@ public sealed class CaptureFlow(
         var copied = await clipboard.SetCaptureAsync(png, file);
 
         if (source != CaptureSource.FullScreen) Remember(r, whole);
-        var (text, isError) = Conclude(saved: file is not null, copied);
-        notifier.Show(text, isError);
+        if (withEditor && file is not null && openEditor is not null)
+        {
+            // the editor does not need the clipboard; a failure goes to its status line
+            openEditor(settings.ActiveWorkspace, Path.GetFileNameWithoutExtension(file), copied ? null : "Zwischenablage nicht verfügbar – Bild ist gespeichert");
+        }
+        else
+        {
+            var (text, isError) = Conclude(saved: file is not null, copied);
+            notifier.Show(text, isError);
+        }
         return file is not null || copied;
     }
 
@@ -118,6 +127,7 @@ public sealed class CaptureFlow(
         try
         {
             var id = new WorkspaceStore(layout, workspace).Add(png, DateTimeOffset.Now);
+            RaiseWorkspaceChanged();
             return layout.ImagePath(workspace, id);
         }
         catch (Exception ex)
@@ -125,6 +135,12 @@ public sealed class CaptureFlow(
             AppLog.Error("Aufnahme konnte nicht gespeichert werden", ex);
             return null;
         }
+    }
+
+    private static void RaiseWorkspaceChanged()
+    {
+        try { WorkspaceEvents.RaiseChanged(); }
+        catch (Exception ex) { AppLog.Error("Arbeitsbereich konnte nicht benachrichtigt werden", ex); }
     }
 
     private void Remember(PixelRect region, PixelRect picture)

@@ -1,0 +1,117 @@
+<Window x:Class="Spruce.Linux.Editor.EditorWindow" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ed="clr-namespace:Spruce.Linux.Editor" x:DataType="ed:EditorViewModel"
+        Icon="/Assets/spruce.ico" Title="Spruce" Width="1100" Height="720" MinWidth="940" MinHeight="420">
+    <Grid RowDefinitions="Auto,Auto,*,Auto,Auto">
+        <!-- tool bar: tools, undo/redo, copy, save, image operations; wraps when narrow. Übernehmen stays on the right -->
+        <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="8,6">
+            <Grid ColumnDefinitions="*,Auto">
+                <Button Grid.Column="1" Classes="primary" VerticalAlignment="Center" Margin="12,0,0,0" Padding="16,5" Focusable="False"
+                        Command="{Binding CommitCommand}" ToolTip.Tip="Speichern, in die Zwischenablage legen und schließen (Strg+Eingabe)" Content="✓ Übernehmen" />
+                <WrapPanel Grid.Column="0">
+                    <ListBox x:Name="ToolList" Classes="tools" Background="Transparent" Focusable="False" VerticalAlignment="Center" Margin="0,0,8,0"
+                             ItemsSource="{Binding Tools}" SelectedItem="{Binding ActiveTool, Mode=TwoWay}">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                    </ListBox>
+                    <Rectangle Width="1" Height="26" VerticalAlignment="Center" Fill="{DynamicResource BorderBrush}" Margin="0,2,10,2" />
+                    <Button Classes="icon" Focusable="False" Command="{Binding UndoCommand}" ToolTip.Tip="Rückgängig (Strg+Z)">
+                        <Viewbox Width="20" Height="20"><Canvas Width="24" Height="24"><Path Classes="glyph" Data="M9,5 L4,10 L9,15 M4,10 H15 C18,10 20,12 20,15 C20,18 18,20 15,20 H12" /></Canvas></Viewbox>
+                    </Button>
+                    <Button Classes="icon" Focusable="False" Command="{Binding RedoCommand}" ToolTip.Tip="Wiederherstellen (Strg+Y)">
+                        <Viewbox Width="20" Height="20"><Canvas Width="24" Height="24"><Path Classes="glyph" Data="M15,5 L20,10 L15,15 M20,10 H9 C6,10 4,12 4,15 C4,18 6,20 9,20 H12" /></Canvas></Viewbox>
+                    </Button>
+                    <Rectangle Width="1" Height="26" VerticalAlignment="Center" Fill="{DynamicResource BorderBrush}" Margin="4,2,10,2" />
+                    <Button Margin="0,0,6,0" Focusable="False" Command="{Binding CopyToClipboardCommand}" Content="Kopieren" ToolTip.Tip="Bild in die Zwischenablage kopieren (Strg+C)" />
+                    <Button Margin="0,0,6,0" Focusable="False" Command="{Binding SaveCommand}" Content="Speichern" ToolTip.Tip="Speichern (Strg+S)" />
+                    <StackPanel Orientation="Horizontal" Margin="4,0,0,0">
+                        <Button Classes="icon" Focusable="False" Command="{Binding BeginCropCommand}" ToolTip.Tip="Zuschneiden (C)">
+                            <Viewbox Width="20" Height="20"><Canvas Width="24" Height="24"><Path Classes="glyph" Data="M7,2 V17 H22 M2,7 H17 V22" /></Canvas></Viewbox>
+                        </Button>
+                        <Button x:Name="DropperToolButton" Classes="icon" Focusable="False" Command="{Binding PickColorCommand}" ToolTip.Tip="Farbe aus dem Bild aufnehmen (I)">
+                            <Viewbox Width="20" Height="20"><Canvas Width="24" Height="24"><Path Classes="glyph" Data="M3,21 L4,17 L14,7 L17,10 L7,20 Z M13,8 L16,5 C17,4 19,4 20,5 C21,6 21,8 20,9 L17,12" /></Canvas></Viewbox>
+                        </Button>
+                        <ToggleButton x:Name="GridToggle" Classes="icon" Focusable="False" ToolTip.Tip="Raster einblenden (Strg+R)">
+                            <Viewbox Width="20" Height="20"><Canvas Width="24" Height="24"><Path Classes="glyph" Data="M4,4 H20 V20 H4 Z M9.33,4 V20 M14.67,4 V20 M4,9.33 H20 M4,14.67 H20" /></Canvas></Viewbox>
+                        </ToggleButton>
+                        <Button Margin="2,0,0,0" Focusable="False" Content="Bild ▾" ToolTip.Tip="Zuschneiden, Speichern unter …">
+                            <Button.Flyout>
+                                <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                                    <MenuItem Header="Zuschneiden (C)" Command="{Binding BeginCropCommand}" />
+                                    <MenuItem Header="Zuschnitt zurücksetzen" Command="{Binding ResetCropCommand}" />
+                                    <Separator />
+                                    <MenuItem Header="Farbe aus dem Bild aufnehmen (I)" Command="{Binding PickColorCommand}" />
+                                    <Separator />
+                                    <MenuItem Header="Speichern unter … (F12)" Command="{Binding SaveAsCommand}" />
+                                </MenuFlyout>
+                            </Button.Flyout>
+                        </Button>
+                    </StackPanel>
+                </WrapPanel>
+            </Grid>
+        </Border>
+
+        <!-- inline question when closing with unsaved changes (never a message box) -->
+        <Border Grid.Row="1" x:Name="CloseBar" IsVisible="False" Background="{DynamicResource AccentSelectedFillBrush}"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="12,6">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Änderungen speichern?" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,16,0" />
+                <Button x:Name="CloseSaveButton" Classes="primary" Content="Speichern" Margin="0,0,6,0" />
+                <Button x:Name="CloseDiscardButton" Content="Verwerfen" Margin="0,0,6,0" />
+                <Button x:Name="CloseCancelButton" Content="Abbrechen" />
+            </StackPanel>
+        </Border>
+
+        <Panel Grid.Row="2">
+            <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" AllowAutoHide="False"
+                          Background="{DynamicResource BackgroundBrush}" Focusable="False">
+                <Panel>
+                    <ed:CanvasView x:Name="Surface">
+                        <ed:CanvasView.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="In den Vordergrund (Strg+Umschalt+Bild↑)" Command="{Binding BringToFrontCommand}" />
+                                <MenuItem Header="Eine Ebene nach vorn (Strg+Bild↑)" Command="{Binding BringForwardCommand}" />
+                                <MenuItem Header="Eine Ebene nach hinten (Strg+Bild↓)" Command="{Binding SendBackwardCommand}" />
+                                <MenuItem Header="In den Hintergrund (Strg+Umschalt+Bild↓)" Command="{Binding SendToBackCommand}" />
+                                <Separator />
+                                <MenuItem Header="Schritt früher (Strg+Alt+↑)" Command="{Binding StepEarlierCommand}" IsVisible="{Binding ShowStepOrder}" />
+                                <MenuItem Header="Schritt später (Strg+Alt+↓)" Command="{Binding StepLaterCommand}" IsVisible="{Binding ShowStepOrder}" />
+                                <Separator IsVisible="{Binding ShowStepOrder}" />
+                                <MenuItem Header="Duplizieren (Strg+D)" Command="{Binding DuplicateCommand}" />
+                                <MenuItem Header="Löschen (Entf)" Command="{Binding DeleteCommand}" />
+                            </ContextMenu>
+                        </ed:CanvasView.ContextMenu>
+                    </ed:CanvasView>
+                </Panel>
+            </ScrollViewer>
+
+            <!-- crop strip: confirms or leaves the crop frame without the keyboard -->
+            <Border HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,10,0,0" Padding="10,6" IsVisible="{Binding IsCropping}"
+                    Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                <StackPanel Orientation="Horizontal">
+                    <Button x:Name="CropConfirmButton" Classes="primary" Content="Zuschneiden ✓" Padding="14,4" Margin="0,0,6,0" Focusable="False" ToolTip.Tip="Zuschnitt übernehmen (Eingabe)" />
+                    <Button x:Name="CropCancelButton" Content="Abbrechen" Margin="0,0,6,0" Focusable="False" ToolTip.Tip="Zuschnitt verwerfen (Esc)" />
+                    <Button x:Name="CropResetButton" Content="Zuschnitt zurücksetzen" Focusable="False" IsVisible="{Binding CanResetCrop}" ToolTip.Tip="Das ganze Originalbild wiederherstellen" />
+                </StackPanel>
+            </Border>
+        </Panel>
+
+        <ed:PropertyBar Grid.Row="3" />
+
+        <!-- status line -->
+        <Border Grid.Row="4" Background="{DynamicResource BackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="12,3">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto">
+                <TextBlock Grid.Column="0" Text="{Binding StatusMessage}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding StatusMessage}"
+                           Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{Binding DirtyText}" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                <TextBlock Grid.Column="2" Text="{Binding ImageSizeText}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="18,0,0,0" />
+                <TextBox Grid.Column="3" x:Name="ZoomBox" Width="68" Margin="18,0,0,0" TextAlignment="Right"
+                         Text="{Binding ZoomText, UpdateSourceTrigger=LostFocus}" ToolTip.Tip="Zoom (Strg+0 einpassen, Strg+1 100 %)" />
+                <TextBlock Grid.Column="4" Text="{Binding CursorText}" Width="90" TextAlignment="Right" Foreground="{DynamicResource TextMutedBrush}"
+                           VerticalAlignment="Center" Margin="12,0,0,0" ToolTip.Tip="Mausposition in Bildpunkten" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

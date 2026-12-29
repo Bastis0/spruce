@@ -1,0 +1,27 @@
+<UserControl x:Class="Spruce.Linux.Editor.ColorPickerButton" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Button x:Name="Toggle" Width="34" Height="24" MinHeight="0" Padding="1" Focusable="False" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+        <Panel>
+            <Border x:Name="Chip" CornerRadius="2" />
+            <Path x:Name="NoneMark" Data="M5,19 L29,5" Stroke="#6B726E" StrokeThickness="1.5" />
+        </Panel>
+        <Button.Flyout>
+            <Flyout Placement="Top">
+                <StackPanel Width="108">
+                    <WrapPanel x:Name="Swatches" />
+                    <Button x:Name="NoneButton" Content="Keine Füllung" Margin="2,4,2,0" MinHeight="24" HorizontalAlignment="Stretch" Focusable="False" />
+                    <DockPanel Margin="2,6,2,0">
+                        <Button x:Name="DropperButton" DockPanel.Dock="Right" Margin="4,0,0,0" Padding="0" Width="26" Height="24" MinHeight="0" Focusable="False"
+                                ToolTip.Tip="Farbe aus dem Bild aufnehmen">
+                            <Viewbox Width="16" Height="16">
+                                <Canvas Width="24" Height="24">
+                                    <Path Classes="glyph" Data="M14,6 L18,10 M16,4 L20,8 L9,19 L5,19 L5,15 Z M15,5 C16,3.5 18.5,3.5 19.5,4.5 C20.5,5.5 20.5,8 19,9" />
+                                </Canvas>
+                            </Viewbox>
+                        </Button>
+                        <TextBox x:Name="Hex" MaxLength="7" ToolTip.Tip="Farbe als #RRGGBB" />
+                    </DockPanel>
+                </StackPanel>
+            </Flyout>
+        </Button.Flyout>
+    </Button>
+</UserControl>

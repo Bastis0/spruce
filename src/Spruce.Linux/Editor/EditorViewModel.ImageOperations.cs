@@ -171,25 +171,32 @@ public sealed partial class EditorViewModel
     /// Asks the user where to export to: gets the suggested file name (the capture id) and returns the chosen full path, or
     /// null when the dialog was cancelled. Set by the window, which owns the system save dialog.
     /// </summary>
-    public Func<string, string?>? RequestSavePath { get; set; }
+    public Func<string, Task<string?>>? RequestSavePath { get; set; }
 
-    public ICommand SaveAsCommand => saveAsCommand ??= new RelayCommand(_ => SaveAs());
+    private bool askingPath;
+
+    public ICommand SaveAsCommand => saveAsCommand ??= new RelayCommand(_ => _ = SaveAsAsync());
 
     /// <summary>"Speichern unter …": exports the finished picture; the capture in the workspace, the dirty flag and the clipboard stay as they are.</summary>
-    public void SaveAs()
+    public async Task SaveAsAsync()
     {
-        if (disposed) return;
+        if (disposed || askingPath || RequestSavePath is null) return; // a second F12 while the dialog is open
         FlushPendingInput?.Invoke();
         string? path;
         try
         {
-            path = RequestSavePath?.Invoke(Id);
+            askingPath = true;
+            path = await RequestSavePath(Id);
         }
         catch (Exception ex)
         {
             AppLog.Error($"Editor: Speichern-unter-Dialog für {Id} fehlgeschlagen", ex);
             StatusMessage = $"Speichern fehlgeschlagen: {ex.Message}";
             return;
+        }
+        finally
+        {
+            askingPath = false;
         }
         if (path is not null) ExportTo(path);
     }
@@ -205,6 +212,11 @@ public sealed partial class EditorViewModel
             var png = extension.Equals(".png", StringComparison.OrdinalIgnoreCase);
             var appended = !jpeg && !png;
             if (appended) path += ".png"; // never PNG bytes under a foreign extension
+            if (appended && File.Exists(path))
+            {
+                StatusMessage = $"{Path.GetFileName(path)} gibt es schon – bitte mit der Endung .png wählen";
+                return false;
+            }
 
             if (Layout is { } layout && ExportTargetGuard.IsProtected(layout, Workspace, Id, path))
             {

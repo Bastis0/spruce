@@ -1,5 +1,8 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Markup.Xaml.Styling;
+using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.Themes.Fluent;
 using Avalonia.Threading;
 using Spruce.Linux.Capture;
@@ -15,10 +18,21 @@ internal sealed class App(string[] args) : Application
 
     private IClassicDesktopStyleApplicationLifetime? Desktop => ApplicationLifetime as IClassicDesktopStyleApplicationLifetime;
 
-    public override void Initialize() => Styles.Add(new FluentTheme());
+    public override void Initialize()
+    {
+        RequestedThemeVariant = ThemeVariant.Light; // Spruce's surfaces are light, also on a dark desktop
+        var fluent = new FluentTheme();
+        fluent.Palettes[ThemeVariant.Light] = new ColorPaletteResources { Accent = Color.Parse("#1F5C3A") };
+        Styles.Add(fluent);
+        Styles.Add(new StyleInclude(new Uri("avares://spruce/")) { Source = new Uri("avares://spruce/Theme/Theme.axaml") });
+    }
 
     /// <summary>A signal asks to end: leave in order. From any thread.</summary>
-    public void RequestExit() => Dispatcher.UIThread.Post(() => Desktop?.Shutdown());
+    public void RequestExit() => Dispatcher.UIThread.Post(() =>
+    {
+        resident?.SaveEditors(); // no question now: whoever sent the signal will not wait for an answer
+        Desktop?.Shutdown();
+    });
 
     /// <summary>As the Windows app: log, and keep running where possible, rather than vanish with unsaved work.</summary>
     private static void LogUnhandled()
@@ -47,7 +61,9 @@ internal sealed class App(string[] args) : Application
 #if DEBUG
                     else if (args is ["--debug-render-overlay", var output]) OverlayDebugRender.Run(output);
                     else if (args is ["--debug-render-editor", var editorOutput, .. var rest])
-                        Editor.EditorDebugRender.Run(editorOutput, rest is [var scale] ? double.Parse(scale, System.Globalization.CultureInfo.InvariantCulture) : 1);
+                        Editor.EditorDebugRender.Run(editorOutput,
+                            rest is [var scale, ..] ? double.Parse(scale, System.Globalization.CultureInfo.InvariantCulture) : 1,
+                            rest is [_, var width] ? int.Parse(width) : 1100);
                     else if (args is ["--debug-capture", var source])
                     {
                         using var once = new Resident(this);
