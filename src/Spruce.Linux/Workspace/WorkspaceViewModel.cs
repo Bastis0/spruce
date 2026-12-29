@@ -43,7 +43,7 @@ public sealed class WorkspaceViewModel : INotifyPropertyChanged
     private WorkspaceStore store;
     private string workspaceName;
     private IReadOnlyList<CaptureItem> all = [];
-    private readonly DeleteConfirmation deleteConfirmation = new();
+    private readonly DeleteConfirmation deleteConfirmation = new(StringComparer.Ordinal); // "a" and "A" are two files here
     private int refreshVersion;
     private bool orphanCleanupDue = true; // once when the window opens and after each workspace switch, not on every refresh
     private bool saveDue;
