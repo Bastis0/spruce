@@ -25,7 +25,18 @@
                     </Button>
                     <Rectangle Width="1" Height="26" VerticalAlignment="Center" Fill="{DynamicResource BorderBrush}" Margin="4,2,10,2" />
                     <Button Margin="0,0,6,0" Focusable="False" Command="{Binding CopyToClipboardCommand}" Content="Kopieren" ToolTip.Tip="Bild in die Zwischenablage kopieren (Strg+C)" />
-                    <Button Margin="0,0,6,0" Focusable="False" Command="{Binding SaveCommand}" Content="Speichern" ToolTip.Tip="Speichern (Strg+S)" />
+                    <!-- split button: save, with "Speichern unter" in its drop-down (also for read-only pictures, which can be exported) -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,6,0">
+                    <Button Margin="0" Height="28" Focusable="False" Command="{Binding SaveCommand}" Content="Speichern" ToolTip.Tip="Speichern (Strg+S)" />
+                    <Button x:Name="SaveMenuButton" Width="16" MinWidth="0" Padding="0" Height="28" Focusable="False" Content="▾"
+                            ToolTip.Tip="Speichern unter …">
+                        <Button.Flyout>
+                            <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                                <MenuItem Header="Speichern unter … (Strg+Umschalt+S)" Command="{Binding SaveAsCommand}" />
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+                    </StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="4,0,0,0">
                         <Button Classes="icon" Focusable="False" Command="{Binding BeginCropCommand}" ToolTip.Tip="Zuschneiden (C)">
                             <Viewbox Width="20" Height="20"><Canvas Width="24" Height="24"><Path Classes="glyph" Data="M7,2 V17 H22 M2,7 H17 V22" /></Canvas></Viewbox>
@@ -48,7 +59,7 @@
                                 </Flyout>
                             </Button.Flyout>
                         </Button>
-                        <Button Margin="2,0,0,0" Focusable="False" Content="Bild ▾" ToolTip.Tip="Zuschneiden, Bildeffekte, Speichern unter …">
+                        <Button Margin="2,0,0,0" Focusable="False" Content="Bild ▾" ToolTip.Tip="Zuschneiden, Bildeffekte, Farbe aufnehmen …">
                             <Button.Flyout>
                                 <MenuFlyout Placement="BottomEdgeAlignedLeft">
                                     <MenuItem Header="Zuschneiden (C)" Command="{Binding BeginCropCommand}" />
@@ -58,8 +69,6 @@
                                     <Separator />
                                     <MenuItem Header="Farbe aus dem Bild aufnehmen (I)" Command="{Binding PickColorCommand}" />
                                     <MenuItem Header="Farbe vom Bildschirm aufnehmen …" Command="{Binding PickScreenColorCommand}" />
-                                    <Separator />
-                                    <MenuItem Header="Speichern unter … (Strg+Umschalt+S)" Command="{Binding SaveAsCommand}" />
                                 </MenuFlyout>
                             </Button.Flyout>
                         </Button>

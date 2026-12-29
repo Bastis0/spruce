@@ -36,8 +36,9 @@ eingerichtet waren: erst dabei kommt `Strg+Druck` dazu).
       Den Punkt besser mit dem Punkt Speichern zusammen fassen. Im Standard Speichern mit Pulldown Menü, so das man bei Speichern noch Speichern unter auswählen kann
       
 ## Nachbesserungen
-- [ ] `Strg+Umschalt+S` öffnet „Speichern unter“.
-- [ ] Mit „Am Raster einrasten“: verschieben und an einer Ecke ziehen rastet ein; `Alt` setzt aus.
+- [x] `Strg+Umschalt+S` öffnet „Speichern unter“.
+- [x] Mit „Am Raster einrasten“: verschieben und an einer Ecke ziehen rastet ein; `Alt` setzt aus.
+- [ ] „▾“ neben „Speichern“ öffnet „Speichern unter …“; unter „Bild“ steht der Eintrag nicht mehr.
 
 ## Ergebnis
 - [x] „✓ Übernehmen“ (`Strg+Eingabe`), dann `Strg+V` in Writer: das fertige Bild mit allen Beschriftungen.
